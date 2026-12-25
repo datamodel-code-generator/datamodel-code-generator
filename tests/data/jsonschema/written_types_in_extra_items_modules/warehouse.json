@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Warehouse",
+  "type": "object",
+  "properties": {
+    "lines": {
+      "$ref": "#/$defs/Lines"
+    },
+    "rule": {
+      "$ref": "#/$defs/Rule"
+    },
+    "label": {
+      "$ref": "#/$defs/Label"
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit"
+    }
+  },
+  "$defs": {
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string"
+        }
+      }
+    },
+    "Lines": {
+      "type": "array"
+    },
+    "DetailedRule": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer"
+        }
+      }
+    },
+    "Rule": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/DetailedRule"
+        }
+      ]
+    },
+    "Label": {
+      "type": "string"
+    },
+    "Unit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  }
+}

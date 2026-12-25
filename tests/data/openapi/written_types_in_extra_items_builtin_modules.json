@@ -1,0 +1,73 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Shop",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "TagsByRegion": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/list.Page"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Tags"
+        }
+      },
+      "PricesByRegion": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "list.Page": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

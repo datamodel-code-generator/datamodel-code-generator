@@ -541,6 +541,7 @@ class ConfigFields(BaseModel):
     strict_dotted_module_names: bool = False
     rename_submodules_hidden_by_classes: bool = False
     alias_classes_named_like_builtins: bool = False
+    use_written_types_in_extra_items: bool = False
     use_exact_imports: bool = False
     use_type_checking_imports: bool | None = None
     keyword_only: bool = False

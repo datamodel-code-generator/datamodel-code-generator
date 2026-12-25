@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Article",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "Layout": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer"
+        },
+        "main": {
+          "$ref": "#/$defs/Sections"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Sections"
+      }
+    },
+    "Sections": {
+      "type": "array",
+      "items": {
+        "$ref": "content.json#/$defs/Node"
+      }
+    }
+  }
+}

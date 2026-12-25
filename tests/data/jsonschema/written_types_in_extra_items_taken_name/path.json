@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Path",
+  "type": "object",
+  "properties": {
+    "first": {
+      "$ref": "route.json#/$defs/Step"
+    },
+    "next": {
+      "$ref": "#/$defs/Step"
+    }
+  },
+  "$defs": {
+    "Step": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

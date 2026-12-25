@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Units",
+  "type": "object",
+  "properties": {
+    "first": {
+      "$ref": "warehouse.json#/$defs/Unit"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "warehouse.json#/$defs/Unit"
+  },
+  "$defs": {}
+}

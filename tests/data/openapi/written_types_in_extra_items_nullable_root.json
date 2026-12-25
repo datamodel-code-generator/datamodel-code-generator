@@ -1,0 +1,59 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Shop",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "nullable": true
+      },
+      "Label": {
+        "type": "string",
+        "nullable": true
+      },
+      "TagsByRegion": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/Tags"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Tags"
+        }
+      },
+      "LabelsByRegion": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/Label"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Label"
+        }
+      },
+      "Stock": {
+        "type": "integer"
+      },
+      "StockByRegion": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/Stock"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Stock"
+        }
+      }
+    }
+  }
+}

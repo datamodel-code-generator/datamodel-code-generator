@@ -1,0 +1,4 @@
+option = "--use-written-types-in-extra-items"
+input = "jsonschema/written_types_in_extra_items.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "typing.TypedDict"]

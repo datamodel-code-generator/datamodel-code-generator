@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rules",
+  "type": "object",
+  "properties": {
+    "first": {
+      "$ref": "warehouse.json#/$defs/Rule"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "warehouse.json#/$defs/Rule"
+  },
+  "$defs": {}
+}

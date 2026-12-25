@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog",
+  "type": "object",
+  "properties": {
+    "prices": {
+      "$ref": "#/$defs/Prices"
+    },
+    "owners": {
+      "$ref": "#/$defs/Owners"
+    },
+    "history": {
+      "$ref": "#/$defs/PriceHistory"
+    },
+    "optional": {
+      "$ref": "#/$defs/OptionalPrices"
+    },
+    "mixed": {
+      "$ref": "#/$defs/PricesOrNotes"
+    },
+    "rounding": {
+      "$ref": "#/$defs/Decimal"
+    }
+  },
+  "$defs": {
+    "Prices": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/Price"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Price"
+      }
+    },
+    "Owners": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/UUID"
+      }
+    },
+    "PriceHistory": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Price"
+        }
+      }
+    },
+    "OptionalPrices": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Price"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "PricesOrNotes": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Price"
+          },
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ]
+      }
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "UUID": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "Price": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "Decimal": {
+      "type": "object",
+      "properties": {
+        "places": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

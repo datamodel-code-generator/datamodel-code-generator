@@ -1,0 +1,10 @@
+Prices {'base': '1.5', 'sale': '1.25'}: PydanticUserError
+Prices {'sale': 'cheap'}: PydanticUserError
+Owners {'first': '2f1e1f0c-9d0b-4a53-8f55-0f6e7d1c2b3a'}: PydanticUserError
+Owners {'first': 'nobody'}: PydanticUserError
+PriceHistory {'tea': ['1', '2']}: PydanticUserError
+PriceHistory {'tea': ['cheap']}: PydanticUserError
+OptionalPrices {'tea': None}: PydanticUserError
+OptionalPrices {'tea': 'cheap'}: PydanticUserError
+PricesOrNotes {'tea': {'text': 'sold out'}}: PydanticUserError
+PricesOrNotes {'tea': 'cheap'}: PydanticUserError

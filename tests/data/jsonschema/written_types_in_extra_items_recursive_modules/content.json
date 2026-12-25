@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Content",
+  "type": "object",
+  "properties": {
+    "length": {
+      "type": "integer"
+    }
+  },
+  "$defs": {
+    "Node": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NodeList"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "NodeList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Child"
+      }
+    },
+    "Child": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Node"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

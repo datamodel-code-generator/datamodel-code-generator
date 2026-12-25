@@ -1,0 +1,8 @@
+Lints {'default': 'warn', 'dead_code': {'level': 'deny'}}: accepted
+Lints {'dead_code': 'loud'}: rejected
+GroupedLints {'name': 'style', 'wrapping': ['warn']}: accepted
+GroupedLints {'wrapping': ['loud']}: rejected
+OptionalLints {'dead_code': None}: accepted
+OptionalLints {'dead_code': 'loud'}: rejected
+LintsOrCounts {'dead_code': 3}: accepted
+LintsOrCounts {'dead_code': 'loud'}: rejected

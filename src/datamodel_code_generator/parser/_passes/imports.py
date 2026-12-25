@@ -156,6 +156,7 @@ from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import field_origin_of, named_schema_location, type_origin_of
 from datamodel_code_generator.types import (
     NONE,
+    _copy_data_type,
     _is_plain_leaf,
     _is_plain_none,
     _known_type_path,
@@ -200,7 +201,7 @@ if TYPE_CHECKING:
         _FinalizeState,
     )
     from datamodel_code_generator.parser._tag_plan import UnionTagDecision
-    from datamodel_code_generator.parser.generation import GenerationStore
+    from datamodel_code_generator.parser.generation import GenerationStore, GraphBuilder
     from datamodel_code_generator.reference import ModelResolver, ModelType, Reference
     from datamodel_code_generator.types import DataType
 
@@ -2958,6 +2959,48 @@ def _held_count(ledger: ModuleImportLedger, imports: Imports, import_: Import) -
     )
 
 
+def write_collapsed_extra_items(
+    builder: GraphBuilder, host: RenderHost[ConfigT, ContextT, ResultT], state: _FinalizeState[ContextT]
+) -> None:
+    """Write the type of a collapsed root model, which no module writes, where ``extra_items`` still names it.
+
+    The layout and imports of the modules are final, so the type is written only where the class statement can evaluate
+    it with the classes and imports of its module, and where no written or overridden class has its name. It takes the
+    null of the name and the one that collapse keeps for a field (``keep_root_null``). Every ``extra_items`` then names
+    its classes, as the pass that aliases the builtins a submodule hides reads the text.
+    """
+    keeps_null = host.config.keep_reference_null_on_collapsed_root_models
+    taken = {model.class_name for ctx in state.contexts for model in ctx.models}.union(host.config.type_overrides or ())
+    for ctx in state.contexts:
+        positions = {id(model): (ctx.module, index) for index, model in enumerate(ctx.models)}
+        bound = {*_import_bindings(ctx.imports), *_import_bindings(host.imports)}
+        for model in ctx.models:
+            if (extras := model.additional_properties_type) is None:
+                continue
+            types = {
+                id(type_): (
+                    type_.__class__(data_types=[copied], is_optional=True)
+                    if not copied.is_optional and (type_.is_optional or (keeps_null and field.nullable))
+                    else copied
+                )
+                for type_ in extras.all_data_types
+                if (reference := type_.reference) is not None
+                and isinstance(root := reference.source, TypeAliasBase)
+                and reference.short_name not in taken
+                and (copied := _copy_data_type((field := root.fields[0]).data_type))
+            }
+            if not types:
+                continue
+            typed = _copy_data_type(extras, replacements=types)
+            for type_ in (nested := tuple(typed.all_data_types)):
+                builder.name_reference(type_, type_.alias if type_.reference is None else None)
+            binds = bound.issuperset((_import_key(import_), import_.binding_name) for import_ in typed.all_imports)
+            binds = binds and all(type_.type_hint and (type_.import_ or not type_.alias) for type_ in nested)
+            if binds and _binds_named_classes(model, typed, positions):
+                builder.replace_additional_properties_type(model, typed)
+    name_final_classes_of_additional_properties(state)
+
+
 def name_final_classes_of_additional_properties(state: _FinalizeState[Any]) -> None:
     """Name the final classes that ``extra_items`` and additional properties reference.
 
@@ -2967,11 +3010,14 @@ def name_final_classes_of_additional_properties(state: _FinalizeState[Any]) -> N
         return
     positions = {id(model): (ctx.module, index) for ctx in state.contexts for index, model in enumerate(ctx.models)}
     for model in state.additional_properties_models:
-        model._name_final_classes(binds_named_classes=_binds_named_classes(model, positions))
+        extras = model.additional_properties_type
+        model._name_final_classes(binds_named_classes=_binds_named_classes(model, extras, positions))
 
 
-def _binds_named_classes(model: DataModel, positions: Mapping[int, tuple[ModulePath, int]]) -> bool:
-    """Return whether the class statement of ``model`` can evaluate the type of its additional properties.
+def _binds_named_classes(
+    model: DataModel, data_type: DataType | None, positions: Mapping[int, tuple[ModulePath, int]]
+) -> bool:
+    """Return whether the class statement of ``model`` can evaluate ``data_type`` as its additional properties.
 
     Every class the type names is bound by then, and no ``|`` joins a string first (``_joins_string_and_class``). A
     union in a union is written as members of the outer one, so it joins nothing itself.
@@ -2979,7 +3025,7 @@ def _binds_named_classes(model: DataModel, positions: Mapping[int, tuple[ModuleP
     the import at the top of the module, which ``check_import_reads`` reads as the module runs; one of the same module
     only where the module declares it before the model, and one that no module writes nowhere.
     """
-    if (own := positions.get(id(model))) is None or (data_type := model.additional_properties_type) is None:
+    if (own := positions.get(id(model))) is None or data_type is None:
         return False
     nested_types = tuple(data_type.all_data_types)
     unions = (nested for nested in nested_types if nested.is_union)

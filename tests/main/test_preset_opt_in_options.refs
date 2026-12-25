@@ -313,6 +313,8 @@ use-unmapped-variant-tag-values-practical	main/preset_opt_in_options/preset_sets
 use-unmapped-variant-tag-values-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-unmapped-variant-tag-values-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-unmapped-variant-tag-values-practical].model.py
 use-validate-default-for-root-model-type-aliases-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-validate-default-for-root-model-type-aliases-practical].model.py
 use-validate-default-for-root-model-type-aliases-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-validate-default-for-root-model-type-aliases-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-validate-default-for-root-model-type-aliases-practical].model.py
+use-written-types-in-extra-items-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-written-types-in-extra-items-practical].model.py
+use-written-types-in-extra-items-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-written-types-in-extra-items-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-written-types-in-extra-items-practical].model.py
 use-x-python-import-for-every-ref-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-import-for-every-ref-practical].model.py
 use-x-python-import-for-every-ref-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-import-for-every-ref-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-import-for-every-ref-practical].model.py
 use-x-python-type-as-written-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-as-written-practical].model.py

@@ -3630,3 +3630,100 @@ objects = ["model:Decimal", "model:HTTPStatus"]
 errors = ["NameBoundTwice"]
 quote = "an imported HTTPStatus where Accepted writes its member"
 reason = "released output keeps a root type that reads an additional import where a later class of the module has its name (#8389)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_written_types_in_extra_items"
+params = "collapsed-without-option"
+kind = "on-purpose"
+objects = ["model:GroupedLints", "model:Lints", "model:LintsOrCounts", "model:Manifest", "model:OptionalLints", "model:ToolLints"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Without the option Pydantic cannot build the classes"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_written_types_in_extra_items"
+params = "overridden-without-option"
+kind = "on-purpose"
+objects = ["model:Catalog", "model:OptionalPrices", "model:Owners", "model:PriceHistory", "model:Prices", "model:PricesOrNotes"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Without the option Pydantic cannot build the classes"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_extra_items_check_documents"
+params = "collapsed-without-option"
+kind = "on-purpose"
+objects = ["model:GroupedLints", "model:Lints", "model:LintsOrCounts", "model:Manifest", "model:OptionalLints", "model:ToolLints"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "without the option it cannot build the class"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_extra_items_check_documents"
+params = "overridden-without-option"
+kind = "on-purpose"
+objects = ["model:Catalog", "model:OptionalPrices", "model:Owners", "model:PriceHistory", "model:Prices", "model:PricesOrNotes"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "without the option it cannot build the class"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_written_types_in_the_modules_of_a_package"
+kind = "on-purpose"
+objects = ["pkg.labels:Labels", "pkg.notes:Notes", "pkg.rules:Rules", "pkg.shop:Shop", "pkg.units:Units"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build a class that names a missing one"
+reason = "the test pins the names that stay with the option, and the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items"
+params = "recursive"
+kind = "on-purpose"
+objects = ["model:Policy", "model:Rule"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build these classes from another module, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items"
+params = "class-name"
+kind = "on-purpose"
+objects = ["model:Order", "model:Parts"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build these classes from another module, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items"
+params = "same-name*"
+kind = "on-purpose"
+objects = ["model:Invoice", "model:Prices"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build these classes from another module, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items_of_a_reused_class"
+kind = "on-purpose"
+objects = ["model:MembersRequest", "model:MembersResponse"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build these classes, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items_of_a_package"
+params = "recursive"
+kind = "on-purpose"
+objects = ["package.article:Layout", "package.page:Layout"]
+errors = ["PydanticUndefinedAnnotation", "AttributeError"]
+quote = "Pydantic cannot build these classes, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items_of_a_package"
+params = "taken*"
+kind = "on-purpose"
+objects = ["package._internal:Route"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic cannot build these classes, with and without the option"
+reason = "the test pins the names that stay with the option"

@@ -1937,6 +1937,21 @@ OPTIONS: Final[tuple[Option, ...]] = (
         help="Generate TypedDict with PEP 728 closed=True/extra_items for additionalProperties constraints. "
         "Use --no-use-closed-typed-dict for type checkers that don't yet support PEP 728 (e.g., mypy).",
     ),
+    toggle(
+        Section.TYPING,
+        "--use-written-types-in-extra-items",
+        help="Write the type in the `extra_items` of a TypedDict that names a class --type-overrides or "
+        "--collapse-root-models took out of the output, so that Pydantic 2.12 and later accept its values. The name "
+        "stays where the module cannot write the type, such as a recursive type, a type or import of another module, "
+        "or a name that another class has, also that of a new import. In a package it can change which modules are "
+        "written as one. Pyright and ty then check the extra keys and can report new errors in code using the class",
+        preset=PresetJoin(
+            "20261225",
+            {"use_written_types_in_extra_items": True},
+            title="Written types in extra_items",
+            description="Write the type of a class that is not in the output in the extra_items of a TypedDict.",
+        ),
+    ),
     value(
         Section.TYPING,
         "--allof-merge-mode",

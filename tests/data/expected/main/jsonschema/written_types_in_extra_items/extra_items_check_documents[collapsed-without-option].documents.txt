@@ -1,0 +1,8 @@
+Lints {'default': 'warn', 'dead_code': {'level': 'deny'}}: PydanticUserError
+Lints {'dead_code': 'loud'}: PydanticUserError
+GroupedLints {'name': 'style', 'wrapping': ['warn']}: PydanticUserError
+GroupedLints {'wrapping': ['loud']}: PydanticUserError
+OptionalLints {'dead_code': None}: PydanticUserError
+OptionalLints {'dead_code': 'loud'}: PydanticUserError
+LintsOrCounts {'dead_code': 3}: PydanticUserError
+LintsOrCounts {'dead_code': 'loud'}: PydanticUserError
