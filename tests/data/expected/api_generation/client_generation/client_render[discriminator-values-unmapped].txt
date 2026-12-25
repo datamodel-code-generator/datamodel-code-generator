@@ -1,5 +1,6 @@
 # discriminator-values-unmapped
 render typing.TypedDict
+  warning UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Odd.kind is generated without this constraint.
   client/README.md
   client/__init__.py
   client/_async_client.py
@@ -21,6 +22,7 @@ render typing.TypedDict
   client/types/default/_operations.py
   models.py
 render dataclasses.dataclass
+  warning UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Odd.kind is generated without this constraint.
   client/README.md
   client/__init__.py
   client/_async_client.py

@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "pair": {
+      "type": "array",
+      "const": [
+        1,
+        2
+      ]
+    },
+    "tag": {
+      "type": "object",
+      "const": {
+        "a": 1
+      }
+    },
+    "ints": {
+      "items": {
+        "type": "integer"
+      },
+      "const": [
+        1,
+        2
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "const": [
+          1
+        ]
+      }
+    },
+    "version": {
+      "$ref": "#/definitions/Version"
+    },
+    "point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      },
+      "const": {
+        "x": 1
+      }
+    }
+  },
+  "definitions": {
+    "Version": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "const": [
+        2,
+        0
+      ]
+    }
+  }
+}

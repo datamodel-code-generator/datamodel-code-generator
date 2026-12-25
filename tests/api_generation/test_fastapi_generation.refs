@@ -156,7 +156,7 @@ template-invalid	api_generation/fastapi_generation/fastapi_render[template-inval
 templates	api_generation/fastapi_generation/fastapi_render[templates].package/
 templates	api_generation/fastapi_generation/fastapi_render[templates].report.txt
 text-bound-types-errors	api_generation/fastapi_generation/fastapi_render[text-bound-types-errors].package/	= main/generation_platform/client/bindings/api-traversal//*.py
-text-bound-types-errors	api_generation/fastapi_generation/fastapi_render[text-bound-types-errors].report.txt	= main/generation_platform/client/text-bound-types-errors.txt
+text-bound-types-errors	api_generation/fastapi_generation/fastapi_render[text-bound-types-errors].report.txt
 types	api_generation/fastapi_generation/fastapi_render[types].package/
 types	api_generation/fastapi_generation/fastapi_render[types].report.txt
 unbound	api_generation/fastapi_generation/fastapi_render[unbound].package/

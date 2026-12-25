@@ -1,0 +1,1 @@
+The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at schema_validator_unchecked_rules.json#/$defs/Contact/anyOf/0, schema_validator_unchecked_rules.json#/$defs/Contact/anyOf/1. --generate-schema-validators checks them, some only in part.

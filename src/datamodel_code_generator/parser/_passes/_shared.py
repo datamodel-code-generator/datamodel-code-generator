@@ -2606,6 +2606,11 @@ class TypeOverrideHost(BaseStandInHost, Protocol):
         """The imports of the types that override models, by model name."""
 
 
+def class_override_import(host: TypeOverrideHost, reference: Reference) -> Import | None:
+    """Return the model-level override that replaces the class of a reference, if there is one."""
+    return model_type_override(host._model_type_override_imports, reference, row="class-name")
+
+
 def enum_site_override_import(host: TypeOverrideHost, reference: Reference) -> Import | None:
     """Return the model-level override of the target an enum site model is built from, which replaces the model.
 
@@ -2614,7 +2619,7 @@ def enum_site_override_import(host: TypeOverrideHost, reference: Reference) -> I
     """
     if (target := reference.__dict__.get(_DERIVED_FROM_KEY)) is None or not isinstance(reference.source, Enum):
         return None
-    return model_type_override(host._model_type_override_imports, target, row="class-name")
+    return class_override_import(host, target)
 
 
 _ConstructorFieldAdjustment: TypeAlias = Literal["assignment", "keyword_only"]

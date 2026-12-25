@@ -1,0 +1,14 @@
+[[change]]
+id = "name-unread-object-rules-api"
+category = "api"
+title = "Model classes say whether they refuse other keys"
+summary = "DataModel.refuses_other_keys tells whether a class refuses an object with a key none of its fields takes, as set by extra='forbid' of a Pydantic model or forbid_unknown_fields of a msgspec Struct. The model classes of outputs that check no constraint raise NotImplementedError. Nothing is removed or changed."
+refs = ["#8406"]
+decision = ["#8406"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModel"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

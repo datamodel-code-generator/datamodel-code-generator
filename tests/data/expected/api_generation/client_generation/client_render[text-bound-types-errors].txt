@@ -1,3 +1,4 @@
 # text-bound-types-errors
 render pydantic_v2.BaseModel
+  warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at text-bound-types-errors.yaml#/components/schemas/Patterned. --generate-schema-validators checks them, some only in part.
   Error: /paths/~1merged/get/parameters/0/schema/allOf/1/properties/tags: A parameter value needs one unambiguous scalar kind; /paths/~1patterned/get/parameters/0/schema: Pattern properties have no builtin parameter encoding

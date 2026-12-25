@@ -3514,12 +3514,13 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "never derive it)"
         ),
         homes=(
-            Home("model/pydantic_v2/base_model.py", "_PydanticV2Model._applied_config_items"),
+            Home("model/pydantic_v2/base_model.py", "_PydanticV2Model.applied_config"),
             Home("model/pydantic_v2/dataclass.py"),
         ),
         core=(
-            "`model/pydantic_v2/base_model.py`, `model/pydantic_v2/dataclass.py`: `_applied_config_items` (a model "
-            "merges its bases' in order, then its own; a dataclass applies its own, else its first base's)"
+            "`model/pydantic_v2/base_model.py`, `model/pydantic_v2/dataclass.py`: `applied_config` (a model "
+            "merges its bases' in order, then its own; a dataclass applies its own, else its first base's); passes "
+            "read `DataModel.refuses_other_keys`"
         ),
     ),
     DecisionHome(

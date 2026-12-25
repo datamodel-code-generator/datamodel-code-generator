@@ -1281,6 +1281,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         self.use_missing_sentinel: bool = config.use_missing_sentinel
         self.deserialize_default_value_types: frozenset[DefaultValueType] = frozenset(config.deserialize_default_values)
         self._decimal_default_warning_count = 0
+        self._object_rules: list[tuple[Reference, list[tuple[SchemaLocation | None, dict[str, int]]]]] = []
         self._decimal_default_warning_examples: list[str] | None = None
         self.checks_literal_values = config.filter_literal_values or config.omit_redundant_constraints
         self.intersects_allof_keywords = config.intersect_allof_keywords

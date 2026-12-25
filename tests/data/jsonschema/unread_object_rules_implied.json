@@ -1,0 +1,268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Implied",
+  "type": "object",
+  "properties": {
+    "named": {
+      "$ref": "#/definitions/Named"
+    },
+    "closed": {
+      "$ref": "#/definitions/Closed"
+    },
+    "annotated": {
+      "$ref": "#/definitions/Annotated"
+    },
+    "typedExtras": {
+      "$ref": "#/definitions/TypedExtras"
+    },
+    "namedChild": {
+      "$ref": "#/definitions/NamedChild"
+    },
+    "closedChild": {
+      "$ref": "#/definitions/ClosedChild"
+    },
+    "labels": {
+      "$ref": "#/definitions/Labels"
+    },
+    "job": {
+      "$ref": "#/definitions/Job"
+    },
+    "podLabels": {
+      "$ref": "#/definitions/PodLabels"
+    },
+    "closedThenOpen": {
+      "$ref": "#/definitions/ClosedThenOpen"
+    },
+    "scores": {
+      "$ref": "#/definitions/Scores"
+    },
+    "ports": {
+      "$ref": "#/definitions/Ports"
+    },
+    "claims": {
+      "$ref": "#/definitions/Claims"
+    },
+    "owned": {
+      "$ref": "#/definitions/Owned"
+    }
+  },
+  "definitions": {
+    "Named": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "nick": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "minProperties": 1
+    },
+    "Closed": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "maxProperties": 2
+    },
+    "Annotated": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {},
+        "^y-": true,
+        "^z-": {
+          "description": "An extension."
+        },
+        "^w-": {
+          "tsType": "any"
+        },
+        "^v-": {
+          "$ref": "#/definitions/Extension"
+        }
+      }
+    },
+    "TypedExtras": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "NamedChild": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Named"
+        },
+        {
+          "minProperties": 1
+        }
+      ],
+      "properties": {
+        "age": {
+          "type": "integer"
+        }
+      }
+    },
+    "ClosedChild": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Closed"
+        },
+        {
+          "maxProperties": 2
+        }
+      ]
+    },
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1,
+      "maxProperties": 50
+    },
+    "Job": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "default": "main"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "minProperties": 1
+    },
+    "PodLabels": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Labels"
+        },
+        {
+          "description": "The labels of a pod."
+        }
+      ]
+    },
+    "Open": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ClosedThenOpen": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Closed"
+        },
+        {
+          "$ref": "#/definitions/Open"
+        }
+      ]
+    },
+    "Scores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "minProperties": 1
+      }
+    },
+    "Extension": {
+      "description": "Any extension.",
+      "additionalProperties": true,
+      "additionalItems": true
+    },
+    "Ports": {
+      "type": "object",
+      "properties": {
+        "http": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "https": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "patternProperties": {
+        "^http": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Claims": {
+      "type": "object",
+      "properties": {
+        "iss": {
+          "type": "string"
+        },
+        "x-tenant": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Audit": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      }
+    },
+    "Owned": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Closed"
+        },
+        {
+          "$ref": "#/definitions/Audit"
+        },
+        {
+          "maxProperties": 2
+        }
+      ]
+    }
+  }
+}

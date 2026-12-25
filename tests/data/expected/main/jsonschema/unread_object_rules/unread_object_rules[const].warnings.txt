@@ -1,0 +1,6 @@
+UserWarning: a Literal of the output model cannot hold the value [2, 0], so it is written as its type, which admits other values; Version is generated without this constraint.
+UserWarning: a Literal of the output model cannot hold the value [1, 2], so it is written as its type, which admits other values; Holder.pair is generated without this constraint.
+UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Holder.tag is generated without this constraint.
+UserWarning: a Literal of the output model cannot hold the value [1, 2], so it is written as its type, which admits other values; Holder.ints is generated without this constraint.
+UserWarning: a Literal of the output model cannot hold the value [1], so it is written as its type, which admits other values; Holder.rows is generated without this constraint.
+UserWarning: a Literal of the output model cannot hold the value {'x': 1}, so it is written as its type, which admits other values; Holder.point is generated without this constraint.

@@ -834,6 +834,7 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 "warn_about_dropped_constraints",
                 lambda self, run: imports.warn_about_dropped_constraints(self, run.contexts),
             ),
+            PassSpec("warn_about_unread_object_rules", lambda self, _: imports.warn_about_unread_object_rules(self)),
             PassSpec(
                 "warn_about_decimal_defaults",
                 lambda self, _: imports.warn_about_decimal_defaults(self),

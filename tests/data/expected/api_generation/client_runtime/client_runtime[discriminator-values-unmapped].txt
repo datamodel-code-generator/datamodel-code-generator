@@ -1,4 +1,5 @@
 # discriminator-values-unmapped typing.TypedDict
+  warning UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Odd.kind is generated without this constraint.
   > GET https://api.example.com/levels
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   level 1 = {'level': 1, 'since': datetime.date(2024, 1, 2)}
@@ -78,6 +79,7 @@
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   grade '1' is no integer ! DecodeError: DecodeError(status_code=200, operation_id='getGrade', reason='invalid_value') [operation_id='getGrade', body_bytes=b'{"grade":"1","since":"2024-01-02"}', truncated=False, cause=KeyError('1')] invalid_value
 # discriminator-values-unmapped dataclasses.dataclass
+  warning UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Odd.kind is generated without this constraint.
   > GET https://api.example.com/levels
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   level 1 = Basic(level=1, since=datetime.date(2024, 1, 2))

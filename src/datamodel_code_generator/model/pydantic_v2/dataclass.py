@@ -413,7 +413,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
     def _bases_without_inherited_config(self) -> list[BaseClassDataType]:
         """Return the bases after the first, or every base where the dataclass has a config of its own.
 
-        A dataclass takes the config of its first base only where it has none of its own (``_applied_config_items``),
+        A dataclass takes the config of its first base only where it has none of its own (``applied_config``),
         or with ``--keep-inherited-dataclass-config``, and builds the fields of every base with the config it applies.
         """
         return (
@@ -545,13 +545,6 @@ class DataModelField(DataModelFieldV2):
         "repr",
     })
     _ALIASES_REQUIRE_ASSIGNMENT: ClassVar[bool] = False
-
-    @override
-    def _parent_config_items(self) -> dict[str, str]:
-        """Return the config items that Pydantic applies to a parent dataclass, else those of a parent model."""
-        if isinstance(parent := self.parent, DataClass):
-            return parent._applied_config_items()  # noqa: SLF001
-        return super()._parent_config_items()
 
     @override
     def _alias_generator_name_from_parent(self) -> str | None:

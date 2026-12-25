@@ -22,3 +22,4 @@ render pydantic_v2.BaseModel
   server/_runtime/server/openapi.py (copied runtime)
   server/_runtime/server/responses.py (copied runtime)
   server/py.typed
+  UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at native.yaml#/components/schemas/Bounded. --generate-schema-validators checks them, some only in part.

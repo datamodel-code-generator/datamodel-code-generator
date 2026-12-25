@@ -1,4 +1,5 @@
 # discriminator-values typing.TypedDict, dataclasses.dataclass
+  warning UserWarning: a Literal of the output model cannot hold the value {'a': 1}, so it is written as its type, which admits other values; Odd.kind is generated without this constraint.
   > POST https://api.example.com/levels
     [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 32] b'{"level":1,"since":"2024-01-02"}'
   send one = None

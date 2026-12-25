@@ -1,0 +1,16 @@
+[[change]]
+id = "name-unread-object-rules-pass"
+category = "internal"
+title = "The parser notes the property counts and key patterns of a class, and a pass names those it does not check"
+summary = "Every model of an output that checks constraints is recorded with one more read of the allOf members of its schema, which finds its property counts and key patterns. A new pass after the warnings about dropped constraints asks each class, once its bases and configuration are final, which of them it leaves out, and names those in a warning. Model classes answer whether they refuse other keys (`refuses_other_keys`)."
+refs = ["#8406"]
+covers = [
+    "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
+    "main/generation_observation/generation_observation[DataModelType.PydanticV2BaseModel].txt",
+    "main/generation_observation/generation_observation[DataModelType.PydanticV2Dataclass].txt",
+    "parser/pipeline/trace_matches_golden[jsonschema].txt",
+    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
+    "parser/pipeline/trace_matches_golden[typed-dict-import-overrides].txt",
+]

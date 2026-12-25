@@ -651,7 +651,7 @@ templates-webhooks	api_generation/client_generation/client_render[templates-webh
 templates-webhooks	api_generation/client_generation/client_render[templates-webhooks].txt
 text-bound-types	api_generation/client_generation/client_render[text-bound-types].pydantic_v2_BaseModel/
 text-bound-types	api_generation/client_generation/client_render[text-bound-types].txt
-text-bound-types-errors	api_generation/client_generation/client_render[text-bound-types-errors].txt	= main/generation_platform/client/text-bound-types-errors.txt
+text-bound-types-errors	api_generation/client_generation/client_render[text-bound-types-errors].txt
 text-bound-types-reuse	api_generation/client_generation/client_render[text-bound-types-reuse].pydantic_v2_BaseModel/	= api_generation/client_generation/client_render[text-bound-types].pydantic_v2_BaseModel/
 text-bound-types-reuse	api_generation/client_generation/client_render[text-bound-types-reuse].txt
 tools	api_generation/client_generation/client_render[tools].pydantic_v2_BaseModel/

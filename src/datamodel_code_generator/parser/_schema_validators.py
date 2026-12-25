@@ -11,6 +11,7 @@ from __future__ import annotations
 import dataclasses
 import math
 import re
+import sys
 from collections import ChainMap, UserDict
 from functools import partial
 from itertools import chain
@@ -35,6 +36,7 @@ from datamodel_code_generator._json_schema import (
     json_values_equal,
     schema_positions,
 )
+from datamodel_code_generator._message_text import listed_with_more
 from datamodel_code_generator._regex_syntax import python_rejects, schema_pattern_finds
 from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.enums import AliasGenerator
@@ -176,7 +178,6 @@ RULE_KEYWORDS = frozenset({
 """The rule keywords no type reads: a generated validator checks each, or nothing does (``warn_unchecked_rules``)."""
 _BOUND_KEYWORDS: tuple[BoundKeyword, ...] = ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum")
 _BRANCH_PROPERTY_KEYWORDS = frozenset({"ref", "allOf", *_BOUND_KEYWORDS})
-_NAMED_PLACES = 3
 _BRANCH_KEYWORDS = frozenset({"type", "ref", "allOf", "required", "properties"})
 """The keywords a then or else branch may write beside its groups for its readers to check all of it."""
 _RULE_KEYWORDS: dict[str, frozenset[str]] = {
@@ -226,16 +227,44 @@ def warn_unchecked_rules(rule_checks: dict[SchemaLocation, bool]) -> None:
             document, *holder, keyword = path
             places.setdefault(keyword, []).append(named_location(SchemaLocation(document, tuple(holder)), ""))
     if places:
-        named = "; ".join(
-            f"{keyword} at {', '.join(at[:_NAMED_PLACES])}"
-            + (f" and {len(at) - _NAMED_PLACES} more" if len(at) > _NAMED_PLACES else "")
-            for keyword, at in places.items()
-        )
+        named = "; ".join(f"{keyword} at {listed_with_more(at[:3], len(at))}" for keyword, at in places.items())
         warn(
             "The validators of --generate-schema-validators do not check these rules of the schema, or only a part of "
             f"them, so the models can accept values that the rules refuse: {named}.",
             stacklevel=1,
         )
+
+
+def object_rules(
+    parser: SchemaValidatorsHost, source: JsonSchemaObject
+) -> tuple[SchemaLocation | None, dict[str, int]]:
+    """Return where a schema is, with its property counts and, as a count no closed class passes, its key patterns.
+
+    A pattern counts where a validator reads its schema and the type of the extra values does not imply it, and as a
+    count every class passes where the schema of a property it matches does not: the field reads that one alone.
+    """
+    limits = {"minProperties": source.minProperties, "maxProperties": source.maxProperties}
+    extras = _schema_dump(typed_extra_field_schema(parser, source) or True)
+    for pattern, schema in (source.patternProperties or {}).items():
+        if isinstance(schema, JsonSchemaObject) and all(
+            _is_empty_property_schema(
+                part,
+                allowed_keywords=frozenset(part.extras) - RULE_KEYWORDS - {"const"}
+                | {"ref", "allOf"}
+                | {name for name in ("additionalProperties", "additionalItems") if getattr(part, name, None) is True},
+            )
+            for part in iter_property_count_validation_sources(parser, schema, chained=True)
+        ):
+            continue
+        implies = partial(_schema_implies, other=_schema_dump(schema), same_document=True)
+        fields = [
+            _schema_dump(field) for name, field in (source.properties or {}).items() if _searches_any(pattern, (name,))
+        ]
+        if not all(map(implies, fields)):
+            limits["patternProperties"] = -1
+        elif not implies(extras):
+            limits.setdefault("patternProperties", sys.maxsize)
+    return source.schema_location, {keyword: limit for keyword, limit in limits.items() if limit is not None}
 
 
 def customizes_models(config: JSONSchemaParserConfig) -> bool:
