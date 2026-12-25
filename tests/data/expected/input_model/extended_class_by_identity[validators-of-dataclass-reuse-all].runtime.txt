@@ -1,0 +1,24 @@
+source, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+source, refused by after: "rejected"
+source, refused by wrap: "rejected"
+source, refused by after_and_wrap: "rejected"
+source, refused by before: "rejected"
+source, refused by field: "rejected"
+source, refused by tree: "rejected"
+source, held: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by after: "rejected"
+released, refused by wrap: "rejected"
+released, refused by after_and_wrap: "rejected"
+released, refused by before: "rejected"
+released, refused by field: "rejected"
+released, refused by tree: "rejected"
+released, held: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by after: "rejected"
+option, refused by wrap: "rejected"
+option, refused by after_and_wrap: "rejected"
+option, refused by before: "rejected"
+option, refused by field: "rejected"
+option, refused by tree: "rejected"
+option, held: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}

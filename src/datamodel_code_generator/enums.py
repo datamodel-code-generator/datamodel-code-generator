@@ -95,6 +95,11 @@ def _get_output_model_family(data_model_type: DataModelType | None) -> _OutputMo
     assert_never(data_model_type)
 
 
+def _extends_pydantic_model(data_model_type: DataModelType | None) -> bool:
+    """Return whether a class of the output can extend a Pydantic model: Pydantic builds no dataclass on one."""
+    return data_model_type is not DataModelType.PydanticV2Dataclass
+
+
 class ReuseScope(Enum):
     """Scope for model reuse deduplication.
 

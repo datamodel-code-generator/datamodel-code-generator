@@ -1,0 +1,10 @@
+source, payload: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+source, without votes: "rejected"
+source, refused by v1: "rejected"
+source, refused by v2: "rejected"
+source, held: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+option, payload: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+option, without votes: "rejected"
+option, refused by v1: {"text": "", "parent": null, "votes": 3}
+option, refused by v2: {"text": "a", "parent": null, "votes": -1}
+option, held: "rejected"

@@ -31,6 +31,7 @@ What other options should I use?
 - `--no-read-escaped-ref-pointers`
 - `--no-read-ids-with-empty-fragment`
 - `--no-read-input-model-dataclass-fields-by-alias`
+- `--no-read-input-models-by-identity`
 - `--no-read-one-member-combinators-as-their-member`
 - `--no-read-ref-siblings-in-closed-allof-members`
 - `--no-read-refs-in-their-resources`
@@ -44,6 +45,7 @@ What other options should I use?
 - `--read-escaped-ref-pointers`: Read the escapes of a `$ref` JSON pointer as the characters they encode.
 - `--read-ids-with-empty-fragment`: Read an `$id` that ends with an empty fragment as the document that declares...
 - `--read-input-model-dataclass-fields-by-alias`: Read the fields of a Pydantic dataclass by their aliases with ...
+- `--read-input-models-by-identity`: Tell the classes --input-model reaches apart by the class, not by its name.
 - `--read-one-member-combinators-as-their-member`: Read an allOf, anyOf or oneOf of one schema as that schema wi...
 - `--read-ref-siblings-in-closed-allof-members`: Read every keyword beside a `$ref` that a closed allOf member e...
 - `--read-refs-in-their-resources`: Read each `$ref` in the schema resource that encloses it, and every `$id`, `...
@@ -703,6 +705,17 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         frozenset[str], ...) like one without; without it an
                         aliased field of a Pydantic dataclass takes the type
                         its JSON Schema spells (list[int]), as in 0.89.0
+  --read-input-models-by-identity, --no-read-input-models-by-identity
+                        With --input-model, tell the classes a root reaches
+                        apart by the class, not by its name: `class
+                        Order(v1.Order)` keeps the types of its own fields and
+                        the class it extends, if written, is `Order2`, and
+                        --input-model-ref-strategy reuse-all or reuse-foreign
+                        imports each class it reuses from its own module, also
+                        that `Order` and a class that only a dataclass or
+                        TypedDict reaches; without it one of two classes of a
+                        name can take the place of the other, or a copy of
+                        each is written, as in 0.116.0
   --read-one-member-combinators-as-their-member, --no-read-one-member-combinators-as-their-member
                         Read an allOf of one schema (beside true or members
                         that write only metadata), or an anyOf or oneOf of one

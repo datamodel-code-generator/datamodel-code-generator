@@ -1,0 +1,6 @@
+source, payload: {"name": "a", "team": {"title": "b", "members": [], "lead": "c"}, "age": 1}
+source, without age: "rejected"
+source, held: {"name": "a", "team": {"title": "b", "members": [], "lead": "c"}, "age": 1}
+option, payload: {"name": "a", "team": {"title": "b", "members": [], "lead": "c"}, "age": 1}
+option, without age: "rejected"
+option, held: "rejected"

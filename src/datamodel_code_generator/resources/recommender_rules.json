@@ -1259,6 +1259,10 @@
       "not_recommended": "preset",
       "reason": "--input-model only: set by the 20261104 presets; the recommendation starts from a preset."
     },
+    "read_input_models_by_identity": {
+      "not_recommended": "preset",
+      "reason": "--input-model only: set by the 20261225 presets; the recommendation starts from a preset."
+    },
     "read_msgspec_union_bounds_exactly": {
       "not_recommended": "preset",
       "reason": "msgspec.Struct output only: set by the 20261104 presets; the recommendation starts from a preset."

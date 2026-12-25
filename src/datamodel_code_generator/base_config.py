@@ -638,6 +638,7 @@ class BaseGenerateConfig(ConfigFields):
     read_input_model_dataclass_fields_by_alias: bool = False
     reuse_every_reached_input_model_type: bool = False
     keep_typed_input_model_root_python_types: bool = False
+    read_input_models_by_identity: bool = False
     use_union_operator: bool = True
     use_type_alias_type: bool = False
     use_root_model_type_alias: bool = False

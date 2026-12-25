@@ -1,0 +1,12 @@
+source, payload: {"id": 1, "children": [{"id": 2, "children": []}]}
+source, refused: "rejected"
+source, refused child: "rejected"
+source, held: {"id": 1, "children": [{"id": 2, "children": []}]}
+released, payload: {"id": 1, "children": [{"id": 2, "children": []}]}
+released, refused: {"id": 0, "children": []}
+released, refused child: {"id": 1, "children": [{"id": 0, "children": []}]}
+released, held: "rejected"
+option, payload: {"id": 1, "children": [{"id": 2, "children": []}]}
+option, refused: {"id": 0, "children": []}
+option, refused child: {"id": 1, "children": [{"id": 0, "children": []}]}
+option, held: "rejected"

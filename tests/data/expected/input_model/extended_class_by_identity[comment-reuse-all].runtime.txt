@@ -1,0 +1,15 @@
+source, payload: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+source, without votes: "rejected"
+source, refused by v1: "rejected"
+source, refused by v2: "rejected"
+source, held: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+released, payload: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+released, without votes: "rejected"
+released, refused by v1: "rejected"
+released, refused by v2: "rejected"
+released, held: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+option, payload: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}
+option, without votes: "rejected"
+option, refused by v1: "rejected"
+option, refused by v2: "rejected"
+option, held: {"text": "a", "parent": {"text": "b", "parent": null, "votes": 1}, "votes": 3}

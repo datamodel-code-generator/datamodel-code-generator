@@ -1,0 +1,6 @@
+source, payload: {"previous": {"count": 1}}
+source, held: {"previous": {"count": 1}}
+released, payload: {"previous": {"count": 1}}
+released, held: "rejected"
+option, payload: {"previous": {"count": 1}}
+option, held: "rejected"
