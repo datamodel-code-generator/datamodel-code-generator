@@ -153,6 +153,7 @@ from datamodel_code_generator.parser._passes._shared import (
     aliases_first,
     carried_model_identities,
     class_body_references,
+    class_override_import,
     compared_models,
     enum_site_override_import,
     generic_base_config,
@@ -1494,12 +1495,7 @@ def collapse_site_facts(
     )
     return CollapseSiteFacts(
         has_root_field=True,
-        type_overridden=model_type_override(
-            parser._model_type_override_imports,
-            root_model.reference,
-            row="class-name",
-        )
-        is not None,
+        type_overridden=class_override_import(parser, root_model.reference) is not None,
         named_by_python_type=isinstance(parent := data_type.parent, DataType) and parent.python_type is not None,
         circular=model_key_of(root_model.reference) in circular_root_models,
         runtime_object_validation=root_model.has_runtime_object_validation,
@@ -3116,7 +3112,7 @@ def derived_override_import(parser: ModulesHost, model: DataModel) -> Import | N
         or (target := model.reference.__dict__.get(_DERIVED_FROM_KEY)) is None
     ):
         return None
-    return model_type_override(parser._model_type_override_imports, target, row="class-name")
+    return class_override_import(parser, target)
 
 
 def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel]) -> None:

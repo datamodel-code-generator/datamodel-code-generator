@@ -2945,6 +2945,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             reference.__dict__[ITEM_COUNTS_SITE_KEY] = True
         self._set_schema_metadata(reference.path, obj)
         self.set_schema_extensions(reference.path, obj)
+        if self._output_model_context.checks_constraints and not self.generate_schema_validators:
+            sources = _schema_validators.iter_property_count_validation_sources(self, obj, chained=True)
+            if rules := [rule for rule in map(partial(_schema_validators.object_rules, self), sources) if rule[1]]:
+                self._object_rules.append((reference, rules))
 
     def _record_derived_from(self, reference: Reference, obj: JsonSchemaObject) -> None:
         """Record the target a site schema is built from (``_derived_site``) on the Reference of its model."""
@@ -6499,8 +6503,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 ),
             )
             with _schema_refs.NO_SCOPE if (merged_scope := choice.site.scope) is None else merged_scope:
+                data_type = choice.build(self, choice.site)
+                if not item.enum and isinstance(const := item.extras.get("const"), (list, dict)):
+                    data_type = self._widened(data_type, (const,))
                 return _with_unique_items(
-                    _with_type_origin(choice.build(self, choice.site), location),
+                    _with_type_origin(data_type, location),
                     unique_items=choice.site.obj.uniqueItems,
                 )
 
@@ -7308,6 +7315,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             ),
             unique_items=obj.uniqueItems,
         )
+        if not obj.enum and isinstance(const := obj.extras.get("const"), (list, dict)):
+            array_data_type = self._widened(array_data_type, (const,))
         if localize_constraints:
             array_data_type = self._parse_array_union_constrained_branch(
                 name,

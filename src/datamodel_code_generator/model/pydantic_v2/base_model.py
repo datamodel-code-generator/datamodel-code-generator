@@ -1340,7 +1340,7 @@ class DataModelField(_PydanticBaseDataModelField):
 
     def _parent_config_items(self) -> dict[str, str]:
         """Return the config items that Pydantic applies to the parent model, or none for a parent of another kind."""
-        return parent._applied_config_items() if isinstance(parent := self.parent, BaseModel) else {}  # noqa: SLF001
+        return parent.applied_config()[0] if isinstance(parent := self.parent, _PydanticV2Model) else {}
 
     def _alias_generator_name_from_parent(self) -> str | None:
         """Return the generator the parent's template data names, else the generic base's generator.
@@ -2602,7 +2602,7 @@ class _PydanticV2Model(DataModel):
     @override
     def _builds_patterns_with_python_engine(self) -> bool:
         """Return whether the config the model applies selects ``python-re``."""
-        return self._applied_config_items().get("regex_engine") == '"python-re"'
+        return self.applied_config()[0].get("regex_engine") == '"python-re"'
 
     @override
     def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]:
@@ -2634,9 +2634,10 @@ class _PydanticV2Model(DataModel):
         """
         return self._applied_config()
 
-    def _applied_config_items(self) -> dict[str, str]:
-        """Return the config items Pydantic applies to the model that the generator reads."""
-        return self._applied_config()[0]
+    @property
+    @override
+    def refuses_other_keys(self) -> bool:
+        return self.applied_config()[0].get("extra") == "'forbid'"
 
     @abstractmethod
     def _applied_config(self, visiting: frozenset[int] = frozenset()) -> tuple[dict[str, str], frozenset[str] | None]:

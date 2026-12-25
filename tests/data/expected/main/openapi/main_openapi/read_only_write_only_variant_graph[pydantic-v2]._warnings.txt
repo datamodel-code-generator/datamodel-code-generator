@@ -1,0 +1,1 @@
+The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at read_only_write_only_variant_graph.yaml#/components/schemas/ConditionalEnvelope; maxProperties at read_only_write_only_variant_graph.yaml#/components/schemas/ConditionalEnvelope. --generate-schema-validators checks them, some only in part.

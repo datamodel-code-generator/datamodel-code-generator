@@ -5,9 +5,9 @@
 	main/jsonschema/closed_pattern_properties/closed_false_pattern_properties_no_warning.warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 [test_closed_pattern_properties_warning]
 extra_allow	main/jsonschema/closed_pattern_properties/warning[extra_allow].py
-extra_allow	main/jsonschema/closed_pattern_properties/warning[extra_allow].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+extra_allow	main/jsonschema/closed_pattern_properties/warning[extra_allow].warnings.txt
 msgspec.Struct	main/jsonschema/closed_pattern_properties/warning[msgspec.Struct].py
-msgspec.Struct	main/jsonschema/closed_pattern_properties/warning[msgspec.Struct].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+msgspec.Struct	main/jsonschema/closed_pattern_properties/warning[msgspec.Struct].warnings.txt
 open_typed_dict	main/jsonschema/closed_pattern_properties/warning[open_typed_dict].py
 open_typed_dict	main/jsonschema/closed_pattern_properties/warning[open_typed_dict].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pydantic_v2.BaseModel	main/jsonschema/closed_pattern_properties/warning[pydantic_v2.BaseModel].py

@@ -2718,6 +2718,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         """Return whether the model already makes inherited fields keyword-only."""
         return False
 
+    @property
+    def refuses_other_keys(self) -> bool:
+        """Whether the class refuses a key none of its fields takes; the outputs that check constraints answer it."""
+        raise NotImplementedError
+
     def flatten_conflicting_base_layouts(self, view: BaseLayoutView, flatten: Callable[[DataModel], None]) -> None:
         """Flatten the model where the output cannot combine the layouts of its generated bases, as msgspec cannot."""
 

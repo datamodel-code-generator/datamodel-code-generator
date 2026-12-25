@@ -28,3 +28,4 @@ render pydantic_v2.BaseModel
   server/_runtime/server/requests.py (copied runtime)
   server/_runtime/server/responses.py (copied runtime)
   server/py.typed
+  UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at bodies.yaml#/paths/~1form~1choice/post/requestBody/content/application~1x-www-form-urlencoded/schema. --generate-schema-validators checks them, some only in part.

@@ -1726,6 +1726,8 @@ class DataModel(TemplateBase, Nullable, ABC)
     def apply_discriminator_tag(self, field: DataModelFieldBase, field_name: str, value: Any) -> bool
     def opt_out_of_inherited_tag(self) -> None
     def has_keyword_only_definition(self) -> bool
+    @property
+    def refuses_other_keys(self) -> bool
     def flatten_conflicting_base_layouts(self, view: BaseLayoutView, flatten: Callable[[DataModel], None]) -> None
     def keeps_inherited_field_types(self) -> bool
     def adopt_base_options(self) -> None
@@ -2331,6 +2333,9 @@ class Struct(DataModel)
     @property
     @override
     def discriminator_tag(self) -> tuple[Any, Any] | None
+    @property
+    @override
+    def refuses_other_keys(self) -> bool
     @override
     def has_keyword_only_definition(self) -> bool
     @override
@@ -6199,6 +6204,9 @@ class _PydanticV2Model(DataModel)
     def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     def reads_json_bytes_as_text(self) -> bool
     def applied_config(self) -> tuple[dict[str, str], frozenset[str] | None]
+    @property
+    @override
+    def refuses_other_keys(self) -> bool
     @override
     def mark_root_model_subclass(self) -> None
 # a base of datamodel_code_generator.model.pydantic_v2.types.AnnotatedConstraintDataType

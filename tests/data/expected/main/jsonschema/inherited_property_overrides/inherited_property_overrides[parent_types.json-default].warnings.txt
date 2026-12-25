@@ -1,0 +1,1 @@
+The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at parent_types.json#/$defs/Child/allOf/1/properties/implicit. --generate-schema-validators checks them, some only in part.

@@ -1,5 +1,6 @@
 # asyncapi-handshake
 render pydantic_v2.BaseModel
+  warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at asyncapi-handshake.yaml#/channels/filtered/bindings/ws/query. --generate-schema-validators checks them, some only in part.
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping channel 'remote', which uses server variables (AsyncAPI 2.0) that the client does not support: /channels/remote: the variable host of server edge has no default; /channels/remote: the URL of server relay uses the variable zone, which the server does not declare
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping channel 'devices', which uses security requirements (AsyncAPI 2.0) that the client does not support: /channels/devices: the security of server device needs userPassword, which a handshake cannot send
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping channel 'mixed', which uses security requirements (AsyncAPI 2.0) that the client does not support: /channels/mixed: the servers it is served on require different security
@@ -26,6 +27,7 @@ render pydantic_v2.BaseModel
   client/types/__init__.py
   models.py
 render msgspec.Struct
+  warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: minProperties at asyncapi-handshake.yaml#/channels/filtered/bindings/ws/query.
   warning UserWarning: <root>/msgspec_Struct/client: Skipping channel 'remote', which uses server variables (AsyncAPI 2.0) that the client does not support: /channels/remote: the variable host of server edge has no default; /channels/remote: the URL of server relay uses the variable zone, which the server does not declare
   warning UserWarning: <root>/msgspec_Struct/client: Skipping channel 'devices', which uses security requirements (AsyncAPI 2.0) that the client does not support: /channels/devices: the security of server device needs userPassword, which a handshake cannot send
   warning UserWarning: <root>/msgspec_Struct/client: Skipping channel 'mixed', which uses security requirements (AsyncAPI 2.0) that the client does not support: /channels/mixed: the servers it is served on require different security
