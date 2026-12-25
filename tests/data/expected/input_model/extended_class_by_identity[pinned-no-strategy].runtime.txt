@@ -1,0 +1,9 @@
+source, payload: {"text": "a", "parent": {"text": "b", "parent": null}}
+source, refused by v1: "rejected"
+source, held: {"text": "a", "parent": {"text": "b", "parent": null}}
+released, payload: {"text": "a", "parent": {"text": "b", "parent": null}}
+released, refused by v1: {"text": "", "parent": null}
+released, held: "rejected"
+option, payload: {"text": "a", "parent": {"text": "b", "parent": null}}
+option, refused by v1: {"text": "", "parent": null}
+option, held: "rejected"

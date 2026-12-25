@@ -552,6 +552,24 @@ OPTIONS: Final[tuple[Option, ...]] = (
             ),
         ),
     ),
+    toggle(
+        Section.BASE,
+        "--read-input-models-by-identity",
+        help="With --input-model, tell the classes a root reaches apart by the class, not by its name: `class "
+        "Order(v1.Order)` keeps the types of its own fields and the class it extends, if written, is `Order2`, and "
+        "--input-model-ref-strategy reuse-all or reuse-foreign imports each class it reuses from its own module, also "
+        "that `Order` and a class that only a dataclass or TypedDict reaches; without it one of two classes of a name "
+        "can take the place of the other, or a copy of each is written, as in 0.116.0",
+        preset=PresetJoin(
+            "20261225",
+            {"read_input_models_by_identity": True},
+            title="Input model classes told apart by identity",
+            description=(
+                "With --input-model, tell the classes a root reaches apart by the class, not by its name. Class "
+                "names, import names and the values the models accept can change."
+            ),
+        ),
+    ),
     # Customization options for generated models
     deprecated(Exclusive.EXTRA_FIELDS, "--allow-extra-fields", implies=_relations("--extra-fields", value="allow")),
     toggle(Section.MODEL, "--allow-population-by-field-name", help="Allow population by field name"),

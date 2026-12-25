@@ -9,7 +9,7 @@ import sys
 import types
 from argparse import Namespace
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING, Any, get_args, get_origin, get_type_hints
@@ -2043,6 +2043,543 @@ def test_input_model_reuse_same_named_classes(
         strategy,
         *_NO_TS_BUILTIN,
     )
+
+
+_IDENTITY_MODULES = {
+    "identity_v1": """from enum import Enum
+from typing import NamedTuple, Optional
+
+from pydantic import BaseModel, field_validator
+
+
+class Status(Enum):
+    OPEN = "open"
+
+
+class Item(BaseModel):
+    name: str
+
+
+class Customer(BaseModel):
+    name: str
+
+
+class Order(BaseModel):
+    id: int
+    customer: Customer
+    status: Status
+
+    @field_validator("id")
+    @classmethod
+    def from_one(cls, value: int) -> int:
+        assert value > 0
+        return value
+
+
+class Comment(BaseModel):
+    text: str
+    parent: Optional["Comment"] = None
+
+    @field_validator("text")
+    @classmethod
+    def not_empty(cls, value: str) -> str:
+        assert value
+        return value
+
+
+class Employee(BaseModel):
+    name: str
+    team: Optional["Team"] = None
+
+
+class Team(BaseModel):
+    title: str
+    members: list[Employee] = []
+
+
+Employee.model_rebuild()
+
+
+class Point(NamedTuple):
+    x: int
+""",
+    "identity_vendored": """from pydantic import BaseModel
+
+
+class Item(BaseModel):
+    count: int
+""",
+    "identity_v2": """from dataclasses import dataclass
+from enum import Enum
+from typing import NamedTuple, Optional
+
+from pydantic import BaseModel, field_validator
+from typing_extensions import TypedDict
+
+import identity_v1
+import identity_vendored
+
+
+class Status(Enum):
+    OPEN = "open"
+    REFUNDED = "refunded"
+
+
+class Item(BaseModel):
+    count: int
+
+
+class Customer(BaseModel):
+    name: str
+    country: Optional[str] = None
+
+
+class Order(identity_v1.Order):
+    customer: Customer
+    status: Status
+
+    @field_validator("id")
+    @classmethod
+    def below_hundred(cls, value: int) -> int:
+        assert value < 100
+        return value
+
+
+class Comment(identity_v1.Comment):
+    votes: int
+    parent: Optional["Comment"] = None
+
+    @field_validator("votes")
+    @classmethod
+    def not_negative(cls, value: int) -> int:
+        assert value >= 0
+        return value
+
+
+class Pinned(identity_v1.Comment):
+    parent: Optional["Pinned"] = None
+
+
+class Employee(identity_v1.Employee):
+    team: Optional["Team"] = None
+    age: int
+
+
+class Team(identity_v1.Team):
+    members: list[Employee] = []
+    lead: str
+
+
+Employee.model_rebuild()
+
+
+class Point(NamedTuple):
+    x: int
+    y: int
+
+
+class Track(BaseModel):
+    item: Item
+    start: Point
+    end: identity_v1.Point
+
+
+class Pair(BaseModel):
+    item: Item
+    other_item: identity_v1.Item
+
+
+@dataclass
+class DataPair:
+    item: Item
+    other_item: identity_v1.Item
+
+
+class TypedPair(TypedDict):
+    item: Item
+    other_item: identity_v1.Item
+
+
+class Copies(BaseModel):
+    item: Item
+    other_item: identity_vendored.Item
+
+
+@dataclass
+class DataCopies:
+    item: Item
+    other_item: identity_vendored.Item
+""",
+    "identity_v3": """from dataclasses import dataclass
+
+import identity_v2
+
+
+@dataclass
+class Item:
+    previous: identity_v2.Item
+""",
+    "identity_checked": """from dataclasses import dataclass
+from typing import Annotated, Any, Optional
+
+from pydantic import AfterValidator, BaseModel, ModelWrapValidatorHandler, field_validator, model_validator
+from typing_extensions import TypeAliasType
+
+
+def from_one(value: Any) -> Any:
+    assert value.id > 0
+    return value
+
+
+class After(BaseModel):
+    id: int
+
+    checked = model_validator(mode="after")(from_one)
+
+
+class Wrap(BaseModel):
+    id: int
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def checked(cls, value: Any, handler: ModelWrapValidatorHandler) -> Any:
+        return from_one(handler(value))
+
+
+class AfterAndWrap(After):
+    @model_validator(mode="wrap")
+    @classmethod
+    def around(cls, value: Any, handler: ModelWrapValidatorHandler) -> Any:
+        return handler(value)
+
+
+class Before(BaseModel):
+    id: int
+
+    @model_validator(mode="before")
+    @classmethod
+    def checked(cls, value: dict[str, int]) -> dict[str, int]:
+        assert value["id"] > 0
+        return value
+
+
+class Field(BaseModel):
+    id: int
+
+    @field_validator("id")
+    @classmethod
+    def checked(cls, value: int) -> int:
+        assert value > 0
+        return value
+
+
+class Tree(BaseModel):
+    id: int
+    children: list["Tree"] = []
+
+    checked = model_validator(mode="after")(from_one)
+
+
+class All(BaseModel):
+    after: After
+    wrap: Wrap
+    after_and_wrap: AfterAndWrap
+    before: Before
+    field: Field
+    tree: Tree
+
+
+Kind = TypeAliasType("Kind", type[Field])
+CheckedKind = TypeAliasType("CheckedKind", Annotated[type[Field], AfterValidator(lambda kind: kind)])
+
+
+class Route(BaseModel):
+    kind: Optional[Kind] = None
+    checked_kind: Optional[CheckedKind] = None
+    example: Field
+
+
+@dataclass
+class DataAll:
+    after: After
+    wrap: Wrap
+    after_and_wrap: AfterAndWrap
+    before: Before
+    field: Field
+    tree: Tree
+""",
+}
+"""Two versions of some models under the same names, a copy of one of them, a class that holds one of its name, and
+models with a validator of each kind."""
+
+
+def _write_identity_modules(directory: Path) -> None:
+    for name, text in _IDENTITY_MODULES.items():
+        (directory / f"{name}.py").write_text(text, encoding="utf-8")
+
+
+@pytest.mark.cli_doc(
+    options=["--read-input-models-by-identity"],
+    option_description="""Tell the classes --input-model reaches apart by the class, not by its name.
+
+Two modules can define classes of one name, as the versions of an API do: `v2.Order` extends `v1.Order` and types its
+fields with the `Customer` and `Status` of `v2`. Without this option the classes of `v1` take the place of those of
+`v2`, so the output refuses a status that only `v2` knows and drops a field that only `v2.Customer` has. With it
+`Order` is the class you asked for, with the types of its own fields, and the one it extends is written as `Order2`.
+
+With `--input-model-ref-strategy reuse-all` or `reuse-foreign`, each class the strategy imports comes from its own
+module, instead of a copy of each or one of them for both. That includes classes that only a dataclass or TypedDict
+reaches, which are copied without this option or `--reuse-every-reached-input-model-type`. Where the strategy imports
+Pydantic models, one that extends a model of its own name is imported too: the output is `class OrderModel(Order)` on
+`v2.Order`, which keeps the validators of `v1` and `v2`. `pydantic_v2.dataclass` output cannot extend a model and
+writes an alias of `v2.Order`. No copy of it is written. A root that is a `RootModel` is written out, with this option
+as without it. With several `--input-model` roots, a model with a `model_validator` of mode `after` or `wrap` is still
+copied, as without this option.
+
+Without a reuse strategy, a class that types a field with a class equal to the one of the model it extends can get a
+second, equal class (`Item2`). It accepts the same values. A root that holds itself, as `class Section(Base)` with
+`parts: list[Section]`, is written as `Section` and a class `Model` that wraps it, as is one that extends no class.
+
+Class names, import names and the values the models accept can change with this option. The `20261225` presets turn it
+on.""",
+    cli_args=["--input-model", "v2:Order", "--read-input-models-by-identity"],
+    input_model="v2:Order",
+    golden_output="input_model/read_input_models_by_identity[option].txt",
+    comparison_output="input_model/read_input_models_by_identity[released].txt",
+)
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param([], id="released"),
+        pytest.param(["--read-input-models-by-identity"], id="option"),
+        pytest.param(["--read-input-models-by-identity", "--no-read-input-models-by-identity"], id="no-option"),
+        pytest.param(["--preset", "standard-py310-20261225"], id="preset"),
+    ],
+)
+def test_input_model_read_input_models_by_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra_args: list[str]
+) -> None:
+    """Write a class that extends an earlier one of its own name with its own fields under the option (#7403)."""
+    monkeypatch.chdir(tmp_path)
+    _write_identity_modules(tmp_path)
+    run_input_model_and_assert(tmp_path / "output.py", "identity_v2:Order", *extra_args, *_NO_TS_BUILTIN)
+
+
+def _read_by_identity(
+    directory: Path, root: str, outputs: tuple[str, ...], payloads: dict[str, dict[str, object]]
+) -> str:
+    """Return what a class of the identity modules and each output of it in the directory read from the payloads.
+
+    ``held`` is the first payload with the values the class read from it, instances of the real classes.
+    """
+
+    def read(adapter: TypeAdapter[object], value: object) -> object:
+        try:
+            return adapter.dump_python(adapter.validate_python(value), mode="json")
+        except ValidationError:
+            return "rejected"
+
+    module_name, class_name = root.split(":")
+    with ExitStack() as modules:
+        for name in _IDENTITY_MODULES:
+            modules.enter_context(_without_sys_module(name))
+        source = _generated_model(directory / f"identity_{module_name}.py", f"identity_{module_name}", class_name)
+        adapters = {"source": TypeAdapter(modules.enter_context(source))}
+        for name in outputs:
+            generated = _generated_model(directory / f"{name}.py", f"_generated_by_identity_{name}", "__dict__")
+            namespace = modules.enter_context(generated)
+            root_names = (f"{class_name}Model", "Model", class_name)
+            adapters[name] = TypeAdapter(next(namespace[model] for model in root_names if model in namespace))
+        native = adapters["source"].validate_python(next(iter(payloads.values())))
+        values = {**payloads, "held": native if isinstance(native, dict) else vars(native)}
+        return "".join(
+            f"{name}, {kind}: {json.dumps(read(adapter, value))}\n"
+            for name, adapter in adapters.items()
+            for kind, value in values.items()
+        )
+
+
+_REUSE_FOREIGN = ("--input-model-ref-strategy", "reuse-foreign")
+_ORDER = {"id": 1, "customer": {"name": "Ann", "country": "JP"}, "status": "refunded"}
+_PAIR = {"item": {"count": 1}, "other_item": {"name": "x"}}
+_COPIES = {"item": {"count": 1}, "other_item": {"count": 2}}
+_TRACK = {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+_DATACLASS = ("--output-model-type", "dataclasses.dataclass")
+
+
+@pytest.mark.parametrize(
+    ("root", "extra_args", "payload"),
+    [
+        pytest.param("v2:Order", (), _ORDER, id="child"),
+        pytest.param("v2:Order", _REUSE_ALL, _ORDER, id="child-reuse-all"),
+        pytest.param("v2:Order", _DATACLASS, _ORDER, id="child-dataclass"),
+        pytest.param("v2:Pair", _REUSE_ALL, _PAIR, id="model-reuse-all"),
+        pytest.param("v2:Pair", _REUSE_FOREIGN, _PAIR, id="model-reuse-foreign"),
+        pytest.param("v2:DataPair", _REUSE_ALL, _PAIR, id="dataclass-reuse-all"),
+        pytest.param("v2:DataPair", _REUSE_FOREIGN, _PAIR, id="dataclass-reuse-foreign"),
+        pytest.param("v2:TypedPair", _REUSE_ALL, _PAIR, id="typeddict-reuse-all"),
+        pytest.param("v2:TypedPair", _REUSE_FOREIGN, _PAIR, id="typeddict-reuse-foreign"),
+        pytest.param("v2:Copies", (), _COPIES, id="copies"),
+        pytest.param("v2:Copies", _REUSE_ALL, _COPIES, id="copies-reuse-all"),
+        pytest.param("v2:Copies", _REUSE_FOREIGN, _COPIES, id="copies-reuse-foreign"),
+        pytest.param(
+            "v2:Copies",
+            (*_REUSE_FOREIGN, "--input-model", "identity_v1:Customer"),
+            _COPIES,
+            id="copies-of-two-roots-reuse-foreign",
+        ),
+        pytest.param("v2:Copies", (*_REUSE_FOREIGN, *_DATACLASS), _COPIES, id="generated-copies-reuse-foreign"),
+        pytest.param("v2:DataCopies", _REUSE_ALL, _COPIES, id="dataclass-copies-reuse-all"),
+        pytest.param("v2:DataCopies", _REUSE_FOREIGN, _COPIES, id="dataclass-copies-reuse-foreign"),
+        pytest.param("v2:Track", _REUSE_ALL, _TRACK, id="named-tuples-reuse-all"),
+        pytest.param("v3:Item", (), {"previous": {"count": 1}}, id="own-name"),
+        pytest.param("v3:Item", _REUSE_ALL, {"previous": {"count": 1}}, id="own-name-reuse-all"),
+    ],
+)
+def test_input_model_same_named_classes_by_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, root: str, extra_args: tuple[str, ...], payload: dict[str, object]
+) -> None:
+    """Keep each class of an input model apart from another class of its name under the option (#7402, #7403).
+
+    A root holds the ``Item`` of two modules (``Pair``), or an ``Item`` and its copy of equal fields in another module
+    (``Copies``), and a reuse strategy imports both, but writes one class where the output is of another kind;
+    ``v3.Item`` holds the ``Item`` of the version before. Each case writes its output with the option and without it.
+    ``runtime`` holds what the source class and each output read (``_read_by_identity``).
+    """
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    _write_identity_modules(tmp_path)
+    for name, option in (("released", ()), ("option", ("--read-input-models-by-identity",))):
+        assert_output(
+            _run_input_model(
+                input_model=f"identity_{root}",
+                output_path=tmp_path / f"{name}.py",
+                extra_args=[*extra_args, *option, *_NO_TS_BUILTIN],
+            ),
+            name=name,
+        )
+    assert_output(_read_by_identity(tmp_path, root, ("released", "option"), {"payload": payload}), name="runtime")
+
+
+_BOTH = ("released", "option")
+_ORDERS = {
+    "payload": _ORDER,
+    "refused by v1": {**_ORDER, "id": 0},
+    "refused by v2": {**_ORDER, "id": 100},
+}
+_COMMENTS = {
+    "payload": {"text": "a", "votes": 3, "parent": {"text": "b", "votes": 1}},
+    "without votes": {"text": "a"},
+    "refused by v1": {"text": "", "votes": 3},
+    "refused by v2": {"text": "a", "votes": -1},
+}
+_PINNED = {"payload": {"text": "a", "parent": {"text": "b"}}, "refused by v1": {"text": ""}}
+_TEAMS = {
+    "payload": {"title": "a", "lead": "b", "members": [{"name": "c", "age": 1, "team": None}]},
+    "without lead": {"title": "a"},
+}
+_VALID = {name: {"id": 1} for name in ("after", "wrap", "after_and_wrap", "before", "field", "tree")}
+_CHECKED = {"payload": _VALID, **{f"refused by {name}": {**_VALID, name: {"id": 0}} for name in _VALID}}
+_TREES = {
+    "payload": {"id": 1, "children": [{"id": 2, "children": []}]},
+    "refused": {"id": 0},
+    "refused child": {"id": 1, "children": [{"id": 0}]},
+}
+_ROUTES = {"payload": {"example": {"id": 1}}, "refused": {"example": {"id": "a"}}}
+_EMPLOYEES = {
+    "payload": {"name": "a", "age": 1, "team": {"title": "b", "lead": "c", "members": []}},
+    "without age": {"name": "a"},
+}
+
+
+@pytest.mark.parametrize(
+    ("root", "extra_args", "outputs", "payloads"),
+    [
+        *(
+            pytest.param(
+                "v2:Order",
+                ("--input-model-ref-strategy", strategy, "--output-model-type", output),
+                # The released output of a Pydantic dataclass cannot be imported: it extends a model.
+                ("option",) if output == "pydantic_v2.dataclass" else _BOTH,
+                _ORDERS,
+                id=f"order-{strategy}-{output}",
+            )
+            for strategy, types in (
+                ("reuse-all", _OUTPUT_MODEL_TYPES),
+                ("reuse-foreign", ("pydantic_v2.BaseModel", "pydantic_v2.dataclass")),
+            )
+            for output in types
+        ),
+        *(
+            pytest.param(root, extra_args, outputs, payloads, id=f"{name}-{strategy}")
+            for name, root, payloads in (
+                ("comment", "v2:Comment", _COMMENTS),
+                ("team", "v2:Team", _TEAMS),
+                ("employee", "v2:Employee", _EMPLOYEES),
+            )
+            for strategy, extra_args, outputs in (
+                # The release stops at the definition that names itself.
+                ("no-strategy", (), ("option",)),
+                ("reuse-all", _REUSE_ALL, _BOTH),
+                ("reuse-foreign", _REUSE_FOREIGN, _BOTH),
+            )
+        ),
+        pytest.param(
+            "v2:Comment",
+            (*_REUSE_ALL, "--output-model-type", "pydantic_v2.dataclass"),
+            ("option",),
+            _COMMENTS,
+            id="comment-reuse-all-pydantic_v2.dataclass",
+        ),
+        *(
+            pytest.param(f"checked:{root}", extra_args, _BOTH, payloads, id=f"{name}-{strategy}")
+            for name, root, payloads in (
+                ("validators", "All", _CHECKED),
+                ("validators-of-dataclass", "DataAll", _CHECKED),
+                ("validated-tree", "Tree", _TREES),
+                ("alias-of-a-type", "Route", _ROUTES),
+            )
+            for strategy, extra_args in (
+                ("no-strategy", ()),
+                ("reuse-all", _REUSE_ALL),
+                ("reuse-foreign", _REUSE_FOREIGN),
+            )
+        ),
+        pytest.param("v2:Pinned", (), _BOTH, _PINNED, id="pinned-no-strategy"),
+        pytest.param("v2:Pinned", _REUSE_ALL, ("option",), _PINNED, id="pinned-reuse-all"),
+    ],
+)
+def test_input_model_extended_class_by_identity(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    root: str,
+    extra_args: tuple[str, ...],
+    outputs: tuple[str, ...],
+    payloads: dict[str, dict[str, object]],
+) -> None:
+    """Write a class that extends an earlier class, of its own name or holding itself, as the class asked for.
+
+    A reuse strategy imports the class itself, so the validators of both versions run; the earlier class takes its
+    place in none of the cases. A class is itself also under a model validator, whose schema Pydantic puts around the
+    schema of the class (``validators``, ``validated-tree``): reuse imports it, and it keeps its name without a
+    strategy, where no validator is written. An alias of ``type[Field]`` is not ``Field``. ``outputs`` names the
+    outputs the case writes: with the option and, where the module can be generated and imported without it,
+    ``released``. ``runtime`` holds what the source class and each output read (``_read_by_identity``).
+    """
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    _write_identity_modules(tmp_path)
+    for name in outputs:
+        option = ("--read-input-models-by-identity",) if name == "option" else ()
+        assert_output(
+            _run_input_model(
+                input_model=f"identity_{root}",
+                output_path=tmp_path / f"{name}.py",
+                extra_args=[*extra_args, *option, *_NO_TS_BUILTIN],
+            ),
+            name=name,
+        )
+    assert_output(_read_by_identity(tmp_path, root, outputs, payloads), name="runtime")
 
 
 def test_input_model_reuse_same_named_discriminator_mapping(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

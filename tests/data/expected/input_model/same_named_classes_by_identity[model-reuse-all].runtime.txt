@@ -1,0 +1,6 @@
+source, payload: {"item": {"count": 1}, "other_item": {"name": "x"}}
+source, held: {"item": {"count": 1}, "other_item": {"name": "x"}}
+released, payload: {"item": {"count": 1}, "other_item": {"name": "x"}}
+released, held: {"item": {"count": 1}, "other_item": {"name": "x"}}
+option, payload: {"item": {"count": 1}, "other_item": {"name": "x"}}
+option, held: {"item": {"count": 1}, "other_item": {"name": "x"}}

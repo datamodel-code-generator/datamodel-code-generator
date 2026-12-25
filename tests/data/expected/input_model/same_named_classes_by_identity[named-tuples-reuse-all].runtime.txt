@@ -1,0 +1,6 @@
+source, payload: {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+source, held: {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+released, payload: {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+released, held: {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+option, payload: {"item": {"count": 1}, "start": [1, 2], "end": [3]}
+option, held: {"item": {"count": 1}, "start": [1, 2], "end": [3]}

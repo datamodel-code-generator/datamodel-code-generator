@@ -197,6 +197,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--read-implied-options-from-merged-values": "Read the options that another option turns on from the arguments ...",
     "--read-inherited-property-schemas-in-mro-order": "Give a required inherited property the schema its allOf pare...",
     "--read-input-model-dataclass-fields-by-alias": "Read the fields of a Pydantic dataclass by their aliases with ...",
+    "--read-input-models-by-identity": "Tell the classes --input-model reaches apart by the class, not by its name.",
     "--read-kubernetes-extensions": "Read the Kubernetes schema extensions as the keywords they stand for.",
     "--read-length-keywords-by-type": "Read the string and the array keywords for their own kind only, as JSON Sche...",
     "--read-mapping-keys-by-schema-tag-type": "Read discriminator mapping keys as values of the tag type the schema...",

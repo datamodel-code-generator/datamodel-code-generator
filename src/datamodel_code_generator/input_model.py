@@ -85,6 +85,7 @@ from datamodel_code_generator._shared_types import Error as GenerationError
 from datamodel_code_generator.enums import (
     InputFileType,
     InputModelRefStrategy,
+    _extends_pydantic_model,
     _get_output_model_family,
     _OutputModelFamily,
 )
@@ -186,6 +187,10 @@ _READ_DATACLASS_FIELDS_BY_ALIAS: ContextVar[bool] = ContextVar("_READ_DATACLASS_
 """Whether a load reads the fields of a Pydantic dataclass, as a model's, by the names of their properties."""
 _KEEP_TYPED_ROOT_PYTHON_TYPES: ContextVar[bool] = ContextVar("_KEEP_TYPED_ROOT_PYTHON_TYPES", default=False)
 """Whether a load writes a dataclass or TypedDict root as a Pydantic model root, with its Python types kept."""
+_MODEL_KEY: ContextVar[Literal["identity", "legacy-input-model-classes-by-name"]] = ContextVar(
+    "_MODEL_KEY", default="legacy-input-model-classes-by-name"
+)
+"""What a load of one root tells the classes of its definitions apart by; a load of several roots does by identity."""
 _IMPORTED_TYPES: ContextVar[set[type] | None] = ContextVar("_IMPORTED_TYPES", default=None)
 """The classes the Python types of fields name by their import, collected under --reuse-every-reached-input-model-type.
 
@@ -203,6 +208,7 @@ def _load_model_schema_isolated(
     read_dataclass_fields_by_alias: bool = False,
     reuse_every_reached_type: bool = False,
     keep_typed_root_python_types: bool = False,
+    read_models_by_identity: bool = False,
 ) -> dict[str, object]:
     """Load a schema while restoring cwd-local import state afterwards."""
     with (
@@ -210,6 +216,7 @@ def _load_model_schema_isolated(
         context_values({
             _READ_DATACLASS_FIELDS_BY_ALIAS: read_dataclass_fields_by_alias,
             _KEEP_TYPED_ROOT_PYTHON_TYPES: keep_typed_root_python_types,
+            _MODEL_KEY: "identity" if read_models_by_identity else "legacy-input-model-classes-by-name",
             _IMPORTED_TYPES: set() if reuse_every_reached_type else None,
         }),
     ):
@@ -454,8 +461,9 @@ def _get_input_model_json_schema_class(
     definition_types: dict[str, type | str],
     *,
     preserve_type_identity: bool = False,
-    preserve_generic_identity: bool = False,
+    keeps_identity: Callable[[type], object] | None = None,
     use_standard_schema: bool = False,
+    several_roots: bool = False,
 ) -> type[GenerateJsonSchema]:
     """Get the InputModelJsonSchema class lazily."""
 
@@ -667,8 +675,13 @@ def _get_input_model_json_schema_class(
         merged_definition_names: frozenset[str] = frozenset()
 
         def generate_inner(self, schema: Any) -> dict[str, Any]:
-            if (ref := schema.get("ref")) and (cls := schema.get("cls")):
-                core_types[ref] = cls
+            """Record the class of each reference; a validator that holds the schema of a class takes its reference."""
+            if ref := schema.get("ref"):
+                owner = schema
+                while by_class and owner["type"].startswith("function-") and "ref" not in owner.get("schema", schema):
+                    owner = owner["schema"]
+                if (cls := owner.get("cls")) and not (by_class and owner["type"] == "is-subclass"):
+                    core_types[ref] = cls
             return super().generate_inner(schema)
 
         def _build_definitions_remapping(self) -> Any:
@@ -676,12 +689,12 @@ def _get_input_model_json_schema_class(
                 _colliding_type_names(
                     core_types.get(self.defs_to_core_refs[defs_ref][0], "") for defs_ref in self.definitions
                 )
-                if (preserve_type_identity or preserve_generic_identity) and len(self.definitions) > 1
+                if (preserve_type_identity or keeps_identity) and len(self.definitions) > 1
                 else None
             )
-            if collision_names and not preserve_type_identity:
+            if collision_names and keeps_identity and not preserve_type_identity:
                 collision_names.intersection_update(
-                    model.__name__ for model in core_types.values() if _pydantic_generic_metadata(model)
+                    model.__name__ for model in core_types.values() if keeps_identity(model)
                 )
             if collision_names:
                 owners: dict[str, type] = {}
@@ -716,6 +729,7 @@ def _get_input_model_json_schema_class(
             return remapping
 
     core_types: dict[str, type] = {}
+    by_class = _MODEL_KEY.get() == "identity" and not several_roots
     return IdentifiedInputModelJsonSchema
 
 
@@ -1363,11 +1377,16 @@ def _pydantic_generic_metadata(tp: object) -> dict[str, Any] | None:
     return None
 
 
-def _reuses_pydantic_generics(strategy: InputModelRefStrategy | None, family: _OutputModelFamily | None) -> bool:
-    """Apply specialization references only when Pydantic types are reused."""
-    return strategy == InputModelRefStrategy.ReuseAll or (
-        strategy == InputModelRefStrategy.ReuseForeign and family == _OutputModelFamily.PYDANTIC
-    )
+def _reused_by_identity(
+    strategy: InputModelRefStrategy | None, family: _OutputModelFamily | None
+) -> Callable[[type], object] | None:
+    """Return which classes reuse keeps apart from an equal class: specialized models, by identity all it imports."""
+    if not strategy or strategy is InputModelRefStrategy.RegenerateAll:
+        return None
+    if _MODEL_KEY.get() == "identity":
+        return partial(_reuses_type, strategy=strategy, output_family=family)
+    reuses_pydantic = strategy is InputModelRefStrategy.ReuseAll or family is _OutputModelFamily.PYDANTIC
+    return _pydantic_generic_metadata if reuses_pydantic else None
 
 
 def _generic_definition_names(definitions: dict[str, type | str] | None) -> dict[type, str] | None:
@@ -1387,8 +1406,8 @@ def _prepare_reused_model_types(
     nested = _collect_nested_models(model, visited, every_kind=_IMPORTED_TYPES.get() is not None)
     identities = (
         {}
-        if (strategy is InputModelRefStrategy.ReuseAll and nested)
-        or (_reuses_pydantic_generics(strategy, family) and any(_pydantic_generic_metadata(item) for item in visited))
+        if (nested and (strategy is InputModelRefStrategy.ReuseAll or _MODEL_KEY.get() == "identity"))
+        or (_reused_by_identity(strategy, family) and any(_pydantic_generic_metadata(item) for item in visited))
         else None
     )
     return nested, identities
@@ -1642,7 +1661,7 @@ def _filter_defs_by_strategy(  # ruff: ignore[too-many-positional-parameters]
 ) -> dict[str, Any]:
     """Filter $defs of a reuse strategy, marking reused types with x-python-import.
 
-    Only ReuseForeign has an output family; it reuses enums and the types of that family, and under
+    Only ReuseForeign reads the output family; it reuses enums and the types of that family, and under
     --reuse-every-reached-input-model-type also a type the Python type of a field names by its import, of which the
     output would otherwise hold an unused copy.
     """
@@ -1845,8 +1864,11 @@ def _transform_single_model_to_inheritance(  # noqa: PLR0917
 
     ``identify_definitions`` names the definitions of each parent's schema as the root's are named;
     ``released_schema`` is ``schema`` before that (``_partition_inherited_fields``), ``schema`` when it is not given.
+    By identity a schema without properties, the ``$ref`` to the definition of a recursive root, is returned as it is.
     """
-    if getattr(model_class, "__pydantic_root_model__", False):
+    if getattr(model_class, "__pydantic_root_model__", False) or (
+        _MODEL_KEY.get() == "identity" and "properties" not in schema
+    ):
         return schema
     if processed_parents is None:
         processed_parents = {}
@@ -1926,7 +1948,7 @@ def _transform_single_model_to_inheritance(  # noqa: PLR0917
 class _InputModelDefinitions:
     """Allocate merged definition names by runtime identity, preserving ordinary names."""
 
-    def __init__(self, models: list[type[BaseModel]], current_types: dict[str, type | str] | None = None) -> None:
+    def __init__(self, models: Sequence[type], current_types: dict[str, type | str] | None = None) -> None:
         self.current_types: dict[str, type | str] = {} if current_types is None else current_types
         self.nested_types: dict[str, type] = {}
         self.names: dict[type | str, str] = {}
@@ -2001,6 +2023,35 @@ class _InputModelDefinitions:
         return schema
 
 
+def _root_definitions(
+    root: type,
+    schema: dict[str, object],
+    schema_types: dict[str, type | str],
+    reuses: Callable[[type], object] | None,
+    output_model_type: DataModelType | None,
+) -> tuple[_InputModelDefinitions | None, dict[str, object]]:
+    """Name the definitions of one root by their class under --read-input-models-by-identity, its name kept for it.
+
+    A root that reuse imports and that extends a model of its name is written on its import: both keep their validators.
+    """
+    if _MODEL_KEY.get() == "legacy-input-model-classes-by-name":
+        return None, schema
+    definitions = _InputModelDefinitions([root], schema_types)
+    name = definitions.name(root.__name__, root)
+    schema, _ = definitions.identify(schema)
+    _add_reused_definitions(definitions.nested_types, definitions.owners, identify=True)
+    if (
+        reuses
+        and reuses(root)
+        and not getattr(root, "__pydantic_root_model__", False)
+        and any(_model_class(base) and base.__name__ == name for base in root.__mro__[1:])
+    ):
+        written = {key: schema[key] for key in ("title", "description") if key in schema}
+        kind = {"type": "object"} if _extends_pydantic_model(output_model_type) else {}
+        schema = {**written, **kind, "$defs": {name: {}}, "allOf": [{"$ref": definition_ref("$defs", name)}]}
+    return definitions, schema
+
+
 def load_model_schema(
     input_models: list[str],
     input_file_type: InputFileType,
@@ -2036,6 +2087,7 @@ def _load_model_schema_with_python_type_expressions(
     read_dataclass_fields_by_alias: bool = False,
     reuse_every_reached_type: bool = False,
     keep_typed_root_python_types: bool = False,
+    read_models_by_identity: bool = False,
 ) -> LoadedInputModelSchema:
     """Load the CLI-only schema transport without rendering runtime expressions."""
     expression_collector = PythonTypeExpressionCollector()
@@ -2048,6 +2100,7 @@ def _load_model_schema_with_python_type_expressions(
         read_dataclass_fields_by_alias=read_dataclass_fields_by_alias,
         reuse_every_reached_type=reuse_every_reached_type,
         keep_typed_root_python_types=keep_typed_root_python_types,
+        read_models_by_identity=read_models_by_identity,
     )
     return expression_collector.loaded_schema(schema)
 
@@ -2066,6 +2119,7 @@ def _load_config_input_model(config: Any) -> LoadedInputModelSchema:
             read_dataclass_fields_by_alias=config.read_input_model_dataclass_fields_by_alias,
             reuse_every_reached_type=config.reuse_every_reached_input_model_type,
             keep_typed_root_python_types=config.keep_typed_input_model_root_python_types,
+            read_models_by_identity=config.read_input_models_by_identity,
         )
     except Error as e:
         raise GenerationError(str(e)) from e
@@ -2078,19 +2132,17 @@ def _load_model_schema(  # noqa: PLR0914
     output_model_type: DataModelType | None,
     expression_collector: PythonTypeExpressionCollector | None = None,
 ) -> dict[str, object]:
-    output_family: _OutputModelFamily | None = None
-    if ref_strategy is InputModelRefStrategy.ReuseForeign:
-        output_family = _get_output_model_family(output_model_type)
-
     if len(input_models) == 1:
         return _load_single_model_schema(
             input_models[0],
             input_file_type,
             ref_strategy,
-            output_family,
+            output_model_type,
             expression_collector,
         )
 
+    foreign = ref_strategy is InputModelRefStrategy.ReuseForeign
+    output_family = _get_output_model_family(output_model_type) if foreign else None
     model_classes: list[type[BaseModel]] = []
     loaded_modules: dict[str, types.ModuleType] = {}
     path_module_states: list[_ModuleRestoreState] = []
@@ -2110,11 +2162,10 @@ def _load_model_schema(  # noqa: PLR0914
         schema_generator = _get_input_model_json_schema_class(
             definitions.current_types,
             preserve_type_identity=ref_strategy is InputModelRefStrategy.ReuseAll,
-            preserve_generic_identity=_reuses_pydantic_generics(ref_strategy, output_family),
+            keeps_identity=_reused_by_identity(ref_strategy, output_family),
+            several_roots=True,
         )
-        generic_definitions = (
-            definitions.current_types if _reuses_pydantic_generics(ref_strategy, output_family) else None
-        )
+        generic_definitions = definitions.current_types if _reused_by_identity(ref_strategy, output_family) else None
         merged_defs: dict[str, object] = {}
         root_refs: list[dict[str, str]] = []
         processed_parents: dict[type[BaseModel], _ParentSchema] = {}
@@ -2167,7 +2218,7 @@ def _load_single_model_schema(
     input_model: str,
     input_file_type: InputFileType,
     ref_strategy: InputModelRefStrategy | None,
-    output_family: _OutputModelFamily | None,
+    output_model_type: DataModelType | None,
     expression_collector: PythonTypeExpressionCollector | None = None,
 ) -> dict[str, object]:
     """Load the schema of one dict, Pydantic model, dataclass or TypedDict import path."""
@@ -2188,24 +2239,39 @@ def _load_single_model_schema(
             return cast("dict[str, object]", json.loads(json.dumps(obj)))
 
         model = cast("type", obj)
-        if _model_class(obj):
+        output_family = (
+            _get_output_model_family(output_model_type) if ref_strategy is InputModelRefStrategy.ReuseForeign else None
+        )
+        reuses = _reused_by_identity(ref_strategy, output_family)
+        if is_model := _model_class(obj):
             _require_json_schema_input(input_file_type, "a Pydantic model")
             _try_rebuild_model(obj)
-            nested_models, definition_types = _prepare_reused_model_types(obj, ref_strategy, output_family)
-            schema_types = definition_types if definition_types is not None else {}
-            schema_generator = _get_input_model_json_schema_class(
-                schema_types,
-                preserve_type_identity=ref_strategy is InputModelRefStrategy.ReuseAll,
-                preserve_generic_identity=_reuses_pydantic_generics(ref_strategy, output_family),
+        elif _typed_fields_family(obj) not in {None, _OutputModelFamily.MSGSPEC}:
+            _require_json_schema_input(input_file_type, "a dataclass or TypedDict")
+        else:
+            msg = (
+                f"{stable_repr(qualname)} is not a supported type. "
+                "Supported: dict, Pydantic v2 BaseModel, dataclass, TypedDict"
             )
-            schema = _model_schema_with_python_types(
-                obj, schema_generator, expression_collector, definition_types, schema_types
-            ).schema
-            _add_reused_definitions(nested_models, definition_types, identify=True)
-            released_schema = schema
+            raise Error(msg)
+        nested_models, definition_types = _prepare_reused_model_types(model, ref_strategy, output_family)
+        schema_types = definition_types if definition_types is not None else {}
+        schema_generator = _get_input_model_json_schema_class(
+            schema_types,
+            preserve_type_identity=is_model and ref_strategy is InputModelRefStrategy.ReuseAll,
+            keeps_identity=reuses if is_model or definition_types is not None else None,
+        )
+        schema, merged_names = _model_schema_with_python_types(
+            model, schema_generator, expression_collector, definition_types, schema_types
+        )
+        _add_reused_definitions(nested_models, definition_types, identify=is_model)
+        if not is_model:
+            _identify_reused_definitions(nested_models, schema_types, merged_names)
+        definitions, schema = _root_definitions(model, schema, schema_types, reuses, output_model_type)
+        if _model_class(obj):
             identify_definitions = (
                 None
-                if nested_models is None
+                if nested_models is None or definitions
                 else partial(
                     _allocate_reused_definitions,
                     definitions=_InputModelDefinitions([obj], schema_types),
@@ -2214,42 +2280,22 @@ def _load_single_model_schema(
                     reuses=partial(_reuses_type, strategy=ref_strategy, output_family=output_family),
                 )
             )
-            if identify_definitions is not None:
-                schema = identify_definitions(schema)
             schema = _transform_single_model_to_inheritance(
-                schema,
+                identify_definitions(schema) if identify_definitions else schema,
                 obj,
                 schema_generator,
                 expression_collector=expression_collector,
+                definitions=definitions,
                 generic_definitions=definition_types,
                 schema_types=schema_types,
                 identify_definitions=identify_definitions,
-                released_schema=released_schema,
+                released_schema=schema,
             )
-        elif _typed_fields_family(obj) not in {None, _OutputModelFamily.MSGSPEC}:
-            _require_json_schema_input(input_file_type, "a dataclass or TypedDict")
-            nested_models, definition_types = _prepare_reused_model_types(model, ref_strategy, output_family)
-            schema_types = definition_types if definition_types is not None else {}
-            schema_generator = _get_input_model_json_schema_class(
-                schema_types, preserve_generic_identity=definition_types is not None
-            )
-            schema, merged_names = _model_schema_with_python_types(
-                model, schema_generator, expression_collector, definition_types, schema_types
-            )
-            _add_reused_definitions(nested_models, definition_types)
-            _identify_reused_definitions(nested_models, schema_types, merged_names)
-        else:
-            msg = (
-                f"{stable_repr(qualname)} is not a supported type. "
-                "Supported: dict, Pydantic v2 BaseModel, dataclass, TypedDict"
-            )
-            raise Error(msg)
 
         if ref_strategy and nested_models is not None:
-            model_name = getattr(obj, "__name__", None)
-            defs = cast("dict[str, object]", schema.get("$defs", {}))
-            if model_name and model_name in defs:
-                nested_models[model_name] = model
+            nested_models = definitions.nested_types if definitions else nested_models
+            if getattr(obj, "__name__", None) in cast("dict[str, object]", schema.get("$defs", {})):
+                nested_models[model.__name__] = model
             schema = _filter_defs_by_strategy(
                 schema, nested_models, output_family, ref_strategy, expression_collector, [model]
             )

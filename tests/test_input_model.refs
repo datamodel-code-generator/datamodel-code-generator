@@ -760,6 +760,93 @@ external-cli-reuse-all-True-Shared	input_model/equal_schema_identity[external-cl
 external-cli-reuse-all-True-Shared	input_model/equal_schema_identity[external-cli-reuse-all-True-Shared].txt	= input_model/equal_schema_identity[builtin-cli-reuse-all-True-Shared].txt
 external-cli-reuse-all-True-UnionRoot	input_model/equal_schema_identity[external-cli-reuse-all-True-UnionRoot].runtime.txt	= input_model/equal_schema_identity[builtin-api-reuse-all-False-UnionRoot].runtime.txt
 external-cli-reuse-all-True-UnionRoot	input_model/equal_schema_identity[external-cli-reuse-all-True-UnionRoot].txt	= input_model/equal_schema_identity[builtin-cli-reuse-all-True-UnionRoot].txt
+[test_input_model_extended_class_by_identity]
+alias-of-a-type-no-strategy	input_model/extended_class_by_identity[alias-of-a-type-no-strategy].option.txt	= input_model/extended_class_by_identity[alias-of-a-type-no-strategy].released.txt
+alias-of-a-type-no-strategy	input_model/extended_class_by_identity[alias-of-a-type-no-strategy].released.txt
+alias-of-a-type-no-strategy	input_model/extended_class_by_identity[alias-of-a-type-no-strategy].runtime.txt
+alias-of-a-type-reuse-all	input_model/extended_class_by_identity[alias-of-a-type-reuse-all].option.txt	= input_model/extended_class_by_identity[alias-of-a-type-reuse-all].released.txt
+alias-of-a-type-reuse-all	input_model/extended_class_by_identity[alias-of-a-type-reuse-all].released.txt
+alias-of-a-type-reuse-all	input_model/extended_class_by_identity[alias-of-a-type-reuse-all].runtime.txt
+alias-of-a-type-reuse-foreign	input_model/extended_class_by_identity[alias-of-a-type-reuse-foreign].option.txt	= input_model/extended_class_by_identity[alias-of-a-type-reuse-all].released.txt
+alias-of-a-type-reuse-foreign	input_model/extended_class_by_identity[alias-of-a-type-reuse-foreign].released.txt	= input_model/extended_class_by_identity[alias-of-a-type-reuse-all].released.txt
+alias-of-a-type-reuse-foreign	input_model/extended_class_by_identity[alias-of-a-type-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[alias-of-a-type-reuse-all].runtime.txt
+comment-no-strategy	input_model/extended_class_by_identity[comment-no-strategy].option.txt
+comment-no-strategy	input_model/extended_class_by_identity[comment-no-strategy].runtime.txt
+comment-reuse-all	input_model/extended_class_by_identity[comment-reuse-all].option.txt	= input_model/extended_class_by_identity[comment-reuse-all].released.txt
+comment-reuse-all	input_model/extended_class_by_identity[comment-reuse-all].released.txt
+comment-reuse-all	input_model/extended_class_by_identity[comment-reuse-all].runtime.txt
+comment-reuse-all-pydantic_v2.dataclass	input_model/extended_class_by_identity[comment-reuse-all-pydantic_v2.dataclass].option.txt
+comment-reuse-all-pydantic_v2.dataclass	input_model/extended_class_by_identity[comment-reuse-all-pydantic_v2.dataclass].runtime.txt
+comment-reuse-foreign	input_model/extended_class_by_identity[comment-reuse-foreign].option.txt	= input_model/extended_class_by_identity[comment-reuse-all].released.txt
+comment-reuse-foreign	input_model/extended_class_by_identity[comment-reuse-foreign].released.txt	= input_model/extended_class_by_identity[comment-reuse-all].released.txt
+comment-reuse-foreign	input_model/extended_class_by_identity[comment-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[comment-reuse-all].runtime.txt
+employee-no-strategy	input_model/extended_class_by_identity[employee-no-strategy].option.txt
+employee-no-strategy	input_model/extended_class_by_identity[employee-no-strategy].runtime.txt
+employee-reuse-all	input_model/extended_class_by_identity[employee-reuse-all].option.txt	= input_model/extended_class_by_identity[employee-reuse-all].released.txt
+employee-reuse-all	input_model/extended_class_by_identity[employee-reuse-all].released.txt
+employee-reuse-all	input_model/extended_class_by_identity[employee-reuse-all].runtime.txt
+employee-reuse-foreign	input_model/extended_class_by_identity[employee-reuse-foreign].option.txt	= input_model/extended_class_by_identity[employee-reuse-all].released.txt
+employee-reuse-foreign	input_model/extended_class_by_identity[employee-reuse-foreign].released.txt	= input_model/extended_class_by_identity[employee-reuse-all].released.txt
+employee-reuse-foreign	input_model/extended_class_by_identity[employee-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[employee-reuse-all].runtime.txt
+order-reuse-all-dataclasses.dataclass	input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].option.txt
+order-reuse-all-dataclasses.dataclass	input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].released.txt
+order-reuse-all-dataclasses.dataclass	input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].runtime.txt
+order-reuse-all-msgspec.Struct	input_model/extended_class_by_identity[order-reuse-all-msgspec.Struct].option.txt	= input_model/same_named_classes_by_identity[child-reuse-all].option.txt
+order-reuse-all-msgspec.Struct	input_model/extended_class_by_identity[order-reuse-all-msgspec.Struct].released.txt	= input_model/same_named_classes_by_identity[child-reuse-all].released.txt
+order-reuse-all-msgspec.Struct	input_model/extended_class_by_identity[order-reuse-all-msgspec.Struct].runtime.txt	= input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].runtime.txt
+order-reuse-all-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.BaseModel].option.txt	= input_model/same_named_classes_by_identity[child-reuse-all].option.txt
+order-reuse-all-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.BaseModel].released.txt	= input_model/same_named_classes_by_identity[child-reuse-all].released.txt
+order-reuse-all-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.BaseModel].runtime.txt	= input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].runtime.txt
+order-reuse-all-pydantic_v2.dataclass	input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.dataclass].option.txt
+order-reuse-all-pydantic_v2.dataclass	input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.dataclass].runtime.txt
+order-reuse-all-typing.TypedDict	input_model/extended_class_by_identity[order-reuse-all-typing.TypedDict].option.txt
+order-reuse-all-typing.TypedDict	input_model/extended_class_by_identity[order-reuse-all-typing.TypedDict].released.txt
+order-reuse-all-typing.TypedDict	input_model/extended_class_by_identity[order-reuse-all-typing.TypedDict].runtime.txt	= input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].runtime.txt
+order-reuse-foreign-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-foreign-pydantic_v2.BaseModel].option.txt	= input_model/same_named_classes_by_identity[child-reuse-all].option.txt
+order-reuse-foreign-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-foreign-pydantic_v2.BaseModel].released.txt	= input_model/same_named_classes_by_identity[child-reuse-all].released.txt
+order-reuse-foreign-pydantic_v2.BaseModel	input_model/extended_class_by_identity[order-reuse-foreign-pydantic_v2.BaseModel].runtime.txt	= input_model/extended_class_by_identity[order-reuse-all-dataclasses.dataclass].runtime.txt
+order-reuse-foreign-pydantic_v2.dataclass	input_model/extended_class_by_identity[order-reuse-foreign-pydantic_v2.dataclass].option.txt	= input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.dataclass].option.txt
+order-reuse-foreign-pydantic_v2.dataclass	input_model/extended_class_by_identity[order-reuse-foreign-pydantic_v2.dataclass].runtime.txt	= input_model/extended_class_by_identity[order-reuse-all-pydantic_v2.dataclass].runtime.txt
+pinned-no-strategy	input_model/extended_class_by_identity[pinned-no-strategy].option.txt
+pinned-no-strategy	input_model/extended_class_by_identity[pinned-no-strategy].released.txt
+pinned-no-strategy	input_model/extended_class_by_identity[pinned-no-strategy].runtime.txt
+pinned-reuse-all	input_model/extended_class_by_identity[pinned-reuse-all].option.txt
+pinned-reuse-all	input_model/extended_class_by_identity[pinned-reuse-all].runtime.txt
+team-no-strategy	input_model/extended_class_by_identity[team-no-strategy].option.txt
+team-no-strategy	input_model/extended_class_by_identity[team-no-strategy].runtime.txt
+team-reuse-all	input_model/extended_class_by_identity[team-reuse-all].option.txt	= input_model/extended_class_by_identity[team-reuse-all].released.txt
+team-reuse-all	input_model/extended_class_by_identity[team-reuse-all].released.txt
+team-reuse-all	input_model/extended_class_by_identity[team-reuse-all].runtime.txt
+team-reuse-foreign	input_model/extended_class_by_identity[team-reuse-foreign].option.txt	= input_model/extended_class_by_identity[team-reuse-all].released.txt
+team-reuse-foreign	input_model/extended_class_by_identity[team-reuse-foreign].released.txt	= input_model/extended_class_by_identity[team-reuse-all].released.txt
+team-reuse-foreign	input_model/extended_class_by_identity[team-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[team-reuse-all].runtime.txt
+validated-tree-no-strategy	input_model/extended_class_by_identity[validated-tree-no-strategy].option.txt	= input_model/extended_class_by_identity[validated-tree-no-strategy].released.txt
+validated-tree-no-strategy	input_model/extended_class_by_identity[validated-tree-no-strategy].released.txt
+validated-tree-no-strategy	input_model/extended_class_by_identity[validated-tree-no-strategy].runtime.txt
+validated-tree-reuse-all	input_model/extended_class_by_identity[validated-tree-reuse-all].option.txt	= input_model/extended_class_by_identity[validated-tree-reuse-all].released.txt
+validated-tree-reuse-all	input_model/extended_class_by_identity[validated-tree-reuse-all].released.txt
+validated-tree-reuse-all	input_model/extended_class_by_identity[validated-tree-reuse-all].runtime.txt
+validated-tree-reuse-foreign	input_model/extended_class_by_identity[validated-tree-reuse-foreign].option.txt	= input_model/extended_class_by_identity[validated-tree-reuse-all].released.txt
+validated-tree-reuse-foreign	input_model/extended_class_by_identity[validated-tree-reuse-foreign].released.txt	= input_model/extended_class_by_identity[validated-tree-reuse-all].released.txt
+validated-tree-reuse-foreign	input_model/extended_class_by_identity[validated-tree-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[validated-tree-reuse-all].runtime.txt
+validators-no-strategy	input_model/extended_class_by_identity[validators-no-strategy].option.txt	= input_model/extended_class_by_identity[validators-no-strategy].released.txt
+validators-no-strategy	input_model/extended_class_by_identity[validators-no-strategy].released.txt
+validators-no-strategy	input_model/extended_class_by_identity[validators-no-strategy].runtime.txt
+validators-of-dataclass-no-strategy	input_model/extended_class_by_identity[validators-of-dataclass-no-strategy].option.txt	= input_model/extended_class_by_identity[validators-of-dataclass-no-strategy].released.txt
+validators-of-dataclass-no-strategy	input_model/extended_class_by_identity[validators-of-dataclass-no-strategy].released.txt
+validators-of-dataclass-no-strategy	input_model/extended_class_by_identity[validators-of-dataclass-no-strategy].runtime.txt	= input_model/extended_class_by_identity[validators-no-strategy].runtime.txt
+validators-of-dataclass-reuse-all	input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].option.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].released.txt
+validators-of-dataclass-reuse-all	input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].released.txt
+validators-of-dataclass-reuse-all	input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].runtime.txt
+validators-of-dataclass-reuse-foreign	input_model/extended_class_by_identity[validators-of-dataclass-reuse-foreign].option.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].released.txt
+validators-of-dataclass-reuse-foreign	input_model/extended_class_by_identity[validators-of-dataclass-reuse-foreign].released.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].released.txt
+validators-of-dataclass-reuse-foreign	input_model/extended_class_by_identity[validators-of-dataclass-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].runtime.txt
+validators-reuse-all	input_model/extended_class_by_identity[validators-reuse-all].option.txt	= input_model/extended_class_by_identity[validators-reuse-all].released.txt
+validators-reuse-all	input_model/extended_class_by_identity[validators-reuse-all].released.txt
+validators-reuse-all	input_model/extended_class_by_identity[validators-reuse-all].runtime.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].runtime.txt
+validators-reuse-foreign	input_model/extended_class_by_identity[validators-reuse-foreign].option.txt	= input_model/extended_class_by_identity[validators-reuse-all].released.txt
+validators-reuse-foreign	input_model/extended_class_by_identity[validators-reuse-foreign].released.txt	= input_model/extended_class_by_identity[validators-reuse-all].released.txt
+validators-reuse-foreign	input_model/extended_class_by_identity[validators-reuse-foreign].runtime.txt	= input_model/extended_class_by_identity[validators-of-dataclass-reuse-all].runtime.txt
 [test_input_model_inherited_overrides]
 api-AliasChild	input_model/inherited_overrides[api-AliasChild].py
 api-AliasChild	input_model/inherited_overrides[api-AliasChild].runtime.txt
@@ -1105,6 +1192,11 @@ no-option	input_model/read_dataclass_fields_by_alias[no-option].txt
 option	input_model/read_dataclass_fields_by_alias[option].txt
 preset	input_model/read_dataclass_fields_by_alias[preset].txt
 released	input_model/read_dataclass_fields_by_alias[released].txt	= input_model/read_dataclass_fields_by_alias[no-option].txt
+[test_input_model_read_input_models_by_identity]
+no-option	input_model/read_input_models_by_identity[no-option].txt
+option	input_model/read_input_models_by_identity[option].txt
+preset	input_model/read_input_models_by_identity[preset].txt
+released	input_model/read_input_models_by_identity[released].txt	= input_model/read_input_models_by_identity[no-option].txt
 [test_input_model_recursive_model_types]
 	input_model/recursive_model_types.txt
 [test_input_model_ref_strategy_dataclass_reuse_foreign]
@@ -1176,6 +1268,64 @@ loaded	input_model/reused_imports_after_json_round_trip[loaded].py
 HoldsRootThing	input_model/root_of_arbitrary_class_holds_its_value[HoldsRootThing].txt	= input_model/arbitrary_class_fields[root-held].txt
 RootInstanceOf	input_model/root_of_arbitrary_class_holds_its_value[RootInstanceOf].txt	= input_model/arbitrary_class_fields[root-instance-of].txt
 RootThing	input_model/root_of_arbitrary_class_holds_its_value[RootThing].txt	= input_model/arbitrary_class_fields[root-class].txt
+[test_input_model_same_named_classes_by_identity]
+child	input_model/same_named_classes_by_identity[child].option.txt	= input_model/read_input_models_by_identity[option].txt
+child	input_model/same_named_classes_by_identity[child].released.txt	= input_model/read_input_models_by_identity[no-option].txt
+child	input_model/same_named_classes_by_identity[child].runtime.txt
+child-dataclass	input_model/same_named_classes_by_identity[child-dataclass].option.txt
+child-dataclass	input_model/same_named_classes_by_identity[child-dataclass].released.txt
+child-dataclass	input_model/same_named_classes_by_identity[child-dataclass].runtime.txt	= input_model/same_named_classes_by_identity[child].runtime.txt
+child-reuse-all	input_model/same_named_classes_by_identity[child-reuse-all].option.txt
+child-reuse-all	input_model/same_named_classes_by_identity[child-reuse-all].released.txt
+child-reuse-all	input_model/same_named_classes_by_identity[child-reuse-all].runtime.txt
+copies	input_model/same_named_classes_by_identity[copies].option.txt	= input_model/same_named_classes_by_identity[copies].released.txt
+copies	input_model/same_named_classes_by_identity[copies].released.txt
+copies	input_model/same_named_classes_by_identity[copies].runtime.txt
+copies-of-two-roots-reuse-foreign	input_model/same_named_classes_by_identity[copies-of-two-roots-reuse-foreign].option.txt
+copies-of-two-roots-reuse-foreign	input_model/same_named_classes_by_identity[copies-of-two-roots-reuse-foreign].released.txt
+copies-of-two-roots-reuse-foreign	input_model/same_named_classes_by_identity[copies-of-two-roots-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[copies-reuse-foreign].runtime.txt
+copies-reuse-all	input_model/same_named_classes_by_identity[copies-reuse-all].option.txt	= input_model/same_named_classes_by_identity[copies-reuse-all].released.txt
+copies-reuse-all	input_model/same_named_classes_by_identity[copies-reuse-all].released.txt
+copies-reuse-all	input_model/same_named_classes_by_identity[copies-reuse-all].runtime.txt
+copies-reuse-foreign	input_model/same_named_classes_by_identity[copies-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[copies-reuse-all].released.txt
+copies-reuse-foreign	input_model/same_named_classes_by_identity[copies-reuse-foreign].released.txt
+copies-reuse-foreign	input_model/same_named_classes_by_identity[copies-reuse-foreign].runtime.txt
+dataclass-copies-reuse-all	input_model/same_named_classes_by_identity[dataclass-copies-reuse-all].option.txt
+dataclass-copies-reuse-all	input_model/same_named_classes_by_identity[dataclass-copies-reuse-all].released.txt
+dataclass-copies-reuse-all	input_model/same_named_classes_by_identity[dataclass-copies-reuse-all].runtime.txt	= input_model/same_named_classes_by_identity[copies-reuse-foreign].runtime.txt
+dataclass-copies-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-copies-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[dataclass-copies-reuse-all].option.txt
+dataclass-copies-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-copies-reuse-foreign].released.txt	= input_model/same_named_classes_by_identity[dataclass-copies-reuse-all].released.txt
+dataclass-copies-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-copies-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[copies-reuse-foreign].runtime.txt
+dataclass-reuse-all	input_model/same_named_classes_by_identity[dataclass-reuse-all].option.txt
+dataclass-reuse-all	input_model/same_named_classes_by_identity[dataclass-reuse-all].released.txt
+dataclass-reuse-all	input_model/same_named_classes_by_identity[dataclass-reuse-all].runtime.txt
+dataclass-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].option.txt
+dataclass-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-reuse-foreign].released.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].released.txt
+dataclass-reuse-foreign	input_model/same_named_classes_by_identity[dataclass-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].runtime.txt
+generated-copies-reuse-foreign	input_model/same_named_classes_by_identity[generated-copies-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[generated-copies-reuse-foreign].released.txt
+generated-copies-reuse-foreign	input_model/same_named_classes_by_identity[generated-copies-reuse-foreign].released.txt
+generated-copies-reuse-foreign	input_model/same_named_classes_by_identity[generated-copies-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[copies].runtime.txt
+model-reuse-all	input_model/same_named_classes_by_identity[model-reuse-all].option.txt	= input_model/same_named_classes_by_identity[model-reuse-all].released.txt
+model-reuse-all	input_model/same_named_classes_by_identity[model-reuse-all].released.txt
+model-reuse-all	input_model/same_named_classes_by_identity[model-reuse-all].runtime.txt
+model-reuse-foreign	input_model/same_named_classes_by_identity[model-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[model-reuse-all].released.txt
+model-reuse-foreign	input_model/same_named_classes_by_identity[model-reuse-foreign].released.txt
+model-reuse-foreign	input_model/same_named_classes_by_identity[model-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].runtime.txt
+named-tuples-reuse-all	input_model/same_named_classes_by_identity[named-tuples-reuse-all].option.txt
+named-tuples-reuse-all	input_model/same_named_classes_by_identity[named-tuples-reuse-all].released.txt	= input_model/same_named_classes_by_identity[named-tuples-reuse-all].option.txt
+named-tuples-reuse-all	input_model/same_named_classes_by_identity[named-tuples-reuse-all].runtime.txt
+own-name	input_model/same_named_classes_by_identity[own-name].option.txt
+own-name	input_model/same_named_classes_by_identity[own-name].released.txt
+own-name	input_model/same_named_classes_by_identity[own-name].runtime.txt
+own-name-reuse-all	input_model/same_named_classes_by_identity[own-name-reuse-all].option.txt
+own-name-reuse-all	input_model/same_named_classes_by_identity[own-name-reuse-all].released.txt
+own-name-reuse-all	input_model/same_named_classes_by_identity[own-name-reuse-all].runtime.txt
+typeddict-reuse-all	input_model/same_named_classes_by_identity[typeddict-reuse-all].option.txt
+typeddict-reuse-all	input_model/same_named_classes_by_identity[typeddict-reuse-all].released.txt
+typeddict-reuse-all	input_model/same_named_classes_by_identity[typeddict-reuse-all].runtime.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].runtime.txt
+typeddict-reuse-foreign	input_model/same_named_classes_by_identity[typeddict-reuse-foreign].option.txt	= input_model/same_named_classes_by_identity[typeddict-reuse-all].option.txt
+typeddict-reuse-foreign	input_model/same_named_classes_by_identity[typeddict-reuse-foreign].released.txt	= input_model/same_named_classes_by_identity[typeddict-reuse-all].released.txt
+typeddict-reuse-foreign	input_model/same_named_classes_by_identity[typeddict-reuse-foreign].runtime.txt	= input_model/same_named_classes_by_identity[dataclass-reuse-all].runtime.txt
 [test_input_model_single_multi_level_inheritance]
 	input_model/single_multi_level_inheritance.txt
 [test_input_model_single_no_inheritance]

@@ -44,6 +44,8 @@ read-const-beside-enum-command-line	main/preset_opt_in_options/preset_option_tur
 read-const-beside-enum-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-const-beside-enum-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-const-beside-enum-command-line].model.py
 read-inherited-property-schemas-in-mro-order-command-line	main/preset_opt_in_options/preset_option_turned_off[read-inherited-property-schemas-in-mro-order-command-line].model.py
 read-inherited-property-schemas-in-mro-order-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-inherited-property-schemas-in-mro-order-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-inherited-property-schemas-in-mro-order-command-line].model.py
+read-input-models-by-identity-command-line	main/preset_opt_in_options/preset_option_turned_off[read-input-models-by-identity-command-line].model.py
+read-input-models-by-identity-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-input-models-by-identity-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-input-models-by-identity-command-line].model.py
 read-kubernetes-extensions-command-line	main/preset_opt_in_options/preset_option_turned_off[read-kubernetes-extensions-command-line].model.py
 read-kubernetes-extensions-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-kubernetes-extensions-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-kubernetes-extensions-command-line].model.py
 read-length-keywords-by-type-command-line	main/preset_opt_in_options/preset_option_turned_off[read-length-keywords-by-type-command-line].model.py
@@ -213,6 +215,8 @@ read-ids-with-empty-fragment-practical	main/preset_opt_in_options/preset_sets_op
 read-ids-with-empty-fragment-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-ids-with-empty-fragment-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[read-ids-with-empty-fragment-practical].model.py
 read-inherited-property-schemas-in-mro-order-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-inherited-property-schemas-in-mro-order-practical].model.py
 read-inherited-property-schemas-in-mro-order-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-inherited-property-schemas-in-mro-order-standard].model.py
+read-input-models-by-identity-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-input-models-by-identity-practical].model.py
+read-input-models-by-identity-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-input-models-by-identity-standard].model.py
 read-kubernetes-extensions-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-kubernetes-extensions-practical].model.py
 read-kubernetes-extensions-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-kubernetes-extensions-standard].model.py
 read-length-keywords-by-type-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-length-keywords-by-type-practical].model.py

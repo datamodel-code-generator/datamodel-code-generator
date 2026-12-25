@@ -188,6 +188,17 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         frozenset[str], ...) like one without; without it an
                         aliased field of a Pydantic dataclass takes the type
                         its JSON Schema spells (list[int]), as in 0.89.0
+  --read-input-models-by-identity, --no-read-input-models-by-identity
+                        With --input-model, tell the classes a root reaches
+                        apart by the class, not by its name: `class
+                        Order(v1.Order)` keeps the types of its own fields and
+                        the class it extends, if written, is `Order2`, and
+                        --input-model-ref-strategy reuse-all or reuse-foreign
+                        imports each class it reuses from its own module, also
+                        that `Order` and a class that only a dataclass or
+                        TypedDict reaches; without it one of two classes of a
+                        name can take the place of the other, or a copy of
+                        each is written, as in 0.116.0
   --read-one-member-combinators-as-their-member, --no-read-one-member-combinators-as-their-member
                         Read an allOf of one schema (beside true or members
                         that write only metadata), or an anyOf or oneOf of one

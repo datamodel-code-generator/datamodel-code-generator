@@ -1,0 +1,9 @@
+source, payload: {"kind": null, "checked_kind": null, "example": {"id": 1}}
+source, refused: "rejected"
+source, held: {"kind": null, "checked_kind": null, "example": {"id": 1}}
+released, payload: {"kind": null, "checked_kind": null, "example": {"id": 1}}
+released, refused: "rejected"
+released, held: {"kind": null, "checked_kind": null, "example": {"id": 1}}
+option, payload: {"kind": null, "checked_kind": null, "example": {"id": 1}}
+option, refused: "rejected"
+option, held: {"kind": null, "checked_kind": null, "example": {"id": 1}}

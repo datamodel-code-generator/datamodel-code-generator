@@ -1,0 +1,24 @@
+source, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+source, refused by after: "rejected"
+source, refused by wrap: "rejected"
+source, refused by after_and_wrap: "rejected"
+source, refused by before: "rejected"
+source, refused by field: "rejected"
+source, refused by tree: "rejected"
+source, held: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by after: {"after": {"id": 0}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by wrap: {"after": {"id": 1}, "wrap": {"id": 0}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by after_and_wrap: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 0}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by before: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 0}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+released, refused by field: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 0}, "tree": {"id": 1, "children": []}}
+released, refused by tree: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 0, "children": []}}
+released, held: "rejected"
+option, payload: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by after: {"after": {"id": 0}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by wrap: {"after": {"id": 1}, "wrap": {"id": 0}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by after_and_wrap: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 0}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by before: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 0}, "field": {"id": 1}, "tree": {"id": 1, "children": []}}
+option, refused by field: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 0}, "tree": {"id": 1, "children": []}}
+option, refused by tree: {"after": {"id": 1}, "wrap": {"id": 1}, "after_and_wrap": {"id": 1}, "before": {"id": 1}, "field": {"id": 1}, "tree": {"id": 0, "children": []}}
+option, held: "rejected"

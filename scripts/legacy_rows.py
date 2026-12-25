@@ -2736,6 +2736,20 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--keep-typed-input-model-root-python-types",
     ),
     LegacyRow(
+        "legacy-input-model-classes-by-name",
+        (
+            "without `--read-input-models-by-identity`, the load of one input model root finds the class of a "
+            "definition by its short name: of two classes of a name, one is imported for both under a reuse strategy, "
+            "an inherited field is taken for the child's own, or the class a root extends is written under the root's "
+            "name (`input_model.py:_root_definitions`; a load of several roots tells the classes apart)"
+        ),
+        witness=(
+            "--input-model tests.data.python.input_model.same_schema_roots:Both --input-model-ref-strategy "
+            "reuse-foreign --formatters builtin"
+        ),
+        option="--read-input-models-by-identity",
+    ),
+    LegacyRow(
         "legacy-input-model-validation-alias-property",
         (
             "the `x-python-type` an input model writes for a field Pydantic holds goes to the property its validation "

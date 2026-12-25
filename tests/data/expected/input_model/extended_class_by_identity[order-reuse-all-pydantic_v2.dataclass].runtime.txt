@@ -1,0 +1,8 @@
+source, payload: {"id": 1, "customer": {"name": "Ann", "country": "JP"}, "status": "refunded"}
+source, refused by v1: "rejected"
+source, refused by v2: "rejected"
+source, held: {"id": 1, "customer": {"name": "Ann", "country": "JP"}, "status": "refunded"}
+option, payload: {"id": 1, "customer": {"name": "Ann", "country": "JP"}, "status": "refunded"}
+option, refused by v1: "rejected"
+option, refused by v2: "rejected"
+option, held: {"id": 1, "customer": {"name": "Ann", "country": "JP"}, "status": "refunded"}

@@ -1,0 +1,15 @@
+option = "--read-input-models-by-identity"
+input = "python/input_model/nested_family_types.py"
+input_file_type = "jsonschema"
+args = [
+    "--input-model",
+    "tests.data.python.input_model.nested_family_types:SameNames",
+    "--input-model-ref-strategy",
+    "reuse-all",
+]
+off_args = [
+    "--input-model",
+    "tests.data.python.input_model.nested_family_types:SameNames",
+    "--input-model-ref-strategy",
+    "reuse-all",
+]
