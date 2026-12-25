@@ -29,6 +29,57 @@ def required_defaults_json(
     return dump
 
 
+def _required_names(cls: type[object], required: Mapping[type[object], tuple[str, ...]]) -> set[str]:
+    names: set[str] = set()
+    for base in cls.__mro__:
+        if (fields := required.get(base)) is not None:
+            names.update(fields)
+    return names
+
+
+def _mark_model(value: BaseModel, required: Mapping[type[object], tuple[str, ...]]) -> BaseModel:
+    required_names = _required_names(type(value), required)
+    missing = required_names - value.model_fields_set
+    updates = {
+        name: updated
+        for name in type(value).model_fields
+        if (name in value.model_fields_set or name in required_names)
+        and (updated := _with_required_defaults(getattr(value, name), required)) is not getattr(value, name)
+    }
+    extras = value.__pydantic_extra__
+    new_extras = {key: _with_required_defaults(item, required) for key, item in extras.items()} if extras else None
+    extras_changed = (
+        new_extras is not None and extras is not None and any(new_extras[key] is not extras[key] for key in extras)
+    )
+    if not updates and not missing and not extras_changed:
+        return value
+    clone = value.model_copy(update=updates) if updates else value.model_copy()
+    if extras_changed and new_extras is not None and clone.__pydantic_extra__ is not None:
+        clone.__pydantic_extra__.update(new_extras)
+    if missing:
+        clone.__pydantic_fields_set__.update(missing)
+    return clone
+
+
+def _mark_dataclass(value: object, required: Mapping[type[object], tuple[str, ...]]) -> object:
+    dc_fields = value.__dataclass_fields__  # type: ignore[attr-defined]
+    dc_updates = {
+        name: updated
+        for name in dc_fields
+        if (updated := _with_required_defaults(getattr(value, name), required)) is not getattr(value, name)
+    }
+    raw_dict = getattr(value, "__dict__", {})
+    extra_attrs = {key: val for key, val in raw_dict.items() if key not in dc_fields}
+    new_extras = {key: _with_required_defaults(val, required) for key, val in extra_attrs.items()}
+    extras_changed = any(new_extras[key] is not extra_attrs[key] for key in extra_attrs)
+    if not dc_updates and not extras_changed:
+        return value
+    dc_clone = replace(value, **dc_updates)  # type: ignore[type-var]
+    if extra_attrs:
+        dc_clone.__dict__.update(new_extras)
+    return dc_clone
+
+
 def _with_required_defaults(
     value: object,
     required: Mapping[type[object], tuple[str, ...]],
@@ -42,53 +93,14 @@ def _with_required_defaults(
         inner = _with_required_defaults(value.root, required)
         return value if inner is value.root else value.model_copy(update={"root": inner})
     if isinstance(value, BaseModel):
-        required_names: set[str] = set()
-        for cls in type(value).__mro__:
-            if (names := required.get(cls)) is not None:
-                required_names.update(names)
-        missing = required_names - value.model_fields_set
-        updates: dict[str, object] = {}
-        for name in type(value).model_fields:
-            if name in value.model_fields_set or name in required_names:
-                current = getattr(value, name)
-                updated = _with_required_defaults(current, required)
-                if updated is not current:
-                    updates[name] = updated
-        extras = value.__pydantic_extra__
-        new_extras: dict[str, object] | None = None
-        if extras:
-            cand = {key: _with_required_defaults(item, required) for key, item in extras.items()}
-            if any(cand[key] is not extras[key] for key in extras):
-                new_extras = cand
-        if not updates and not missing and new_extras is None:
-            return value
-        clone = value.model_copy(update=updates) if updates else value.model_copy()
-        if new_extras is not None and clone.__pydantic_extra__ is not None:
-            clone.__pydantic_extra__.update(new_extras)
-        if missing:
-            clone.__pydantic_fields_set__.update(missing)
-        return clone
-    if isinstance(value, list):
+        return _mark_model(value, required)
+    if isinstance(value, (list, tuple)):
         items = [_with_required_defaults(item, required) for item in value]
-        return items if any(a is not b for a, b in zip(items, value, strict=True)) else value
-    if isinstance(value, tuple):
-        items_tuple = tuple(_with_required_defaults(item, required) for item in value)
-        return items_tuple if any(a is not b for a, b in zip(items_tuple, value, strict=True)) else value
+        changed = any(a is not b for a, b in zip(items, value, strict=True))
+        return (tuple(items) if isinstance(value, tuple) else items) if changed else value
     if isinstance(value, dict):
         mapped = {key: _with_required_defaults(item, required) for key, item in value.items()}
         return mapped if any(mapped[key] is not value[key] for key in value) else value
     if is_dataclass(value) and not isinstance(value, type):
-        dc_updates: dict[str, object] = {}
-        for dc_field in value.__dataclass_fields__:
-            current = getattr(value, dc_field)
-            updated = _with_required_defaults(current, required)
-            if updated is not current:
-                dc_updates[dc_field] = updated
-        if not dc_updates:
-            return value
-        dc_clone = replace(value, **dc_updates)
-        extra_attrs = {k: v for k, v in getattr(value, "__dict__", {}).items() if k not in value.__dataclass_fields__}
-        if extra_attrs:
-            dc_clone.__dict__.update({k: _with_required_defaults(v, required) for k, v in extra_attrs.items()})
-        return dc_clone
+        return _mark_dataclass(value, required)
     return value

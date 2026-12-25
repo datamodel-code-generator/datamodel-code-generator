@@ -1210,12 +1210,10 @@ def _declared(module: Module, media: MediaSpec | None, *, null: bool) -> str:
         if (value := _checked(media)) is not None:
             entries.append(f"model={module.annotation(value)}")
         if media.required_defaults:
-            mapping = dict_display(
-                [
-                    (module.static(GeneratedSymbolType(symbol)), stable_repr(fields))
-                    for symbol, fields in media.required_defaults
-                ]
-            )
+            mapping = dict_display([
+                (module.static(GeneratedSymbolType(symbol)), stable_repr(fields))
+                for symbol, fields in media.required_defaults
+            ])
             dump_args = [mapping]
             if media.extras:
                 dump_args.append(f"base={module.local(EXTRAS.module, EXTRAS.writer)}")

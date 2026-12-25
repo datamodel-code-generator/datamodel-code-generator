@@ -190,9 +190,7 @@ def test_http_result_preserves_required_discriminator_from_default(
             sys.modules.pop(mod_name, None)
 
 
-def test_contract_omits_required_defaults_when_none_exist(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_contract_omits_required_defaults_when_none_exist(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     pkg_name = "repro_issue_8474_no_defaults"
     monkeypatch.syspath_prepend(str(tmp_path))
     try:

@@ -175,11 +175,7 @@ def reaching_required_defaults(
     """Return every symbol reachable from `value` that has schema-required fields with defaults."""
     if not required:
         return ()
-    reached = [
-        symbol
-        for symbol in reach(named_symbols(value), lambda node: edges.get(node, ()))
-        if symbol in required
-    ]
+    reached = [symbol for symbol in reach(named_symbols(value), lambda node: edges.get(node, ())) if symbol in required]
     reached.sort(key=lambda symbol: symbols[symbol].order)
     return tuple((symbol, required[symbol]) for symbol in reached)
 
