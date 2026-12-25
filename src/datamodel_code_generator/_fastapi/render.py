@@ -38,7 +38,7 @@ from datamodel_code_generator._fastapi.plan import (
     json_value,
 )
 from datamodel_code_generator._fastapi.routes import BUILDER_NAMES
-from datamodel_code_generator._openapi_codec_plan import EXTRAS
+from datamodel_code_generator._openapi_codec_plan import EXTRAS, REQUIRED_DEFAULTS
 from datamodel_code_generator._python_syntax import (
     call_text,
     dict_display,
@@ -54,6 +54,7 @@ from datamodel_code_generator._runtime.model_codecs.media import charset, media_
 from datamodel_code_generator._target_contract import (
     BuiltinType,
     ConstructorType,
+    GeneratedSymbolType,
     GenericType,
     ImportedType,
     LiteralScalar,
@@ -211,6 +212,17 @@ def _keeps_extras(spec: OperationSpec) -> bool:
     primary = spec.primary
     return any(
         media is not None and media.extras and not bodyless
+        for bodyless, media in (
+            *((response.bodyless, default_media(response)) for response in spec.responses),
+            *(((primary.bodyless, primary.media),) if primary is not None else ()),
+        )
+    )
+
+
+def _keeps_required_defaults(spec: OperationSpec) -> bool:
+    primary = spec.primary
+    return any(
+        media is not None and bool(media.required_defaults) and not bodyless
         for bodyless, media in (
             *((response.bodyless, default_media(response)) for response in spec.responses),
             *(((primary.bodyless, primary.media),) if primary is not None else ()),
@@ -751,7 +763,8 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         security = _SECURITY_RUNTIME if self.plan.schemes else ()
         inputs = _INPUT_RUNTIME if any(map(_reads_inputs, self.plan.operations)) else ()
         extras = EXTRAS.paths if any(map(_keeps_extras, self.plan.operations)) else ()
-        yield from runtime_files((*_SERVER_RUNTIME, *security, *inputs, *extras))
+        required = REQUIRED_DEFAULTS.paths if any(map(_keeps_required_defaults, self.plan.operations)) else ()
+        yield from runtime_files((*_SERVER_RUNTIME, *security, *inputs, *extras, *required))
 
     def application(self) -> Templated:
         """Return the application module, rendered from its builtin template.
@@ -1196,7 +1209,20 @@ def _declared(module: Module, media: MediaSpec | None, *, null: bool) -> str:
             entries.append(f"charset={stable_repr(encoding)}")
         if (value := _checked(media)) is not None:
             entries.append(f"model={module.annotation(value)}")
-        if media.extras:
+        if media.required_defaults:
+            mapping = dict_display(
+                [
+                    (module.static(GeneratedSymbolType(symbol)), stable_repr(fields))
+                    for symbol, fields in media.required_defaults
+                ]
+            )
+            dump_args = [mapping]
+            if media.extras:
+                dump_args.append(f"base={module.local(EXTRAS.module, EXTRAS.writer)}")
+            entries.append(
+                f"dump={call_text(module.local(REQUIRED_DEFAULTS.module, REQUIRED_DEFAULTS.writer), dump_args)}"
+            )
+        elif media.extras:
             entries.append(f"dump={module.local(EXTRAS.module, EXTRAS.writer)}")
         if null:
             entries.append("null=True")

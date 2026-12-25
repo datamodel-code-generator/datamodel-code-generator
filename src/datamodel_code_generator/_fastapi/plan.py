@@ -25,7 +25,13 @@ from datamodel_code_generator._fastapi.routes import (
     placeholders,
     route_path,
 )
-from datamodel_code_generator._openapi_codec_plan import extras_symbols, named_symbols
+from datamodel_code_generator._openapi_codec_plan import (
+    extras_symbols,
+    named_symbols,
+    reaching_required_defaults,
+    required_default_fields,
+    symbol_references,
+)
 from datamodel_code_generator._openapi_wire_plan import (
     FORMS,
     NO_SCALAR_KIND,
@@ -281,6 +287,7 @@ class MediaSpec:
     checked: TypeView | None = None
     encoded: tuple[ParameterPlan, ...] = ()
     extras: bool = False
+    required_defaults: tuple[tuple[SymbolId, tuple[str, ...]], ...] = ()
     encodings: tuple[WireDeclaration, ...] = ()
 
 
@@ -438,7 +445,7 @@ class OperationSpec:
         return (
             (primary := self.primary) is not None
             and primary.decision.transport == "fastapi_native"
-            and not (primary.media is not None and primary.media.extras)
+            and not (primary.media is not None and (primary.media.extras or primary.media.required_defaults))
         )
 
 
@@ -636,6 +643,8 @@ class Planner:  # noqa: PLR0904
         self.symbols = self.tables.symbols
         self.members = self.tables.members
         self.extras = extras_symbols(self.symbols, self.members)
+        self.required_defaults = required_default_fields(self.symbols, self.members)
+        self.symbol_edges = symbol_references(self.symbols, self.members) if self.required_defaults else {}
         self.parameter_plans = parameter_plans(wire)
         self.scheme_catalogues = wire.tables.schemes
         self.schemes: dict[str, SchemeSpec] = {}
@@ -1160,17 +1169,23 @@ class Planner:  # noqa: PLR0904
         media_type = declared_media_type(SERVER, operation, declaration, self.problems)
         use = self.use(declaration.schemas)
         kind = body_kind(media_type, use)
+        coded = coded_use(kind, use)
         return MediaSpec(
             media_type=media_type,
             kind=kind,
             use=use,
-            coded=coded_use(kind, use),
+            coded=coded,
             declaration=declaration,
             encodings=tuple(media_encodings(use, declaration)),
             extras=kind == "json"
             and use is not None
             and use.type is not None
             and not self.extras.isdisjoint(named_symbols(use.type)),
+            required_defaults=reaching_required_defaults(
+                coded.type, self.symbols, self.symbol_edges, self.required_defaults
+            )
+            if kind == "json" and coded is not None and coded.type is not None
+            else (),
         )
 
     def form_body(self, operation: OperationContract, spec: BodySpec, media: MediaSpec) -> BodySpec:

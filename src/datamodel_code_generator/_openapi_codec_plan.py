@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
-from datamodel_code_generator._graph import reaching
+from datamodel_code_generator._graph import reach, reaching
 from datamodel_code_generator._module_paths import dotted_module
 from datamodel_code_generator._target_contract import (
     GeneratedSymbolType,
@@ -50,6 +50,25 @@ class ExtrasRuntime:
 
 
 EXTRAS: Final = ExtrasRuntime()
+
+
+@dataclass(frozen=True, slots=True)
+class RequiredDefaultsRuntime:
+    """The runtime module that preserves schema-required defaulted BaseModel fields under `exclude_unset=True`."""
+
+    name: str = "pydantic_required_defaults"
+    writer: str = "required_defaults_json"
+
+    @property
+    def paths(self) -> tuple[str, ...]:
+        return (codec_file(self.name),)
+
+    @property
+    def module(self) -> str:
+        return codec_module(self.name)
+
+
+REQUIRED_DEFAULTS: Final = RequiredDefaultsRuntime()
 
 
 def codec_file(name: str) -> str:
@@ -99,6 +118,70 @@ def extras_symbols(
             ),
         )
     )
+
+
+def required_default_fields(
+    symbols: Mapping[SymbolId, FinalModelSymbol], members: Mapping[SymbolId, Sequence[FieldUseBinding]]
+) -> dict[SymbolId, tuple[str, ...]]:
+    """Return each Pydantic BaseModel's schema-required fields that have a Python default.
+
+    Pydantic's `exclude_unset=True` omits fields populated from defaults because they are absent from
+    `model_fields_set`. Tracking schema-required defaulted fields lets response serializers keep them
+    while continuing to omit optional unset fields.
+    """
+    result: dict[SymbolId, tuple[str, ...]] = {}
+    for symbol, declared in symbols.items():
+        if declared.backend != "pydantic" or declared.kind != "model" or declared.artifact is None:
+            continue
+        names = tuple(
+            dict.fromkeys(
+                member.slot.name
+                for member in members.get(symbol, ())
+                if member.slot is not None
+                and member.exclusion is None
+                and (facts := member.model_facts) is not None
+                and facts.required
+                and not facts.constructor_required
+            )
+        )
+        if names:
+            result[symbol] = names
+    return result
+
+
+def symbol_references(
+    symbols: Mapping[SymbolId, FinalModelSymbol], members: Mapping[SymbolId, Sequence[FieldUseBinding]]
+) -> dict[SymbolId, tuple[SymbolId, ...]]:
+    """Map each model symbol to the symbols referenced by its members' types."""
+    return {
+        symbol: tuple(
+            dict.fromkeys(
+                name
+                for member in members.get(symbol, ())
+                if (facts := member.model_facts) is not None
+                for name in named_symbols(facts.type)
+            )
+        )
+        for symbol in symbols
+    }
+
+
+def reaching_required_defaults(
+    value: TypeView,
+    symbols: Mapping[SymbolId, FinalModelSymbol],
+    edges: Mapping[SymbolId, tuple[SymbolId, ...]],
+    required: Mapping[SymbolId, tuple[str, ...]],
+) -> tuple[tuple[SymbolId, tuple[str, ...]], ...]:
+    """Return every symbol reachable from `value` that has schema-required fields with defaults."""
+    if not required:
+        return ()
+    reached = [
+        symbol
+        for symbol in reach(named_symbols(value), lambda node: edges.get(node, ()))
+        if symbol in required
+    ]
+    reached.sort(key=lambda symbol: symbols[symbol].order)
+    return tuple((symbol, required[symbol]) for symbol in reached)
 
 
 def named_symbols(value: TypeView) -> Iterator[SymbolId]:
