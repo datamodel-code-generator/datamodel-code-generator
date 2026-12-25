@@ -37,6 +37,7 @@ from datamodel_code_generator.parser._naming import rw_variant_class_name
 from datamodel_code_generator.parser._passes._keys import _DEFERRED_INHERITED_CLASS_KEY, _DEFERRED_INHERITED_FIELD_KEY
 from datamodel_code_generator.parser._passes._shared import (
     GenerationStoreHost,
+    RebuildHost,
     _detach_deferred_inherited_field_parents,
     inherited_default_source,
     with_dedupe_request_response_hint,
@@ -63,7 +64,6 @@ if TYPE_CHECKING:
     from typing_extensions import Unpack
 
     from datamodel_code_generator._user_keys import ClassScope
-    from datamodel_code_generator.enums import DataclassArguments
     from datamodel_code_generator.model import DataModelFieldBase
     from datamodel_code_generator.model.runtime_validation import PropertyCountRule
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
@@ -135,7 +135,7 @@ class _Clearable(Protocol):
         """Remove every cached entry."""
 
 
-class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
+class RwSplitHost(AllOfValuesHost, GenerationStoreHost, RebuildHost, Protocol):
     """The options, caches and hooks of the parser that the request and response model split reads."""
 
     _DEFINITION_TABLE: ClassVar[DispatchTable[Any, JsonSchemaObject, None]]
@@ -181,14 +181,6 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
         """The path of the source being parsed."""
 
     @property
-    def custom_template_dir(self) -> Path | None:
-        """The directory of custom templates, if configured."""
-
-    @property
-    def dataclass_arguments(self) -> DataclassArguments | None:
-        """The arguments of the dataclass decorator, if configured."""
-
-    @property
     def dedupe_request_response_variants(self) -> bool:
         """Whether request/response variants are deduplicated (``--dedupe-request-response-variants``)."""
 
@@ -203,14 +195,6 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
     @property
     def keep_defaults_of_inherited_required_fields(self) -> bool:
         """Whether a field only a base requires keeps its default (``--keep-defaults-of-inherited-required-fields``)."""
-
-    @property
-    def keyword_only(self) -> bool:
-        """Whether the models take keyword-only arguments."""
-
-    @property
-    def treat_dot_as_module(self) -> bool | None:
-        """Whether dots in schema names make modules."""
 
     @property
     def use_schema_description(self) -> bool:
@@ -272,9 +256,6 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
         is_root_model: bool = False,
     ) -> None:
         """Copy schema runtime rules and retarget their model references."""
-
-    def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
-        """Create data model instance with dataclass_arguments support for DataClass."""
 
     def _create_variant_model(
         self,

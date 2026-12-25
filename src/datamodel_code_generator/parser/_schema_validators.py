@@ -2050,12 +2050,6 @@ def _add_rule(
         rules.append(rule)
 
 
-def add_property_count_validator(parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject) -> None:
-    if (property_count_rule := get_property_count_rule(parser, obj)) is None:
-        return
-    parser._schema_runtime_validation(reference_path).property_count = property_count_rule
-
-
 def _conditional_pair(
     parser: SchemaValidatorsHost,
     source: JsonSchemaObject,
@@ -2077,50 +2071,6 @@ def _conditional_pair(
         if then_value or else_value
         else None
     )
-
-
-def add_conditional_validator(
-    parser: SchemaValidatorsHost,
-    reference_path: str,
-    obj: JsonSchemaObject,
-    names_by_property: Mapping[str, tuple[str, ...]],
-) -> None:
-    """Register the if/then/else required-property rule of ``obj``, deduplicated by what it writes (``_add_rule``)."""
-    pair = _conditional_pair(
-        parser,
-        obj,
-        names_by_property,
-        lambda b: required_group_input_names((tuple(b.required),), names_by_property) if b.required else (),
-    )
-    if pair is not None:
-        _add_rule(
-            parser,
-            parser._schema_runtime_validation(reference_path).conditional_required,
-            ConditionalRequiredRule(*pair),
-        )
-
-
-def add_conditional_group_rules_validator(
-    parser: SchemaValidatorsHost,
-    reference_path: str,
-    obj: JsonSchemaObject,
-    names_by_property: Mapping[str, tuple[str, ...]],
-) -> None:
-    """Register the group rules the then and else of each if/then/else of ``obj`` and its allOf sources put.
-
-    They are the rules of each branch besides its own ``required``, which the conditional required rule checks
-    (``_branch_group_rules``), on the model's own input (the empty raw path). The sources include the references, as
-    for the conditional bounds: a model whose own rules replace those of its base class still checks the base's.
-    """
-    for source in iter_schema_validation_sources(parser, obj):
-        conditional = _conditional_group_rules(parser, source, names_by_property, own_required=False)
-        if conditional is None or _custom_helper_drops(parser, conditional):
-            continue
-        _add_rule(
-            parser,
-            parser._schema_runtime_validation(reference_path).required_group_paths,
-            RequiredGroupsPathRule(path=(), group_rules=(), conditional_rules=(conditional,)),
-        )
 
 
 def _conditional_group_rules(
@@ -2196,11 +2146,11 @@ def add_schema_validators(  # noqa: PLR0917
         ):
             add_required_groups_validator(parser, reference_path, "anyOf", [missing_required], names_by_property)
         add_group_validators(parser, reference_path, site, names_by_property)
-        add_conditional_bounds_validator(parser, reference_path, site, names_by_property)
-        add_conditional_group_rules_validator(parser, reference_path, site, names_by_property)
+        add_conditional_branch_validators(parser, reference_path, site, names_by_property)
         if root_type is None:
             add_conditional_matcher_validator(parser, reference_path, site, fields)
-            add_property_count_validator(parser, reference_path, site)
+            if (count := get_property_count_rule(parser, site)) is not None:
+                parser._schema_runtime_validation(reference_path).property_count = count
             branches = {getattr(member, "schema_location", None) for member in (*site.anyOf, *site.oneOf)}
             if site.schema_location not in branches:
                 note_rules(parser, site, unread=[keyword for keyword in ("anyOf", "oneOf") if getattr(site, keyword)])
@@ -2238,7 +2188,15 @@ def add_group_validators(
     for keyword, groups in _group_rules(parser, source):
         note_rules(parser, source, read=(keyword,))
         add_required_groups_validator(parser, reference_path, keyword, groups, names_by_property)
-    add_conditional_validator(parser, reference_path, source, names_by_property)
+    pair = _conditional_pair(
+        parser,
+        source,
+        names_by_property,
+        lambda b: required_group_input_names((tuple(b.required),), names_by_property) if b.required else (),
+    )
+    if pair is not None:
+        required = parser._schema_runtime_validation(reference_path).conditional_required
+        _add_rule(parser, required, ConditionalRequiredRule(*pair))
 
 
 def is_required_only_schema(
@@ -2420,27 +2378,30 @@ def _condition_input_names(
     return tuple((_input_names(names_by_property, property_name), values) for property_name, values in predicate)
 
 
-def add_conditional_bounds_validator(
+def add_conditional_branch_validators(
     parser: SchemaValidatorsHost,
     reference_path: str,
     obj: JsonSchemaObject,
     names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
-    """Register the numeric bounds the then and else of each if/then/else of ``obj`` and its allOf sources put.
+    """Register the numeric bounds, then the group rules, that each if/then/else of ``obj`` and its allOf sources puts.
 
     The sources include the references, as for the path rules: a model whose own rules replace those of its base
-    class still checks the base's. The condition is that of the conditional required rule; rules are told apart by
-    what they write (``_add_rule``), where a boolean is no number.
+    class still checks the base's. The condition is that of the conditional required rule, which checks the own
+    ``required`` of a branch; the group rules are the others (``_branch_group_rules``), on the model's own input (the
+    empty raw path). Rules are told apart by what they write (``_add_rule``), where a boolean is no number.
     """
-    extract = partial(_branch_bounds, parser, names_by_property=names_by_property)
-    for source in iter_schema_validation_sources(parser, obj):
-        if (pair := _conditional_pair(parser, source, names_by_property, extract)) is not None:
-            _add_rule(
-                parser,
-                parser._schema_runtime_validation(reference_path).conditional_bounds,
-                ConditionalBoundsRule(*pair),
-                stable_repr,
-            )
+    sources = [*iter_schema_validation_sources(parser, obj)]
+    bounds = partial(_branch_bounds, parser, names_by_property=names_by_property)
+    for source in sources:
+        if (pair := _conditional_pair(parser, source, names_by_property, bounds)) is not None:
+            bounds_rules = parser._schema_runtime_validation(reference_path).conditional_bounds
+            _add_rule(parser, bounds_rules, ConditionalBoundsRule(*pair), stable_repr)
+    for source in sources:
+        conditional = _conditional_group_rules(parser, source, names_by_property, own_required=False)
+        if conditional is not None and not _custom_helper_drops(parser, conditional):
+            path_rules = parser._schema_runtime_validation(reference_path).required_group_paths
+            _add_rule(parser, path_rules, RequiredGroupsPathRule((), group_rules=(), conditional_rules=(conditional,)))
 
 
 def _branch_bounds(
