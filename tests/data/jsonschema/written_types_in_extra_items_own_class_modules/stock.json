@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stock",
+  "type": "object",
+  "properties": {
+    "total": {
+      "$ref": "counts.json#/$defs/Counts"
+    },
+    "region": {
+      "$ref": "#/$defs/Region"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "counts.json#/$defs/Counts"
+  },
+  "$defs": {
+    "Region": {
+      "type": "string",
+      "enum": [
+        "north",
+        "south"
+      ]
+    }
+  }
+}
