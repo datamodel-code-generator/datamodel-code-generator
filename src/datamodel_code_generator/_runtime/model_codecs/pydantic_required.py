@@ -6,7 +6,7 @@ from contextlib import suppress
 from copy import copy
 from typing import TYPE_CHECKING, Any, Final, TypeAlias
 
-from pydantic import BaseModel, PydanticUserError, TypeAdapter, ValidationError
+from pydantic import BaseModel, PydanticUserError, RootModel, TypeAdapter, ValidationError
 from pydantic_core import SchemaError
 from typing_extensions import TypeVar
 
@@ -30,20 +30,24 @@ def _entry(models: dict[type, Fields], kind: type) -> _Entry:
 
     A model keeps a default as the document writes it, so each comes with its typed value, unless its type refuses it
     or needs the model's regex engine. A user's subclass has its bases' fields, and any of its own may hold a model.
+    The value of a root model counts as required: Pydantic sends it also while it is unset.
     """
     if not issubclass(kind, BaseModel):
         return next((base for base in (dict, list, tuple, set, frozenset) if issubclass(kind, base)), None)
     if (fields := models.get(kind)) is None:
         bases = [models[base] for base in kind.__mro__ if base in models]
-        fields = tuple({name for required, _ in bases for name in required}), tuple(kind.model_fields)
+        fields = tuple({name for names, _ in bases for name in names}), tuple(kind.model_fields)
+    required, holding = fields
     typed: list[tuple[str, object, object]] = []
-    for name in fields[0]:
+    for name in required:
         kept: object = (field := kind.model_fields[name]).default
         with suppress(PydanticUserError, SchemaError, ValidationError):
             value: object = TypeAdapter(field.rebuild_annotation()).validate_python(kept)
             if repr(value) != repr(kept):
                 typed.append((name, kept, value))
-    return *fields, typed
+    if issubclass(kind, RootModel):
+        required += holding
+    return required, holding, typed
 
 
 def filled(models: dict[type, Fields], value: object) -> object:
@@ -71,7 +75,7 @@ def filled(models: dict[type, Fields], value: object) -> object:
             vars(model)[name] = typed
     held.update(required)
     for name in holding:
-        if name in (members := vars(model)):
+        if name in held and name in (members := vars(model)):
             members[name] = filled(models, members[name])
     if (extra := model.__pydantic_extra__) is not None and extra:
         extra.update({name: filled(models, item) for name, item in extra.items()})

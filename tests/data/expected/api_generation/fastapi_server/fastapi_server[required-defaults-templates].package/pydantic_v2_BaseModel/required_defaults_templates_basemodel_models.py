@@ -57,6 +57,10 @@ class Sale(Item):
     discount: float = 0.5
 
 
+class Queue(RootModel[list[Busy]]):
+    root: list[Busy] = Field([{'detail': 'd'}], validate_default=True)
+
+
 class Account(BaseModel):
     id: int = 0
     secret: str = 's'
@@ -117,6 +121,7 @@ class Box(BaseModel):
     problem: Problem | None = None
     any_of: Plain | Busy | None = None
     box: Box | None = None
+    queue: Queue | None = None
     data: Any | None = None
     size: int | None = None
 

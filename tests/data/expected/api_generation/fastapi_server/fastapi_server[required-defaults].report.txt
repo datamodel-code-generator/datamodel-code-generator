@@ -65,6 +65,9 @@ service DefaultService without its methods: TypeError
   set ['name', 'owner'] ['detail']
   set ['name', 'owner'] ['detail']
 < 200 application/json {"item":{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}},"items":[{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}},{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}]}
+> GET /box?case=root-default
+  get_box(root-default)
+< 200 application/json {"queue":[{"type":"busy","detail":"d"}]}
 > GET /box?case=none
   get_box(none)
 < 200 application/json {}
@@ -122,6 +125,9 @@ service DefaultService without its methods: TypeError
 > GET /typed?case=no-schema
   get_typed(no-schema)
 < 409 application/json {"type":"busy","detail":"d"}
+> GET /typed?case=no-schema-latin
+  get_typed(no-schema-latin)
+< 410 application/json; charset=iso-8859-1 {"detail":"café"}
 > GET /anything?case=anything
   get_anything(anything)
 < 200 application/json {"busy":{"type":"busy","detail":"d"}}

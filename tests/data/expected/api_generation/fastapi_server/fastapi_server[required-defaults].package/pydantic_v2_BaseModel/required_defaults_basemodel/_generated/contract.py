@@ -29,6 +29,7 @@ MODELS: Final[dict[type, Fields]] = {
         ('kind', 'note', 'item_count', 'settings', 'discount'),
         (),
     ),
+    required_defaults_basemodel_models.Queue: ((), ('root',)),
     required_defaults_basemodel_models.Account: (('id',), ()),
     required_defaults_basemodel_models.Place: (('country',), ()),
     required_defaults_basemodel_models.Typed: (
@@ -54,7 +55,17 @@ MODELS: Final[dict[type, Fields]] = {
     required_defaults_basemodel_models.ItemsGetResponse: ((), ('root',)),
     required_defaults_basemodel_models.Box: (
         (),
-        ('item', 'sale', 'items', 'by_key', 'problem', 'any_of', 'box', 'data'),
+        (
+            'item',
+            'sale',
+            'items',
+            'by_key',
+            'problem',
+            'any_of',
+            'box',
+            'queue',
+            'data',
+        ),
     ),
 }
 REQUIRED: Final = AfterValidator(partial(filled, MODELS))
@@ -199,6 +210,11 @@ class GetTyped:
             ),
             '404': Declared(model=UNCHECKED),
             '409': Declared(media_type='application/json', model=UNCHECKED, null=True),
+            '410': Declared(
+                media_type='application/json; charset=iso-8859-1',
+                charset='iso-8859-1',
+                null=True,
+            ),
             'default': Declared(model=UNCHECKED),
         },
     )

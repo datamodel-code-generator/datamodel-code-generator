@@ -209,6 +209,12 @@
       "content": {
        "application/json": {}
       }
+     },
+     "410": {
+      "description": "JSON without a schema, in Latin-1",
+      "content": {
+       "application/json; charset=iso-8859-1": {}
+      }
      }
     }
    }
@@ -399,11 +405,25 @@
      "box": {
       "$ref": "#/components/schemas/Box"
      },
+     "queue": {
+      "$ref": "#/components/schemas/Queue"
+     },
      "data": {},
      "size": {
       "type": "integer"
      }
     }
+   },
+   "Queue": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Busy"
+    },
+    "default": [
+     {
+      "detail": "d"
+     }
+    ]
    },
    "Account": {
     "type": "object",

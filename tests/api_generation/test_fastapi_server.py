@@ -313,7 +313,6 @@ def test_fastapi_readme_examples(tmp_path: Path) -> None:
     assert_output(readme_examples_report(tmp_path))
 
 
-@needs("native-deferred-annotations")
 def test_fastapi_required_discriminator(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Return an HTTP result whose model takes the discriminator its schema requires from its default."""
     monkeypatch.chdir(tmp_path)
@@ -322,7 +321,7 @@ def test_fastapi_required_discriminator(tmp_path: Path, monkeypatch: pytest.Monk
     (tmp_path / "repro/__init__.py").touch()
     run_main_with_args([
         *("--input", "openapi.yaml", "--input-file-type", "openapi", "--openapi-scopes", "schemas", "api"),
-        *("--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", "3.14"),
+        *("--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", "3.11"),
         *("--target-pydantic-version", "2.14", "--formatters", "builtin", "--generate-server", "fastapi"),
         *("--output", "repro/models.py", "--server-output", "repro/server", "--server-package", "repro.server"),
         *("--server-model-package", "repro.models", "--use-default"),

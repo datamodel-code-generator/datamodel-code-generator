@@ -1160,7 +1160,8 @@ def _responses_plan(module: Module, spec: OperationSpec, unchecked: str) -> Resp
     """Return the OperationResponses keywords of one operation: each declared response's default media and model.
 
     A primary response the route sends itself with a chosen media other than its default also declares that media.
-    `unchecked` names the model of JSON without a schema, also under a status no response declares, or is empty.
+    `unchecked` names the model of JSON without a schema, also under a status no response declares, or is empty. JSON
+    in a charset other than UTF-8 gets no model, whose JSON is always UTF-8, so the runtime writes and encodes it.
     """
     responses = [
         (
@@ -1199,7 +1200,7 @@ def _declared(module: Module, media: MediaSpec | None, unchecked: str, *, null: 
             entries.append(f"charset={stable_repr(encoding)}")
         if (value := _checked(media)) is not None:
             entries.append(f"model={module.annotation(value, *(('REQUIRED',) if media.extras is REQUIRED else ()))}")
-        elif unchecked and media.kind == "json":
+        elif unchecked and media.kind == "json" and charset(media.media_type) == "utf-8":
             entries.append(f"model={unchecked}")
         if media.extras is EXTRAS:
             entries.append(f"dump={module.local(EXTRAS.module, EXTRAS.writer)}")
