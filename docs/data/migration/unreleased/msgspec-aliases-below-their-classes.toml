@@ -90,6 +90,7 @@ input = [
     "tests/data/jsonschema/compound_property_names",
     "tests/data/jsonschema/compound_property_names/enum_refs.json",
     "tests/data/jsonschema/compound_property_names/ref_then_any.json",
+    "tests/data/jsonschema/dynamic_ref_embedded_generic_specialization.json",
     "tests/data/jsonschema/dynamic_ref_generic_specialization",
     "tests/data/jsonschema/dynamic_ref_generic_specialization/direction.schema.json",
     "tests/data/jsonschema/dynamic_ref_generic_specialization/increment.schema.json",
@@ -127,6 +128,7 @@ input = [
     "tests/data/jsonschema/evaluated_alias_forward_ref_root_self.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_two_users.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_union_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_union_member.json",
 ]
 backends = ["msgspec.Struct"]
 options = "*"
@@ -156,6 +158,7 @@ input = [
     "tests/data/jsonschema/import_cycle_map_key_alias/z.json",
     "tests/data/jsonschema/import_cycle_map_key_alias_extra_items/z.json",
     "tests/data/jsonschema/jsonschema_discriminated_oneof_allof_cycle.json",
+    "tests/data/jsonschema/msgspec_aliases_of_a_later_model.json",
     "tests/data/jsonschema/msgspec_aliases_of_modules_in_a_cycle",
     "tests/data/jsonschema/msgspec_aliases_of_modules_in_a_cycle/authors.json",
     "tests/data/jsonschema/msgspec_aliases_of_modules_in_a_cycle/books.json",
@@ -195,6 +198,7 @@ input = [
     "tests/data/openapi/circular_imports_type_statement_cycle.yaml",
     "tests/data/openapi/cross_module_evaluated_alias.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_default.yaml",
+    "tests/data/openapi/cross_module_evaluated_alias_described.yaml",
 ]
 backends = ["msgspec.Struct"]
 options = "*"
@@ -202,12 +206,8 @@ aspects = ["type"]
 
 [[change.cells]]
 input = [
-    "tests/data/jsonschema/dynamic_ref_embedded_generic_specialization.json",
-    "tests/data/jsonschema/evaluated_alias_forward_ref_union_member.json",
     "tests/data/jsonschema/inheritance_forward_ref.json",
-    "tests/data/jsonschema/msgspec_aliases_of_a_later_model.json",
     "tests/data/jsonschema/unique_items_root_model_beside_type_aliases.json",
-    "tests/data/openapi/cross_module_evaluated_alias_described.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_model_default.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_other_import.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_own_name.yaml",

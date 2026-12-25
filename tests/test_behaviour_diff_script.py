@@ -1687,6 +1687,7 @@ def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path)
 
 
 @needs("linux")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate_memory_cap_fails_the_run_and_is_not_cached(tmp_path: Path) -> None:
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text('base = "0.0.0"\n', encoding="utf-8")
