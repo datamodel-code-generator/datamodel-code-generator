@@ -1,3 +1,4 @@
+warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at shapes.yaml#/components/schemas/Values.
 animal-client-cat: native Cat(id=3, name=MISSING, nick_name=MISSING, meow=True) json={"id":3,"meow":true}
 animal-server-dog-extra: HTTP 422 {"detail":[{"type":"missing","loc":["body","Cat","id"],"msg":"Field required"},{"type":"unexpected_keyword_argument","loc":["body","Cat","bark"],"msg":"Unexpected keyword argument"},{"type":"missing","loc":["body","Dog","id"],"msg":"Field required"}]}
 animal-client-decode-dog: native Dog(id=2, name=MISSING, nick_name=MISSING, bark=3) json={"id":2,"bark":3}

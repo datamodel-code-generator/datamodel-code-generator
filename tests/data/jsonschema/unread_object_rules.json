@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "contact": {
+      "$ref": "#/definitions/Contact"
+    },
+    "taxonomies": {
+      "$ref": "#/definitions/Taxonomies"
+    },
+    "limits": {
+      "$ref": "#/definitions/Limits"
+    },
+    "match": {
+      "$ref": "#/definitions/Match"
+    },
+    "labels": {
+      "$ref": "#/definitions/Labels"
+    },
+    "labelledMatch": {
+      "$ref": "#/definitions/LabelledMatch"
+    },
+    "signedContact": {
+      "$ref": "#/definitions/SignedContact"
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          }
+        },
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Taxonomies": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "x-default": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "memory": {
+          "type": "string"
+        },
+        "disk": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 2
+    },
+    "Match": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1
+    },
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1,
+      "maxProperties": 50
+    },
+    "LabelledMatch": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Labels"
+        },
+        {
+          "$ref": "#/definitions/Match"
+        }
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        }
+      }
+    },
+    "SignedContact": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Contact"
+        },
+        {
+          "maxProperties": 2
+        }
+      ],
+      "properties": {
+        "signature": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

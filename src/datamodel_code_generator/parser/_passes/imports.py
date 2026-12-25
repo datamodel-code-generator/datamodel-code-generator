@@ -15,6 +15,7 @@ from collections import defaultdict
 from functools import cache, partial
 from itertools import chain, repeat
 from keyword import iskeyword
+from math import inf
 from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, TypeVar, cast
 
 from typing_extensions import Protocol
@@ -41,7 +42,7 @@ from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, w
 from datamodel_code_generator._requirements import pydantic_floor, python_target_meets
 from datamodel_code_generator._shared_types import DefaultValueTypeWarning, Error
 from datamodel_code_generator._target_unicode import is_importable_part
-from datamodel_code_generator._url_redaction import redact_reference
+from datamodel_code_generator._url_redaction import named_location, redact_reference
 from datamodel_code_generator._user_keys import closest_type_override_key
 from datamodel_code_generator.enums import DefaultValueType, ReuseScope
 from datamodel_code_generator.imports import (
@@ -56,6 +57,7 @@ from datamodel_code_generator.imports import (
     _iter_import_bindings,
     _stored_import,
 )
+from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.enum_kind import enum_member_kinds, literal_value_kind
 from datamodel_code_generator.model._decisions.msgspec_str_like import (
     MSGSPEC_STR_LIKE_TYPES,
@@ -123,6 +125,7 @@ from datamodel_code_generator.parser._passes._shared import (
     ReplacedRootsHost,
     ReuseOptionsHost,
     RootModelHost,
+    TypeOverrideHost,
     _context_models,
     _format_tags,
     _get_data_type_target_full_name,
@@ -132,6 +135,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _named_data_types,
     _parsed_rule_data_types,
     _string_or_identifier_pattern,
+    class_override_import,
     definition_reads,
     get_special_path,
     site_display_name,
@@ -152,7 +156,7 @@ from datamodel_code_generator.parser._passes._state import (
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.parser._tag_plan import TagPlanHost
 from datamodel_code_generator.python_literal import stable_repr
-from datamodel_code_generator.reference import field_origin_of, named_schema_location, type_origin_of
+from datamodel_code_generator.reference import field_origin_of, location_of, named_schema_location, type_origin_of
 from datamodel_code_generator.types import (
     NONE,
     _is_plain_leaf,
@@ -200,7 +204,7 @@ if TYPE_CHECKING:
     )
     from datamodel_code_generator.parser._tag_plan import UnionTagDecision
     from datamodel_code_generator.parser.generation import GenerationStore
-    from datamodel_code_generator.reference import ModelResolver, ModelType, Reference
+    from datamodel_code_generator.reference import ModelResolver, ModelType, Reference, SchemaLocation
     from datamodel_code_generator.types import DataType
 
 
@@ -268,12 +272,13 @@ class RunContextView(Protocol):
         """Whether the run parses the values of nullable maps untyped, as earlier releases did."""
 
 
-class FinishHost(ReuseOptionsHost, RootModelHost, OutputOptionsHost, TagPlanHost, Protocol):
+class FinishHost(TypeOverrideHost, ReuseOptionsHost, RootModelHost, OutputOptionsHost, TagPlanHost, Protocol):
     """The options and run state of the parser that the finish passes read and write."""
 
     _decimal_default_warning_count: int
     _decimal_default_warning_examples: list[str] | None
     _dropped_constraint_fields: frozenset[tuple[ModulePath, str]]
+    _object_rules: list[tuple[Reference, list[tuple[SchemaLocation | None, dict[str, int]]]]]
     _type_override_lookups: TypeOverrideLookups | None
     type_overrides: dict[str, str]
     final_name_keys_to_assign: tuple[tuple[str, tuple[str, ...]], ...]
@@ -1694,6 +1699,42 @@ def warn_about_dropped_constraints(parser: FinishHost, contexts: Sequence[Module
                 warn_as_parser_base(message, UserWarning, stacklevel=2)
                 fields.add((ctx.module, message))
     parser._dropped_constraint_fields = frozenset(fields)
+
+
+def warn_about_unread_object_rules(parser: FinishHost) -> None:
+    """Name in one warning the property counts and key patterns that the classes with fields do not check.
+
+    Nothing is named where the class implies the rule, or refuses the keys of a pattern because it is closed
+    (``_warn_closed_pattern_properties``). A rule that a class takes from a map by an allOf is named at the class.
+    """
+    recorded = parser._object_rules
+    classes = [
+        (location_of(reference), model, sources)
+        for reference, sources in recorded
+        if isinstance(model := reference.source, parser.data_model_type)
+        and parser._root_model_form(model) is None
+        and class_override_import(parser, reference) is None
+    ]
+    maps = {location_of(reference) for reference, _ in recorded}.difference(at for at, _, _ in classes)
+    places: dict[str, dict[str, None]] = {}
+    for location, model, sources in classes:
+        fields = [field for field in model.effective_fields if field.name != model.TYPED_EXTRA_FIELD_NAME]
+        fewest = sum(map(requires_value, fields))
+        most = len(fields) if model.refuses_other_keys else inf
+        for source, limits in sources:
+            at = named_location(location if source in maps else source, model.class_name)
+            for keyword, limit in limits.items():
+                if fewest < limit if keyword == "minProperties" else most > limit:
+                    places.setdefault(keyword, {})[at] = None
+    if places:
+        named = "; ".join(f"{keyword} at {listed_with_more([*at][:3], len(at))}" for keyword, at in places.items())
+        option = " --generate-schema-validators checks them, some only in part."
+        warn_as_parser_base(
+            "The generated models do not check these rules of the schema, so they can accept values that the rules "
+            f"refuse: {named}.{option if parser.data_model_type.SUPPORTS_SCHEMA_RUNTIME_VALIDATION else ''}",
+            UserWarning,
+            stacklevel=2,
+        )
 
 
 def tuple_unique_items_warning(parser: FinishHost, field: DataModelFieldBase) -> str | None:

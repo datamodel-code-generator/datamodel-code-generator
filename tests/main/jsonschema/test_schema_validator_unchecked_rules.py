@@ -33,10 +33,11 @@ OPTION = "--generate-schema-validators"
 def test_schema_validator_unchecked_rules(
     output_file: Path, recwarn: pytest.WarningsRecorder, input_name: str, options: tuple[str, ...]
 ) -> None:
-    """One warning names the first places of each keyword; the last four runs have none.
+    """One warning names the first places of each keyword; checked rules, no rules and --disable-warnings give none.
 
-    ``unchecked`` names a rule inside another one with the outer one only, and ``referenced_file`` a rule of a file
-    that two properties reference once.
+    ``unchecked`` names a rule inside another one with the outer one only, and ``referenced_file`` a rule of a file that
+    two properties reference once. Without the option the line of ``warn_about_unread_object_rules`` names the rules
+    that the option checks.
     """
     run_main_case(
         output_file,

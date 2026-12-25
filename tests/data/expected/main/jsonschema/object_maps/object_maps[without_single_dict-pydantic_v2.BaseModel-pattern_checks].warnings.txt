@@ -1,0 +1,1 @@
+The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at pattern_checks.json#/properties/lookDeclared, pattern_checks.json#/properties/crossedLength, pattern_checks.json#/properties/crossedRange and 1 more. --generate-schema-validators checks them, some only in part.

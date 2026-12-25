@@ -1,5 +1,6 @@
 # codec-errors
 render pydantic_v2.BaseModel
+  warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at codec-errors.yaml#/paths/~1extra-patterns/post/requestBody/content/application~1x-www-form-urlencoded/schema. --generate-schema-validators checks them, some only in part.
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping POST /forms (operationId 'submit'), which the client cannot generate: /paths/~1forms/post/parameters/0: query parameter style 'spaceDelimited' has no builtin form for scalar values; /paths/~1forms/post/requestBody/content/application~1x-www-form-urlencoded/schema: A URL-encoded value must be an object
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping GET /enum-arrays (operationId 'getEnumArrays'), which uses Structured style values (OAS 3.0) that the client does not support: /paths/~1enum-arrays/get/parameters/0/schema: A parameter value needs one unambiguous scalar kind
   warning UserWarning: <root>/pydantic_v2_BaseModel/client: Skipping POST /xml-member (operationId 'submitXmlMember'), which the client cannot generate: /paths/~1xml-member/post/requestBody/content/application~1x-www-form-urlencoded/encoding/meta: The member content has no builtin encoding
@@ -36,6 +37,7 @@ render pydantic_v2.BaseModel
   client/types/default/_operations.py
   models.py
 render pydantic_v2.dataclass
+  warning UserWarning: The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at codec-errors.yaml#/paths/~1extra-patterns/post/requestBody/content/application~1x-www-form-urlencoded/schema.
   warning UserWarning: <root>/pydantic_v2_dataclass/client: Skipping POST /forms (operationId 'submit'), which the client cannot generate: /paths/~1forms/post/parameters/0: query parameter style 'spaceDelimited' has no builtin form for scalar values; /paths/~1forms/post/requestBody/content/application~1x-www-form-urlencoded/schema: A URL-encoded value must be an object
   warning UserWarning: <root>/pydantic_v2_dataclass/client: Skipping GET /enum-arrays (operationId 'getEnumArrays'), which uses Structured style values (OAS 3.0) that the client does not support: /paths/~1enum-arrays/get/parameters/0/schema: A parameter value needs one unambiguous scalar kind
   warning UserWarning: <root>/pydantic_v2_dataclass/client: Skipping POST /xml-member (operationId 'submitXmlMember'), which the client cannot generate: /paths/~1xml-member/post/requestBody/content/application~1x-www-form-urlencoded/encoding/meta: The member content has no builtin encoding

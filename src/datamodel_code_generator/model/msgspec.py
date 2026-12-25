@@ -1120,6 +1120,13 @@ class Struct(DataModel):
         """Return the tag field and the tag msgspec tells the struct apart by (``struct_discriminator_tag``)."""
         return struct_discriminator_tag(*self._tag_options(), class_name=self.class_name)
 
+    @property
+    @override
+    def refuses_other_keys(self) -> bool:
+        """Whether the first struct of the chain that sets ``forbid_unknown_fields`` turns it on."""
+        options = map(_user_struct_options, _struct_chain(self, order="listed"))
+        return _first_struct_flag(options, "forbid_unknown_fields", default=False)
+
     @override
     def _class_hash(self, generic_base_config: Mapping[str, Any] | None) -> SetItemHash:
         """Return how the struct hashes: by value where it compares by value (``eq`` on, the default) and is frozen.

@@ -1,0 +1,1 @@
+The generated models do not check these rules of the schema, so they can accept values that the rules refuse: patternProperties at object_map_bodies.yaml#/paths/~1closed-patterns/post/responses/200/content/application~1json/schema.

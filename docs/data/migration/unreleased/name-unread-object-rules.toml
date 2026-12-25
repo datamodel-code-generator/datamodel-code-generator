@@ -1,0 +1,244 @@
+[[change]]
+id = "name-unread-object-rules"
+category = "notice"
+title = "A warning names property counts and key patterns that the generated classes do not check"
+summary = "Pydantic v2 `BaseModel`, Pydantic v2 dataclass and `msgspec.Struct` output now warns when a class with fields leaves out a `minProperties`, `maxProperties` or `patternProperties` of its schema, so the class can accept values that the rule refuses. One line per run lists each keyword with its first three places and the number of the others. For `BaseModel` it also says that `--generate-schema-validators` checks the rules, some only in part. A rule that the class checks or cannot break is not named: a `minProperties` that the fields without a default reach, a `maxProperties` that a closed class cannot break, or a pattern that the property schemas it matches already imply when the class is closed (its other keys have a warning of their own) or checks its extra values against an `additionalProperties` that implies the pattern too. A `dict` that checks its size is not named either. The generated code is the same as before. The line is a `UserWarning` like the other warnings about dropped constraints: `--disable-warnings` hides it, and a run that turns warnings into errors (`python -W error`) stops on it. With `--generate-schema-validators`, and for `dataclass` and `TypedDict` output, which check no constraint of a schema, nothing changes."
+refs = ["#8406", "#8409"]
+kind = "warning"
+action = "warn"
+affects = { output_model_types = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/closed_pattern_properties/warning[extra_allow].warnings.txt",
+    "main/jsonschema/closed_pattern_properties/warning[msgspec.Struct].warnings.txt",
+    "main/jsonschema/inherited_property_overrides/inherited_property_overrides[parent_types.json-default].warnings.txt",
+    "main/jsonschema/inherited_property_overrides/inherited_property_overrides[parent_types.json-merge_all].warnings.txt",
+    "main/jsonschema/inherited_property_overrides/inherited_property_overrides[parent_types.json-no_merge].warnings.txt",
+    "main/jsonschema/inherited_property_overrides/inherited_property_overrides[parent_types.json-no_merge_intersected].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies[msgspec.Struct].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies[pydantic_v2.BaseModel].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies[pydantic_v2.dataclass].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies_without_single_dict[msgspec.Struct].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies_without_single_dict[pydantic_v2.BaseModel].warnings.txt",
+    "main/jsonschema/object_maps/object_map_bodies_without_single_dict[pydantic_v2.dataclass].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[annotated-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[default-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[field_constraints-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[omit_redundant_reference_null-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_annotated-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_map_values_field_constraints-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[typed_nullable_map_values-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_map_values-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-msgspec.Struct-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-msgspec.Struct-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-pydantic_v2.BaseModel-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-pydantic_v2.BaseModel-pattern_checks].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-pydantic_v2.dataclass-declared_patterns].warnings.txt",
+    "main/jsonschema/object_maps/object_maps[without_single_dict_typed_nullable_map_values-pydantic_v2.dataclass-pattern_checks].warnings.txt",
+    "main/jsonschema/schema_validator_merged_parts/schema_validator_merged_parts[without_option].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[without_option].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[class_of_the_user].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[dataclass].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[default].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[disable_warnings].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[extra_allowed].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden_by_base].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied_msgspec].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_default].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_own_base].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[msgspec].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[msgspec_forbidden].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[preset].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[pydantic_dataclass].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[typed_dict].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[validators].warnings.txt",
+    "main/openapi/main_openapi/read_only_write_only_variant_graph[msgspec]._warnings.txt",
+    "main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2-dataclass]._warnings.txt",
+    "main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2]._warnings.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/all_of_open_and_closed_bases.json",
+    "tests/data/jsonschema/allof_closed_member_pattern.json",
+    "tests/data/jsonschema/allof_map_member_counts.json",
+    "tests/data/jsonschema/allof_root_model_constraints.json",
+    "tests/data/jsonschema/allof_site_forms/children.json",
+    "tests/data/jsonschema/allof_site_forms/declared.json",
+    "tests/data/jsonschema/allof_site_forms/parts.json",
+    "tests/data/jsonschema/allof_unevaluated_closed_member.json",
+    "tests/data/jsonschema/closed_false_pattern_properties.json",
+    "tests/data/jsonschema/closed_pattern_properties.json",
+    "tests/data/jsonschema/closed_pattern_properties_property_ref.json",
+    "tests/data/jsonschema/empty_field_name_schema_validators.json",
+    "tests/data/jsonschema/mapping_schema_validators.json",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_forbid_unknown_fields.json",
+    "tests/data/jsonschema/one_member_pattern_properties.json",
+    "tests/data/jsonschema/pattern_properties_huge_minimum.json",
+    "tests/data/jsonschema/property_names_allof_ref.json",
+    "tests/data/jsonschema/read_only_write_only_allof_root_map_early.json",
+    "tests/data/jsonschema/read_only_write_only_allof_root_map_late.json",
+    "tests/data/jsonschema/read_only_write_only_constrained_root_map.json",
+    "tests/data/jsonschema/read_only_write_only_constrained_value.json",
+    "tests/data/jsonschema/read_only_write_only_map_keywords_beside_allof.json",
+    "tests/data/jsonschema/read_only_write_only_pattern_map_extras.json",
+    "tests/data/jsonschema/read_only_write_only_pattern_properties_allof_map.json",
+    "tests/data/jsonschema/read_only_write_only_pattern_properties_base.json",
+    "tests/data/jsonschema/read_only_write_only_pattern_properties_ref_sibling.json",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/read_only_write_only_pattern_properties_validators.json",
+    "tests/data/jsonschema/read_only_write_only_python_type_override.json",
+    "tests/data/jsonschema/read_only_write_only_typed_extras.json",
+    "tests/data/jsonschema/read_only_write_only_untyped_map_keywords.json",
+    "tests/data/jsonschema/ref_sibling_property_count_draft07.json",
+    "tests/data/jsonschema/rust_unsupported_verbose_pattern_properties.json",
+    "tests/data/jsonschema/schema_validator_base_rules/order.json",
+    "tests/data/jsonschema/schema_validator_base_tables/hotel/hotel.json",
+    "tests/data/jsonschema/schema_validator_base_tables/hotel/party.json",
+    "tests/data/jsonschema/schema_validator_conditional_bounds.json",
+    "tests/data/jsonschema/schema_validator_merged_parts.json",
+    "tests/data/jsonschema/schema_validator_one_member_inline.json",
+    "tests/data/jsonschema/schema_validator_one_member_sites.json",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/schema_validator_required_groups.json",
+    "tests/data/jsonschema/schema_validator_rule_reused_map_value.json",
+    "tests/data/jsonschema/schema_validator_unchecked_rules.json",
+    "tests/data/jsonschema/schema_validators.json",
+    "tests/data/jsonschema/schema_validators_multiple_aliases_property_count.json",
+    "tests/data/jsonschema/schema_validators_pattern_additional_properties.json",
+    "tests/data/jsonschema/schema_validators_pattern_ref_field_cycle.json",
+    "tests/data/jsonschema/schema_validators_property_count.json",
+    "tests/data/jsonschema/schema_validators_property_count_root_collapse.json",
+    "tests/data/jsonschema/schema_validators_required_branch_constraints.json",
+    "tests/data/jsonschema/unique_items_allof_mapping.json",
+    "tests/data/jsonschema/unique_items_inline_paths.json",
+    "tests/data/jsonschema/unread_object_rules.json",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/additional_properties_value_constraints_annotated.json",
+    "tests/data/jsonschema/inherited_property_overrides/parent_types.json",
+    "tests/data/jsonschema/unread_object_rules_implied.json",
+    "tests/data/jsonschema/x_python_type_every_object.json",
+    "tests/data/openapi/python_import_nested_request_response.yaml",
+    "tests/data/openapi/read_only_write_only_variant_graph.yaml",
+    "tests/data/openapi/root_model_class_bases_closed.yaml",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/additional_pattern_intersections",
+    "tests/data/jsonschema/allof_inherited_ref_other_directory",
+    "tests/data/jsonschema/allof_site_forms",
+    "tests/data/jsonschema/external_ref_mapping_all_of_keywords",
+    "tests/data/jsonschema/generic_base_class_library_base",
+    "tests/data/jsonschema/inherited_property_overrides",
+    "tests/data/jsonschema/inline_allof_validators",
+    "tests/data/jsonschema/merged_copy_duplicates",
+    "tests/data/jsonschema/merged_recursive_ref",
+    "tests/data/jsonschema/merged_ref_targets",
+    "tests/data/jsonschema/module_named_like_package_import_validated.json",
+    "tests/data/jsonschema/pattern_intersections",
+    "tests/data/jsonschema/pattern_string_adapters",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules|first attempt: .*Modular references"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/recursive_ref_resources",
+    "tests/data/jsonschema/root_model_class_bases",
+    "tests/data/jsonschema/root_model_type_alias_map_roots",
+    "tests/data/jsonschema/schema_validator_base_rules",
+    "tests/data/jsonschema/schema_validator_base_tables",
+    "tests/data/jsonschema/schema_validators_property_count_cross_module",
+    "tests/data/jsonschema/undeclared_required",
+    "tests/data/jsonschema/unknown_pattern_annotations",
+    "tests/data/openapi/circular_imports_pattern_properties_ref.yaml",
+    "tests/data/openapi/external_ref_mapping_all_of",
+    "tests/data/openapi/ref_siblings_recursive_target",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules|first attempt: .*Modular references"

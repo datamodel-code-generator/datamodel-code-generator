@@ -1,0 +1,3 @@
+[
+  "const [[2, 0]]: invalid, model accepts"
+]

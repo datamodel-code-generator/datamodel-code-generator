@@ -2073,9 +2073,9 @@ dataclass	main/openapi/main_openapi/read_only_write_only_variant_graph[dataclass
 dataclass	main/openapi/main_openapi/read_only_write_only_variant_graph[dataclass].py
 msgspec	main/openapi/main_openapi/read_only_write_only_variant_graph[msgspec]._warnings.txt
 msgspec	main/openapi/main_openapi/read_only_write_only_variant_graph[msgspec].py
-pydantic-v2	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2]._warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pydantic-v2	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2]._warnings.txt
 pydantic-v2	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2].py
-pydantic-v2-dataclass	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2-dataclass]._warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pydantic-v2-dataclass	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2-dataclass]._warnings.txt
 pydantic-v2-dataclass	main/openapi/main_openapi/read_only_write_only_variant_graph[pydantic-v2-dataclass].py
 typed-dict	main/openapi/main_openapi/read_only_write_only_variant_graph[typed-dict]._warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 typed-dict	main/openapi/main_openapi/read_only_write_only_variant_graph[typed-dict].py
