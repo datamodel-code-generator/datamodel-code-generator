@@ -8670,6 +8670,8 @@ future-of-module-msgspec.Struct	main/jsonschema/main_jsonschema/submodule_hidden
 future-of-module-msgspec.Struct	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-of-module-msgspec.Struct]/
 future-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-dataclasses.dataclass].payloads.txt
 future-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-pydantic_v2.BaseModel]/
+future-reused-model	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model].payloads.txt
+future-reused-model	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model]/
 import-dataclasses.dataclass	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass].payloads.txt
 import-dataclasses.dataclass	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass]/
 import-dataclasses.dataclass-all-exports	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass-all-exports].payloads.txt	= main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass].payloads.txt

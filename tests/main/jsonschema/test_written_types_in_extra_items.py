@@ -319,6 +319,7 @@ def test_kept_extra_items_of_a_reused_class(output_file: Path) -> None:
             ("--collapse-root-models", "--type-overrides", '{"Step": "uuid.UUID"}'),
             id="taken-collapsed",
         ),
+        pytest.param("hidden_module.json", ("--collapse-root-models",), id="hidden-module"),
     ],
 )
 def test_kept_extra_items_of_a_package(
@@ -327,7 +328,8 @@ def test_kept_extra_items_of_a_package(
     """The option leaves the modules as they are for a taken name and a recursive type of another module.
 
     Two modules that import each other are written as one, which renames one ``Step``; the module it came from still
-    binds it by that name. Pydantic cannot build these classes, with and without the option.
+    binds it by that name. Where the package hides its module ``annotations``, ``Count``, which no module writes, is
+    not imported from that module. Pydantic cannot build these classes, with and without the option.
     """
     monkeypatch.setenv(CHECK_MODULE_IMPORTS_ENV, "0")
     for directory, option in OPTION_SETS.items():

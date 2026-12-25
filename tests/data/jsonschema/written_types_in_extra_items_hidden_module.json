@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "annotations.Count": {
+      "type": "integer"
+    },
+    "annotations.Bin": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "shop.Stock": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "$ref": "#/$defs/annotations.Count"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/annotations.Count"
+      }
+    },
+    "shop.Count": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

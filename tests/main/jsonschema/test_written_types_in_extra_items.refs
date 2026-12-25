@@ -15,6 +15,7 @@ recursive	main/jsonschema/written_types_in_extra_items/kept_extra_items[recursiv
 same-name	main/jsonschema/written_types_in_extra_items/kept_extra_items[same-name].model.py
 same-name-collapsed	main/jsonschema/written_types_in_extra_items/kept_extra_items[same-name-collapsed].model.py	= main/jsonschema/written_types_in_extra_items/kept_extra_items[same-name].model.py
 [test_kept_extra_items_of_a_package]
+hidden-module	main/jsonschema/written_types_in_extra_items/kept_extra_items_of_a_package[hidden-module].package/
 recursive	main/jsonschema/written_types_in_extra_items/kept_extra_items_of_a_package[recursive].package/
 taken	main/jsonschema/written_types_in_extra_items/kept_extra_items_of_a_package[taken].package/
 taken-collapsed	main/jsonschema/written_types_in_extra_items/kept_extra_items_of_a_package[taken-collapsed].package/	= main/jsonschema/written_types_in_extra_items/kept_extra_items_of_a_package[taken].package/

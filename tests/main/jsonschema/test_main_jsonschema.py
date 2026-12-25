@@ -3797,6 +3797,20 @@ class a later rename moves off its name keeps its name.""",
             [("pkg.api", "Order", _ITEM_PAYLOADS)],
             id="empty-package",
         ),
+        pytest.param(
+            "module_named_annotations_files",
+            "pydantic_v2.BaseModel",
+            "3.13",
+            ["--reuse-model"],
+            [
+                (
+                    "shop.order",
+                    "Order",
+                    ['{"ship_to": {"city": "a"}, "bill_to": {"city": "b"}}', '{"ship_to": {"city": 1}}'],
+                )
+            ],
+            id="future-reused-model",
+        ),
         *(
             pytest.param(
                 "module_named_like_package_import.json",
@@ -4050,7 +4064,8 @@ def test_main_jsonschema_submodule_hidden_by_package(
     ``from __future__ import annotations``, the shared import or on Python 3.14 its own, and ``from . import Warn`` the
     class ``Warn`` that ``pkg/__init__.py`` defines (#6009). The ``__init__.py`` keeps its own import of ``pkg.Warn``,
     which runs before the class is defined and keeps the class bound once ``pkg.api`` imports the submodule, and a
-    package whose ``__init__.py`` writes no model binds no such name. An enum member literal names its enum through the
+    package whose ``__init__.py`` writes no model binds no such name. The class that --reuse-model writes for the second
+    of two equal schemas is imported like the first. An enum member literal names its enum through the
     new import too (``Literal[Kind.book]``, not ``Literal[annotations.Kind.book]``, #6069), a const beside the enum and
     a tag of ``--use-enum-values-in-discriminator`` alike, without the module import the type it replaced counted;
     msgspec writes such tags as values and imports nothing for them. Under ``--all-exports-scope`` the export imports of

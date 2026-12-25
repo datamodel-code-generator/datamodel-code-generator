@@ -2931,7 +2931,9 @@ def import_models_of_hidden_submodules(parser: ImportsHost[Any], state: _Finaliz
     such as ``collections.Counter`` beside a model ``Counter``, and the shared ones are kept off as for a module named
     like a shared import (``ReferenceImportTarget.reserve_name``); a name that a shared ``__future__`` import binds is
     left out with them, as released, though that keeps no import off it. The use keeps an expression, the class name
-    where the import binds it, as the field render plans froze it written.
+    where the import binds it, as the field render plans froze it written. The name of a collapsed root model, which
+    ``extra_items`` keeps and no module writes, stays with the module import. What a module writes is read from the
+    models it holds, as the subclass that reuse writes in place of a duplicate does not know its module.
     """
     _alias_imports_hidden_by_loaded_submodules(parser, state)
     by_packages = submodules_hidden_by_packages(
@@ -2946,11 +2948,20 @@ def import_models_of_hidden_submodules(parser: ImportsHost[Any], state: _Finaliz
     ):
         return
     ledger, module_names = parser._import_ledger, state.model_path_to_module_name
+    written = {
+        (*written_module_name(ctx.module, treat_dot_as_module=parser.treat_dot_as_module).split("."), model.class_name)
+        for ctx in state.contexts
+        for model in ctx.models
+    }
     for ctx in state.contexts:
         if not (modules := hidden.get(ctx.module)):
             continue
         imports = ctx.imports
-        users = [user[:4] for user in _module_import_users(ctx, module_names) if user[4] in modules]
+        users = [
+            user[:4]
+            for user in _module_import_users(ctx, module_names)
+            if user[4] in modules and (*user[4], user[2].short_name) in written
+        ]
         if not users:
             continue
         for model, *_, stale in users:

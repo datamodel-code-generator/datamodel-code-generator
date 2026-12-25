@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "ship_to": {
+      "$ref": "annotations.json#/$defs/Shipping"
+    },
+    "bill_to": {
+      "$ref": "annotations.json#/$defs/Billing"
+    }
+  }
+}
