@@ -504,6 +504,7 @@ What other options should I use?
 - `--no-server-include-request`
 - `--server-body-mode`: Choose how service methods receive request bodies (experimental).
 - `--server-body-modes`: Set the body mode of single operations (experimental).
+- `--server-dependency-arguments`: Pass resolved FastAPI dependencies to service methods (experimental).
 - `--server-handler-mode`: Declare the service methods as plain or coroutine functions (experimental).
 - `--server-handler-modes`: Set the handler mode of single operations (experimental).
 - `--server-include-request`: Pass the Starlette Request to every service method (experimental).
@@ -2749,6 +2750,12 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         Per-operation body modes as inline JSON or a JSON file
                         path, keyed by operation reference; overrides
                         --server-body-mode for matched operations
+                        (experimental).
+  --server-dependency-arguments SERVER_DEPENDENCY_ARGUMENTS
+                        Dependencies FastAPI resolves for every service method
+                        of a router group: dotted paths of Annotated
+                        dependencies by argument name, keyed by group key such
+                        as tag:pets, as inline JSON or a JSON file path
                         (experimental).
   --server-handler-mode {sync,async}
                         Make service methods plain functions (default) or

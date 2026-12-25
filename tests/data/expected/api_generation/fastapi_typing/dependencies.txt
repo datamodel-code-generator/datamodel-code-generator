@@ -1,0 +1,17 @@
+2 marked lines
+mypy shop, services, and dependencies_service.py: clean
+pyright shop, services, and dependencies_service.py: clean
+ty shop, services, and dependencies_service.py: clean
+pyrefly shop, services, and dependencies_service.py: clean
+mypy dependencies_service_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  13 override
+  19 override
+pyright dependencies_service_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  13 reportIncompatibleMethodOverride
+  19 reportIncompatibleMethodOverride
+ty dependencies_service_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  13 incompatible-method-override
+  19 incompatible-method-override
+pyrefly dependencies_service_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  13 bad-override
+  19 bad-override

@@ -1,0 +1,16 @@
+[[change]]
+id = "server-dependency-arguments-howto"
+category = "experimental"
+title = "Errors and the how-to project of --server-dependency-arguments"
+summary = "The errors name each entry of the setting that cannot be used, and the how-to project of the FastAPI server page passes its tenant with the option instead of storing it in request.state. Servers generated without the option are unchanged."
+refs = ["#8526"]
+kind = "experimental"
+action = "none"
+affects = { experimental = ["cli-option.generate-server"] }
+source = "release-note"
+covers = [
+    "api_generation/fastapi_cli/setting_errors[dependencies].txt",
+    "api_generation/fastapi_cli/setting_errors[dependency-groups].txt",
+    "api_generation/fastapi_cli/setting_errors[dependency-names].txt",
+    "api_generation/fastapi_server/docs_project[howto].services.py",
+]

@@ -50,6 +50,14 @@ def fastapi_missing_report(root: Path) -> str:
     return _samples_report(root, "pets", "missing_service")
 
 
+def fastapi_dependencies_typing_report(root: Path) -> str:
+    """Check services whose methods take a session that an `Annotated` dependency of the application names."""
+    shutil.copyfile(SOURCE / "dependencies" / "app" / "deps.py", root / "deps.py")
+    settings = {"server_dependency_arguments": {"tag:items": {"db": "deps.SessionDep"}}}
+    _generate(root, SOURCE / "server-dependencies.yaml", "shop", DataModelType.PydanticV2BaseModel, **settings)
+    return _samples_report(root, "shop", "dependencies_service")
+
+
 def _samples_report(root: Path, package: str, sample: str) -> str:
     """Check a package, with its entrypoint and the service stubs generation wrote, and a positive sample.
 

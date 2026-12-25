@@ -94,6 +94,7 @@ BROWSER_UNAVAILABLE_OPTIONS = {
             "server_primary_responses",
             "server_operation_names",
             "server_router_names",
+            "server_dependency_arguments",
             "server_parameter_names",
             "generate_client",
             "client_output",

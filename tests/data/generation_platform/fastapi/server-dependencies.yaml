@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info: {title: Items, version: '1'}
+paths:
+  /items/{item_id}:
+    get:
+      tags: [items]
+      operationId: get_item
+      parameters:
+      - {name: item_id, in: path, required: true, schema: {type: integer}}
+      - {name: db, in: query, schema: {type: string}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+        '404': {description: Not found}
+  /items:
+    get:
+      tags: [items]
+      operationId: export_items
+      responses:
+        '200': {description: OK, content: {text/csv: {schema: {type: string}}}}
+    post:
+      tags: [items]
+      operationId: create_item
+      security: [{bearer: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+  /health:
+    get:
+      operationId: health
+      responses:
+        '204': {description: OK}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  schemas:
+    Item:
+      type: object
+      required: [id, name]
+      properties: {id: {type: integer}, name: {type: string}}

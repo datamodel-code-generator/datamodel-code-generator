@@ -232,6 +232,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--serialization-aliases": "Apply custom Pydantic v2 serialization aliases via inline JSON or a JSON file path.",
     "--server-body-mode": "Choose how service methods receive request bodies (experimental).",
     "--server-body-modes": "Set the body mode of single operations (experimental).",
+    "--server-dependency-arguments": "Pass resolved FastAPI dependencies to service methods (experimental).",
     "--server-handler-mode": "Declare the service methods as plain or coroutine functions (experimental).",
     "--server-handler-modes": "Set the handler mode of single operations (experimental).",
     "--server-include-request": "Pass the Starlette Request to every service method (experimental).",

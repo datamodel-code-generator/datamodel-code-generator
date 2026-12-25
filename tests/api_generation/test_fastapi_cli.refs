@@ -393,6 +393,37 @@ python	api_generation/fastapi_cli/config_values[python].txt	= api_generation/fas
 diff	api_generation/fastapi_cli/conflicts[diff].txt
 lock-in-server-output	api_generation/fastapi_cli/conflicts[lock-in-server-output].txt	= api_generation/fastapi_cli/conflicts[diff].txt
 watch	api_generation/fastapi_cli/conflicts[watch].txt	= api_generation/fastapi_cli/conflicts[diff].txt
+[test_fastapi_cli_dependency_arguments]
+async	api_generation/fastapi_cli/dependency_arguments[async].py
+async	api_generation/fastapi_cli/dependency_arguments[async].routes.py
+async	api_generation/fastapi_cli/dependency_arguments[async].services.py
+dataclass	api_generation/fastapi_cli/dependency_arguments[dataclass].py
+dataclass	api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+dataclass	api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+py311	api_generation/fastapi_cli/dependency_arguments[py311].py	= api_generation/fastapi_cli/dependency_arguments[async].py
+py311	api_generation/fastapi_cli/dependency_arguments[py311].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+py311	api_generation/fastapi_cli/dependency_arguments[py311].services.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+py312	api_generation/fastapi_cli/dependency_arguments[py312].py
+py312	api_generation/fastapi_cli/dependency_arguments[py312].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+py312	api_generation/fastapi_cli/dependency_arguments[py312].services.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+py313	api_generation/fastapi_cli/dependency_arguments[py313].py	= api_generation/fastapi_cli/dependency_arguments[py312].py
+py313	api_generation/fastapi_cli/dependency_arguments[py313].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+py313	api_generation/fastapi_cli/dependency_arguments[py313].services.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+py314	api_generation/fastapi_cli/dependency_arguments[py314].py
+py314	api_generation/fastapi_cli/dependency_arguments[py314].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+py314	api_generation/fastapi_cli/dependency_arguments[py314].services.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+pyproject	api_generation/fastapi_cli/dependency_arguments[pyproject].py	= api_generation/fastapi_cli/dependency_arguments[async].py
+pyproject	api_generation/fastapi_cli/dependency_arguments[pyproject].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+pyproject	api_generation/fastapi_cli/dependency_arguments[pyproject].services.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].services.py
+request	api_generation/fastapi_cli/dependency_arguments[request].py	= api_generation/fastapi_cli/dependency_arguments[async].py
+request	api_generation/fastapi_cli/dependency_arguments[request].routes.py
+request	api_generation/fastapi_cli/dependency_arguments[request].services.py
+single	api_generation/fastapi_cli/dependency_arguments[single].py	= api_generation/fastapi_cli/dependency_arguments[async].py
+single	api_generation/fastapi_cli/dependency_arguments[single].routes.py
+single	api_generation/fastapi_cli/dependency_arguments[single].services.py
+templates	api_generation/fastapi_cli/dependency_arguments[templates].py	= api_generation/fastapi_cli/dependency_arguments[async].py
+templates	api_generation/fastapi_cli/dependency_arguments[templates].routes.py	= api_generation/fastapi_cli/dependency_arguments[dataclass].routes.py
+templates	api_generation/fastapi_cli/dependency_arguments[templates].services.py
 [test_fastapi_cli_disable_warnings]
 disabled	api_generation/fastapi_cli/disable_warnings[disabled].txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 shown	api_generation/fastapi_cli/disable_warnings[shown].txt	= main/migration_warnings/default.txt
@@ -655,6 +686,8 @@ server-body-mode	api_generation/fastapi_cli/options[server-body-mode].py	= api_g
 server-body-mode	api_generation/fastapi_cli/options[server-body-mode].server.py
 server-body-modes	api_generation/fastapi_cli/options[server-body-modes].py	= api_generation/fastapi_cli/options[generate-server].py
 server-body-modes	api_generation/fastapi_cli/options[server-body-modes].server.py
+server-dependency-arguments	api_generation/fastapi_cli/options[server-dependency-arguments].py	= api_generation/fastapi_cli/options[generate-server].py
+server-dependency-arguments	api_generation/fastapi_cli/options[server-dependency-arguments].server.py
 server-handler-mode	api_generation/fastapi_cli/options[server-handler-mode].py	= api_generation/fastapi_cli/options[generate-server].py
 server-handler-mode	api_generation/fastapi_cli/options[server-handler-mode].server.py
 server-handler-modes	api_generation/fastapi_cli/options[server-handler-modes].py	= api_generation/fastapi_cli/options[generate-server].py
@@ -752,6 +785,9 @@ import-root	api_generation/fastapi_cli/services_taken_over[import-root].txt
 named-gone	api_generation/fastapi_cli/services_taken_over[named-gone].txt
 renamed	api_generation/fastapi_cli/services_taken_over[renamed].txt
 [test_fastapi_cli_setting_errors]
+dependencies	api_generation/fastapi_cli/setting_errors[dependencies].txt
+dependency-groups	api_generation/fastapi_cli/setting_errors[dependency-groups].txt
+dependency-names	api_generation/fastapi_cli/setting_errors[dependency-names].txt
 file-documents	api_generation/fastapi_cli/setting_errors[file-documents].txt
 operations	api_generation/fastapi_cli/setting_errors[operations].txt
 values	api_generation/fastapi_cli/setting_errors[values].txt

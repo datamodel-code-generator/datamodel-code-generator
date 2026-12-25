@@ -28,6 +28,7 @@ from tests.api_generation.support.cross_targets import Recorder, cross_report, s
 from tests.api_generation.support.docs_tutorial import generate_project, run_python, run_tests, serve
 from tests.api_generation.support.fastapi_charsets import text_charsets
 from tests.api_generation.support.fastapi_entrypoint import (
+    fastapi_dependencies_report,
     fastapi_entrypoint_report,
     readme_examples_report,
     run_commands_report,
@@ -307,6 +308,27 @@ def test_fastapi_entrypoint(tmp_path: Path) -> None:
     report, stubs = fastapi_entrypoint_report(tmp_path)
     assert_output(report, name="report")
     assert_generated_modules_output(stubs, name="stubs")
+
+
+@pytest.mark.parametrize(
+    ("mode", "dependency"), [("sync", "SessionDep"), ("async", "AsyncSessionDep")], ids=["sync", "async"]
+)
+def test_fastapi_dependencies(mode: str, dependency: str, tmp_path: Path) -> None:
+    """Resolve a session for each request: shared with a route dependency, closed after a stream, and overridable.
+
+    A request that `authorize` refuses opens none, and `create_app` refuses a service whose method takes no session.
+    """
+    settings = {
+        "server_handler_mode": mode,
+        "server_dependency_arguments": {"tag:items": {"db": f"app.deps.{dependency}"}},
+    }
+    assert_output(fastapi_dependencies_report(tmp_path, "server-dependencies.yaml", f"serve_{mode}.py", **settings))
+
+
+def test_fastapi_path_dependency(tmp_path: Path) -> None:
+    """Load the row a path names in a dependency named like the path parameter it reads, and keep the path."""
+    settings = {"server_dependency_arguments": {"tag:items": {"item": "app.deps.ItemDep"}}}
+    assert_output(fastapi_dependencies_report(tmp_path, "server-path-dependency.yaml", "serve_path.py", **settings))
 
 
 def test_fastapi_readme_examples(tmp_path: Path) -> None:

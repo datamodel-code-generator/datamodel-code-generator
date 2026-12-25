@@ -1,0 +1,1 @@
+Error: The --server-dependency-arguments entry 'pets' names no group

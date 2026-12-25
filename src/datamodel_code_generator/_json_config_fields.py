@@ -20,6 +20,7 @@ JsonConfigFieldName: TypeAlias = Literal[
     "open_enum_base_class_map",
     "serialization_aliases",
     "server_body_modes",
+    "server_dependency_arguments",
     "server_handler_modes",
     "server_operation_names",
     "server_parameter_names",

@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: {title: Stored items, version: '1'}
+paths:
+  /items/{item}:
+    get:
+      tags: [items]
+      operationId: get_item
+      parameters:
+      - {name: item, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, name]
+      properties: {id: {type: integer}, name: {type: string}}

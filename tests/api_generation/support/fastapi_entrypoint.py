@@ -170,6 +170,13 @@ def fastapi_entrypoint_report(root: Path) -> tuple[str, dict[tuple[str, ...], st
     return "\n".join(lines) + "\n", stubs
 
 
+def fastapi_dependencies_report(root: Path, source: str, script: str, **settings: object) -> str:
+    """Serve handwritten services whose methods take what dependencies of the application return."""
+    shutil.copytree(USER.parent / "dependencies", root, dirs_exist_ok=True)
+    _generate(root, source, "app.server", "app.models", **settings)
+    return run_python(root, script)
+
+
 def readme_examples_report(root: Path) -> str:
     """Run the Python examples of the READMEs of an unsecured and a secured server as a reader copies them.
 

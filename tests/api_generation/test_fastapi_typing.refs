@@ -5,6 +5,8 @@ applications-basemodel	api_generation/fastapi_typing/applications[applications-b
 applications-dataclass	api_generation/fastapi_typing/applications[applications-dataclass].txt	= main/generation_platform/fastapi/typing/applications-basemodel.txt
 [test_fastapi_typing_bodies]
 	api_generation/fastapi_typing/bodies.txt
+[test_fastapi_typing_dependencies]
+	api_generation/fastapi_typing/dependencies.txt
 [test_fastapi_typing_extras]
 	api_generation/fastapi_typing/extras.txt
 [test_fastapi_typing_missing]

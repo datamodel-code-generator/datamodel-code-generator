@@ -82,7 +82,8 @@ DOCS_PROJECT_OPTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "howto": (
         "server",
         (
-            "--server-include-request",
+            "--server-dependency-arguments",
+            '{"tag:photos": {"tenant": "app.deps.TenantDep"}}',
             "--server-handler-modes",
             '{"/paths/~1pets~1{petId}~1photo/put": "async"}',
         ),
@@ -542,9 +543,13 @@ def fastapi_server_examples() -> tuple[DocsExample, ...]:
                 ),
             ),
             ("howto.async", lambda: fenced("python", blocks(app, "    async def upload_photo("))),
+            ("howto.dependencies", lambda: fenced("python", read_text(HOWTO / "app/deps.py"))),
             (
-                "howto.dependencies",
-                lambda: fenced("python", excerpt(app, "def tenant(", "class PhotoStore:", "class Photos(", "app = ")),
+                "howto.injected",
+                lambda: fenced(
+                    "python",
+                    f"{excerpt(app, 'class PhotoStore:', 'class Photos(')}\n\n{blocks(app, '    def get_photo(')}",
+                ),
             ),
             ("howto.authorize", lambda: fenced("python", excerpt(app, "USERS =", "def authorize(", "app = "))),
             (

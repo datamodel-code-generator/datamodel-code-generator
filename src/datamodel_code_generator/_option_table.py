@@ -3104,6 +3104,14 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     value(
         Section.TARGET,
+        "--server-dependency-arguments",
+        type=str,
+        help="Dependencies FastAPI resolves for every service method of a router group: dotted paths of Annotated "
+        "dependencies by argument name, keyed by group key such as tag:pets, as inline JSON or a JSON file path "
+        "(experimental).",
+    ),
+    value(
+        Section.TARGET,
         "--server-parameter-names",
         type=str,
         help="Argument names per operation reference, each keyed by location and name such as query:limit, "

@@ -1366,6 +1366,10 @@
       "not_recommended": "platform",
       "reason": "Server and client generation settings; they do not change the models."
     },
+    "server_dependency_arguments": {
+      "not_recommended": "platform",
+      "reason": "Server and client generation settings; they do not change the models."
+    },
     "server_handler_mode": {
       "not_recommended": "platform",
       "reason": "Server and client generation settings; they do not change the models."

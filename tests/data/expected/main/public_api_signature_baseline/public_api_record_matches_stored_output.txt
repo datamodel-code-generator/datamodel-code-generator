@@ -334,7 +334,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 345>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 346>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -488,6 +488,7 @@ class BaseGenerateConfig(ConfigFields)
     server_primary_responses: Mapping[str, Any] | None = None
     server_operation_names: Mapping[str, str] | None = None
     server_router_names: Mapping[str, str] | None = None
+    server_dependency_arguments: Mapping[str, Mapping[str, str]] | None = None
     server_parameter_names: Mapping[str, Mapping[str, str]] | None = None
     generate_client: ClientType | None = None
     client_output: Path | None = None
@@ -768,7 +769,7 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 345>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 346>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -1534,9 +1535,9 @@ class ExtraTemplateDataConfig(RootModel[dict[str, dict[str, Any]]])
 JSON_SCHEMA_DRAFT_2020_12 = 'https://json-schema.org/draft/2020-12/schema'
 class JsonConfigError(Exception)
 JsonConfigErrorName: TypeAlias = Literal['alias mapping', 'custom_formatters_kwargs mapping', 'default values mapping', 'extra template data', 'serialization alias mapping', 'validators configuration']
-JsonConfigFieldName: TypeAlias = Literal['aliases', 'base_class_map', 'client_operations', 'client_protocols', 'client_resource_names', 'custom_formatters_kwargs', 'default_values', 'duplicate_name_suffix', 'enum_field_as_literal_map', 'extra_template_data', 'import_overrides', 'model_name_map', 'open_enum_base_class_map', 'serialization_aliases', 'server_body_modes', 'server_handler_modes', 'server_operation_names', 'server_parameter_names', 'server_primary_responses', 'server_router_names', 'type_overrides', 'validators']
+JsonConfigFieldName: TypeAlias = Literal['aliases', 'base_class_map', 'client_operations', 'client_protocols', 'client_resource_names', 'custom_formatters_kwargs', 'default_values', 'duplicate_name_suffix', 'enum_field_as_literal_map', 'extra_template_data', 'import_overrides', 'model_name_map', 'open_enum_base_class_map', 'serialization_aliases', 'server_body_modes', 'server_dependency_arguments', 'server_handler_modes', 'server_operation_names', 'server_parameter_names', 'server_primary_responses', 'server_router_names', 'type_overrides', 'validators']
 JsonConfigLegacyModel: TypeAlias = type[StringMappingConfig] | type[LegacyExtraTemplateDataConfig]
-JsonConfigOptionName: TypeAlias = Literal['--aliases', '--base-class-map', '--client-operations', '--client-protocols', '--client-resource-names', '--custom-formatters-kwargs', '--default-values', '--duplicate-name-suffix', '--enum-field-as-literal-map', '--extra-template-data', '--import-overrides', '--model-name-map', '--open-enum-base-class-map', '--serialization-aliases', '--server-body-modes', '--server-handler-modes', '--server-operation-names', '--server-parameter-names', '--server-primary-responses', '--server-router-names', '--type-overrides', '--validators']
+JsonConfigOptionName: TypeAlias = Literal['--aliases', '--base-class-map', '--client-operations', '--client-protocols', '--client-resource-names', '--custom-formatters-kwargs', '--default-values', '--duplicate-name-suffix', '--enum-field-as-literal-map', '--extra-template-data', '--import-overrides', '--model-name-map', '--open-enum-base-class-map', '--serialization-aliases', '--server-body-modes', '--server-dependency-arguments', '--server-handler-modes', '--server-operation-names', '--server-parameter-names', '--server-primary-responses', '--server-router-names', '--type-overrides', '--validators']
 class JsonConfigSchemasPayload(BaseModel)
     model_config = ConfigDict(extra='forbid', populate_by_name=True, protected_namespaces=(), defer_build=True)
     aliases: StringOrStringListMappingConfig | None = Field(default=None)
@@ -1554,6 +1555,7 @@ class JsonConfigSchemasPayload(BaseModel)
     open_enum_base_class_map: OpenEnumBaseClassMapConfig | None = Field(default=None, alias='open-enum-base-class-map')
     serialization_aliases: StringMappingConfig | None = Field(default=None, alias='serialization-aliases')
     server_body_modes: ServerBodyModesConfig | None = Field(default=None, alias='server-body-modes')
+    server_dependency_arguments: ServerDependencyArgumentsConfig | None = Field(default=None, alias='server-dependency-arguments')
     server_handler_modes: ServerHandlerModesConfig | None = Field(default=None, alias='server-handler-modes')
     server_operation_names: StringMappingConfig | None = Field(default=None, alias='server-operation-names')
     server_parameter_names: ServerParameterNamesConfig | None = Field(default=None, alias='server-parameter-names')
@@ -1574,12 +1576,14 @@ class JsonConfigSpec
     max_depth: int | None = None
     def validate(self, raw: Any) -> Any
 class JsonConfigSpecs
-    by_field_name: ClassVar[dict[JsonConfigFieldName, JsonConfigSpec]] = <dict of 22>
+    by_field_name: ClassVar[dict[JsonConfigFieldName, JsonConfigSpec]] = <dict of 23>
         uses CLIENT_PROTOCOLS_MAX_DEPTH: Final = 64
-JsonConfigStrictModel: TypeAlias = type[StringMappingConfig] | type[StringOrStringListMappingConfig] | type[EnumFieldAsLiteralMapConfig] | type[DuplicateNameSuffixConfig] | type[OpenEnumBaseClassMapConfig] | type[DefaultValuesConfig] | type[ExtraTemplateDataConfig] | type[ClientOperationsConfig] | type[ClientProtocolsConfig] | type[ServerHandlerModesConfig] | type[ServerBodyModesConfig] | type[ServerPrimaryResponsesConfig] | type[ServerParameterNamesConfig] | type[ValidatorsConfig]
+JsonConfigStrictModel: TypeAlias = type[StringMappingConfig] | type[StringOrStringListMappingConfig] | type[EnumFieldAsLiteralMapConfig] | type[DuplicateNameSuffixConfig] | type[OpenEnumBaseClassMapConfig] | type[DefaultValuesConfig] | type[ExtraTemplateDataConfig] | type[ClientOperationsConfig] | type[ClientProtocolsConfig] | type[ServerHandlerModesConfig] | type[ServerBodyModesConfig] | type[ServerPrimaryResponsesConfig] | type[ServerDependencyArgumentsConfig] | type[ServerParameterNamesConfig] | type[ValidatorsConfig]
 class LegacyExtraTemplateDataConfig(RootModel[dict[str, Any]])
 class OpenEnumBaseClassMapConfig(RootModel[dict[Literal['Enum', 'StrEnum', 'IntEnum'], str]])
 class ServerBodyModesConfig(RootModel[dict[str, Literal['typed', 'request']]])
+    model_config = ConfigDict(defer_build=True)
+class ServerDependencyArgumentsConfig(RootModel[dict[str, dict[str, str]]])
     model_config = ConfigDict(defer_build=True)
 class ServerHandlerModesConfig(RootModel[dict[str, Literal['sync', 'async']]])
     model_config = ConfigDict(defer_build=True)
@@ -5202,7 +5206,7 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 345>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 346>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -5224,7 +5228,7 @@ def option_arguments(field: str, value: object, *, negative: Callable[[str], str
     # identity datamodel_code_generator._option_names.option_arguments
 
 [datamodel_code_generator.prompt_data]
-OPTION_DESCRIPTIONS: dict[str, str] = <dict of 340>
+OPTION_DESCRIPTIONS: dict[str, str] = <dict of 341>
 
 [datamodel_code_generator.python_literal]
 class PythonCode(str)
@@ -6506,6 +6510,7 @@ class BaseGenerateConfig(ConfigFields)
     server_primary_responses: NotRequired[Mapping[str, Any] | None]
     server_operation_names: NotRequired[Mapping[str, str] | None]
     server_router_names: NotRequired[Mapping[str, str] | None]
+    server_dependency_arguments: NotRequired[Mapping[str, Mapping[str, str]] | None]
     server_parameter_names: NotRequired[Mapping[str, Mapping[str, str]] | None]
     generate_client: NotRequired[ClientType | None]
     client_output: NotRequired[Path | None]

@@ -173,14 +173,15 @@ The method's docstring is `Handle GET /pets/{petId}.` by default, where fcg used
 
 ### Per-request dependencies
 
-fcg handlers declare what they need in their signature, such as `db: Session = Depends(get_db)`. A generated method
-has a fixed signature, and the values that the `dependencies` and `operation_dependencies` of `create_app` and
-`build_router` return never reach it.
+fcg handlers declare what they need in their signature, such as `db: Session = Depends(get_db)`. In dcg, name the
+dependency once as an alias in your application, `SessionDep = Annotated[Session, Depends(get_db)]`, and let
+`--server-dependency-arguments '{"tag:items": {"db": "app.deps.SessionDep"}}'` pass it to every method of a router
+group: the generated method takes `db: SessionDep`, and `app.dependency_overrides[get_db]` works as before. The
+[how-to](fastapi-server.md#the-request-and-per-request-dependencies) shows a complete project.
 
-Pass long-lived objects, such as a database client, to the constructor of your service class. For a value of the
-request, generate with `--server-include-request` and let a dependency put it in `request.state`; the
-[how-to](fastapi-server.md#the-request-and-per-request-dependencies) shows both. Dependencies still run before the
-method, so they fit checks and side effects such as auditing.
+Pass long-lived objects, such as a database client, to the constructor of your service class. The values that the
+`dependencies` and `operation_dependencies` of `create_app` and `build_router` return never reach a method, so they fit
+checks and side effects such as auditing.
 
 ### Security
 

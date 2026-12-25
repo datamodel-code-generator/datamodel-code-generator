@@ -15,6 +15,7 @@ from typing_extensions import TypeIs
 
 from datamodel_code_generator._all_or_none import all_or_none
 from datamodel_code_generator._document_reader import as_mapping
+from datamodel_code_generator._fastapi.config import RESERVED
 from datamodel_code_generator._fastapi.routes import (
     BUILDER_NAMES,
     EXPORTED_NAMES,
@@ -142,16 +143,15 @@ if TYPE_CHECKING:
 
 _problem: Final = SERVER.problem
 ArgumentLocation: TypeAlias = Literal[
-    "path", "query", "querystring", "header", "cookie", "body", "request", "principal", "media_type"
+    "path", "query", "querystring", "header", "cookie", "body", "request", "principal", "media_type", "dependency"
 ]
 Transport: TypeAlias = Literal["fastapi_native", "adapter", "raw_request"]
-ArgumentKind: TypeAlias = Literal["request", "principal", "native", "adapter", "body", "media_type"]
+ArgumentKind: TypeAlias = Literal["request", "principal", "native", "adapter", "body", "media_type", "dependency"]
 SchemeKind: TypeAlias = Literal["api_key", "basic", "bearer", "digest", "oauth2", "openid", "custom"]
 NativeApi: TypeAlias = Literal["Path", "Query", "Header", "Cookie"]
 ValueKind: TypeAlias = Literal["scalar", "sequence"]
 SettingT = TypeVar("SettingT")
 
-RESERVED: Final = frozenset({"self", "request", "principal", "body", "media_type"})
 _PART_CHARSETS: Final = frozenset({"utf-8", "us-ascii"})
 _TEXT: Final = FieldPlan("")
 _STYLES: Final[dict[str, frozenset[str]]] = {
@@ -407,6 +407,8 @@ class Argument:
     wire_name: str | None = None
     native: NativeField | None = None
     parameter: ParameterSpec | None = None
+    dependency: tuple[str, str] | None = None
+    """The module and the name of the `Annotated` dependency FastAPI resolves for it."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -657,10 +659,11 @@ class Planner:  # noqa: PLR0904
         self.problems.extend(
             _problem(
                 "E_CONFIG_VALUE",
-                f"The router_names entry {stable_repr(key)} names no group",
-                option_path="router_names",
+                f"The {option} entry {stable_repr(key)} names no group",
+                option_path=option,
             )
-            for key in config.router_names
+            for option in ("router_names", "dependency_arguments")
+            for key in getattr(config, option)
             if key not in groups
         )
         self.raise_problems()
@@ -881,12 +884,13 @@ class Planner:  # noqa: PLR0904
     def route(
         self, operation: OperationContract, arguments: tuple[Argument, ...], wire_names: tuple[str, ...] | None
     ) -> RoutePath:
+        """Plan the route of the path, in which a dependency may share the name of the path parameter it reads."""
         if wire_names is None:
             return RoutePath(path=operation.path, route_path=operation.path, placeholders=(), slots=())
         own = {
             argument.name
             for argument in arguments
-            if argument.location == "path" and argument.name == argument.wire_name
+            if argument.kind == "dependency" or (argument.location == "path" and argument.name == argument.wire_name)
         }
         taken = {*RESERVED, *(argument.name for argument in arguments if argument.name not in own)}
         repeatable = self.wire.versions.root != OpenAPIVersion.V32
@@ -1479,6 +1483,14 @@ class Planner:  # noqa: PLR0904
             support.append(Argument(name="request", kind="request", location="request"))
         if secured:
             support.append(Argument(name="principal", kind="principal", location="principal"))
+        injected = self.config.dependency_arguments.get(group_key(operation, single=self.config.layout == "single"), {})
+        for name, path in injected.items():
+            place = path.rpartition(".")[::2]
+            support.append(Argument(name=name, kind="dependency", location="dependency", dependency=place))
+            if name in given:
+                settings = "--server-dependency-arguments and --server-parameter-names or --aliases"
+                message = f"{settings} give two arguments of {label(operation)} the name {stable_repr(name)}"
+                self.problems.append(_problem("F_NAME_CONFLICT", message, operation.id.use_site))
         if body is not None and not raw:
             support.append(Argument(name="body", kind="body", location="body"))
             if len(body.media) > 1:
@@ -1491,6 +1503,7 @@ class Planner:  # noqa: PLR0904
             scopes,
             held=("self", *(item.name for item in support)),
             reserved=RESERVED,
+            refused=injected,
             problems=self.problems,
         )
         arguments = [
@@ -1505,7 +1518,7 @@ class Planner:  # noqa: PLR0904
             for parameter, name in zip(ordered, python_names, strict=True)
         ]
         bodies = [item for item in support if item.kind in {"body", "media_type"}]
-        return (*(item for item in support if item.kind in {"request", "principal"}), *arguments, *bodies)
+        return (*(item for item in support if item not in bodies), *arguments, *bodies)
 
 
 def _scheme(name: str, declaration: WireDeclaration) -> SchemeSpec | None:

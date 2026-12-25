@@ -1,0 +1,2 @@
+[tool.datamodel-codegen.server-dependency-arguments]
+"tag:items" = { db = "app.deps.SessionDep", tasks = "fastapi.BackgroundTasks" }

@@ -1,6 +1,4 @@
-from typing import Annotated
-
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials
 
@@ -25,10 +23,6 @@ def authorize(requirement_sets: RequirementSets, credentials: Credentials) -> st
     raise HTTPException(403, "Unknown token")
 
 
-def tenant(request: Request, x_tenant: Annotated[str, Header()] = "public") -> None:
-    request.state.tenant = x_tenant
-
-
 class PhotoStore:
     def __init__(self) -> None:
         self.photos: dict[tuple[str, int], Photo] = {}
@@ -38,26 +32,26 @@ class Photos(PhotosService[str]):
     def __init__(self, store: PhotoStore) -> None:
         self.store = store
 
-    async def upload_photo(self, *, request: Request, principal: str, pet_id: int, body: PhotoUpload) -> Photo:
+    async def upload_photo(self, *, principal: str, tenant: str, pet_id: int, body: PhotoUpload) -> Photo:
         photo = Photo(pet_id=pet_id, size=len(body.file), owner=principal, caption=body.caption)
-        self.store.photos[request.state.tenant, pet_id] = photo
+        self.store.photos[tenant, pet_id] = photo
         return photo
 
-    def get_photo(self, *, request: Request, pet_id: int) -> Photo:
-        if (photo := self.store.photos.get((request.state.tenant, pet_id))) is None:
+    def get_photo(self, *, tenant: str, pet_id: int) -> Photo:
+        if (photo := self.store.photos.get((tenant, pet_id))) is None:
             raise HTTPException(404, f"Pet {pet_id} has no photo")
         return photo
 
     def describe_photo(
-        self, *, request: Request, principal: str, pet_id: int, body: PhotoCaption
+        self, *, principal: str, tenant: str, pet_id: int, body: PhotoCaption
     ) -> Photo | HTTPResult[Problem]:
-        if (photo := self.store.photos.get((request.state.tenant, pet_id))) is None:
+        if (photo := self.store.photos.get((tenant, pet_id))) is None:
             return HTTPResult(404, Problem(type="about:blank", status=404, detail=f"Pet {pet_id} has no photo"))
         photo.caption = body.caption
         return photo
 
 
 app = FastAPI()
-app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)]))
+app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize))
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 serve_source_openapi(app)

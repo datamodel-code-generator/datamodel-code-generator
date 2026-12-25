@@ -86,8 +86,9 @@ def _server(config: Any, base: Callable[[str], Path], output: Path) -> tuple[Fas
     values: dict[str, Any] = {
         name: _plain(value) for name in _SERVER_CHOICES if (value := getattr(config, f"server_{name}")) is not None
     }
-    if (router_names := _json(config, "server_router_names")) is not None:
-        values["router_names"] = router_names
+    for field in ("server_router_names", "server_dependency_arguments"):
+        if (groups := _json(config, field)) is not None:
+            values[field.removeprefix("server_")] = groups
     for field in _OPERATION_SETTINGS:
         if (entries := _json(config, field)) is not None:
             root = base(field)

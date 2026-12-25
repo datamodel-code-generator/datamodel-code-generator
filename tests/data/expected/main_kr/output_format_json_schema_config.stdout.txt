@@ -101,6 +101,17 @@
       "title": "ServerBodyModesConfig",
       "type": "object"
     },
+    "ServerDependencyArgumentsConfig": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "description": "Import paths of the dependencies service methods receive, keyed by group key, then by argument name.",
+      "title": "ServerDependencyArgumentsConfig",
+      "type": "object"
+    },
     "ServerHandlerModesConfig": {
       "additionalProperties": {
         "enum": [
@@ -414,6 +425,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/ServerBodyModesConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "server-dependency-arguments": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServerDependencyArgumentsConfig"
         },
         {
           "type": "null"

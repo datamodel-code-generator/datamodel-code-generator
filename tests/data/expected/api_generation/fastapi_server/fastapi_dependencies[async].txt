@@ -1,0 +1,12 @@
+exit 0
+entrypoint with the stubs: FastAPI
+POST /items 201 '{"id":1,"name":"a"}' ['authorize', 'open', 'close']
+POST /items 403 '{"detail":"Unknown token"}' ['authorize']
+GET /items/1?db=wire 200 '{"id":1,"name":"a of alice wire"}' ['open', 'close']
+GET /items/2 404 '' ['open', 'close']
+GET /items/3 500 'Internal Server Error' ['open', 'close']
+GET /items 200 '1,a of alice\n2,None\n' ['open', 'row 1', 'row 2', 'close']
+the route dependency and the method share the session: True
+GET /health 204 '' ['health']
+GET /items/1 200 '{"id":1,"name":"fake 1 None"}' ['override']
+create_app: The items.get_item method of GET /items/{item_id}, WithoutSession.get_item, cannot take the keyword arguments its route passes (db, item_id, db_1): got an unexpected keyword argument 'db'
