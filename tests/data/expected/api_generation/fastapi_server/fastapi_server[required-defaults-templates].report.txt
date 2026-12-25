@@ -1,0 +1,17 @@
+# required-defaults-templates
+serve pydantic_v2.BaseModel
+service DefaultService: get_account, get_anything, get_box, get_item, get_items, get_plain, get_problem, get_typed, get_vendor
+service DefaultService without its methods: TypeError
+service Owned: 
+> GET /item?case=bare
+  get_item(bare)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /item?case=declared
+  get_item(declared)
+< 404 application/json {"type":"busy","detail":"d"}
+> GET /typed?case=no-content
+  get_typed(no-content)
+< 404 application/json {"type":"busy","detail":"d"}
+> GET /typed?case=undeclared
+  get_typed(undeclared)
+< 418 application/json {"type":"busy","detail":"d"}

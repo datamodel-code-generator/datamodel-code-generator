@@ -160,6 +160,8 @@ querystring	api_generation/client_runtime/client_runtime[querystring].txt
 raw	api_generation/client_runtime/client_runtime[raw].txt
 redirect-head	api_generation/client_runtime/client_runtime[redirect-head].txt
 redirects	api_generation/client_runtime/client_runtime[redirects].txt
+required-defaults	api_generation/client_runtime/client_runtime[required-defaults].txt
+required-defaults-sends	api_generation/client_runtime/client_runtime[required-defaults-sends].txt
 response-keys	api_generation/client_runtime/client_runtime[response-keys].txt
 retry-boundaries	api_generation/client_runtime/client_runtime[retry-boundaries].txt
 retry-calls	api_generation/client_runtime/client_runtime[retry-calls].txt

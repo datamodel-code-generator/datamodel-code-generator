@@ -384,7 +384,8 @@ omitted. The method refuses any other binding before any request or stream: with
 fields, a missing required field, a field of another media type, or fields for a media type that takes none, and with
 `ConfigurationError` for a missing or undeclared media type, as it does for bodies.
 
-- Only the fields a call gives are sent: the model's defaults are not, and `None` sends `null`.
+- Only the fields a call gives are sent, and `None` sends `null`. The model's defaults are not sent, except those of
+  [fields the schema requires](#model-codecs).
 - A required body whose fields are all optional is sent as `{}` when a call gives none of them. An optional body is
   omitted, and naming only its media type still raises `ConfigurationError`.
 - The model is built from the fields by its constructor, which validates Pydantic models and dataclasses, while stdlib
@@ -417,7 +418,15 @@ validation of their own: the generated converter renames wire names to fields an
 tuples, dicts, and optionals, and converts only `datetime`, `date`, and `time` (with `fromisoformat`), `UUID`,
 `Decimal` (sent as a string), an `Enum` by value (an unknown value fails), and `bytes` as base64. A `TypedDict` keeps
 unknown keys and leaves out absent ones; a dataclass drops unknown keys and leaves out a field whose value is its
-`None` default.
+`None` default, unless the schema requires the field.
+
+A Pydantic model's unset fields are left out of a request, except those its schema requires, which `--use-default` and
+`--use-one-literal-as-default` give their defaults: `Busy(detail="d")` of a schema that requires `type`, whose default
+is `busy`, is sent as `{"type":"busy","detail":"d"}`. This holds for JSON bodies, forms, form-data parts, parameters
+and WebSocket messages, and for nested models. The default is sent as the value its type has for it, such as a date or
+a `password`'s `**********`, and as the document writes it if its own type refuses it. An unset `readOnly` field stays
+left out, and the value of the call stays as it is. Only a package with such a field holds
+`_runtime/model_codecs/pydantic_required.py`, whose codec completes a copy of the value.
 
 - **Requests.** Arguments and bodies are serialized from the model values as given. Aliases, presence, and the
   conversion of dates, decimals, enums, and media follow the models. A value is checked only as far as its model's

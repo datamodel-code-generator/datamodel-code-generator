@@ -70,6 +70,7 @@ pagination-counts	api_generation/client_typing/package[pagination-counts].txt	= 
 pagination-links	api_generation/client_typing/package[pagination-links].txt	= api_generation/client_typing/no_success[DataModelType.DataclassesDataclass-modelless-bodies].txt
 pagination-querystring	api_generation/client_typing/package[pagination-querystring].txt	= api_generation/client_typing/no_success[DataModelType.DataclassesDataclass-modelless-bodies].txt
 pagination-targets	api_generation/client_typing/package[pagination-targets].txt	= api_generation/client_typing/no_success[DataModelType.DataclassesDataclass-modelless-bodies].txt
+required-defaults	api_generation/client_typing/package[required-defaults].txt	= api_generation/client_typing/no_success[DataModelType.DataclassesDataclass-modelless-bodies].txt
 streams-mixed	api_generation/client_typing/package[streams-mixed].txt	= api_generation/client_typing/no_success[DataModelType.DataclassesDataclass-modelless-bodies].txt
 tools	api_generation/client_typing/package[tools].txt
 tools-mcp	api_generation/client_typing/package[tools-mcp].txt

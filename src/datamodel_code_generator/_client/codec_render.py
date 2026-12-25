@@ -16,7 +16,7 @@ from datamodel_code_generator._client.codec_plan import (
     Values,
 )
 from datamodel_code_generator._client.naming import numbered
-from datamodel_code_generator._openapi_codec_plan import EXTRAS, codec_module
+from datamodel_code_generator._openapi_codec_plan import EXTRAS, REQUIRED, codec_module
 from datamodel_code_generator._python_syntax import (
     call_text,
     escape_docstring,
@@ -46,6 +46,8 @@ _NAMES: Final = (
     "Model",
     "MODELS",
     EXTRAS.serializer,
+    REQUIRED.serializer,
+    "Fields",
     *(runtime.codec for runtime in CODEC_RUNTIMES.values()),
 )
 
@@ -123,7 +125,7 @@ class _Renderer:
         return "None"
 
     def render(self) -> RenderedBindings:
-        runtime = self.plan.runtime
+        runtime, extras = self.plan.runtime, self.plan.extras
         models: list[ModelEntry] = []
         if runtime.mapped and self.plan.uses:
             for model in self.plan.models:
@@ -139,7 +141,12 @@ class _Renderer:
                     for field in model.fields
                 )
                 models.append(ModelEntry(name, self.call("Model", fields)))
-        annotation = subscript_text(self.module.name("typing", "Final"), ("dict[type, Model]",)) if models else ""
+        if extras is REQUIRED:
+            models.extend(
+                ModelEntry(self.module.symbol(key), stable_repr(names)) for key, names in self.plan.required.items()
+            )
+        table = "dict[type, Model]" if runtime.mapped else "dict[type, Fields]"
+        annotation = subscript_text(self.module.name("typing", "Final"), (table,)) if models else ""
         registry = "MODELS" if models else "{}"
         accessors = []
         entries = []
@@ -149,23 +156,26 @@ class _Renderer:
             arguments = (
                 (self.shape(use.shape), registry) if runtime.mapped else (self.module.hint(use.type, static=False),)
             )
-            if use.extras:
-                arguments = (*arguments, EXTRAS.serializer)
-            final = self.module.name("typing", "Final")
+            if use.extras and extras is REQUIRED:
+                codec, arguments = REQUIRED.serializer, (*arguments, registry)
+            else:
+                self.records.add(codec)
+                arguments = (*arguments, EXTRAS.serializer) if use.extras else arguments
             name = numbered("codec", index)
             entries.append(
                 Codec(
                     name,
-                    subscript_text(final, (subscript_text(codec, (static,)),)),
+                    subscript_text(self.module.name("typing", "Final"), (subscript_text(codec, (static,)),)),
                     call_text(codec, arguments),
                     _description(use.use),
                 )
             )
             accessors.append(UseAccessors(use.use, name))
-        names = sorted({runtime.codec, *self.records})
-        imports = [from_import(f"..{codec_module(runtime.module)}", names)] if self.plan.uses else []
-        if self.plan.extras:
-            imports.append(from_import(f"..{EXTRAS.module}", [EXTRAS.serializer]))
+        imports = [from_import(f"..{codec_module(runtime.module)}", sorted(self.records))] if self.records else []
+        if extras is not None:
+            imports.append(
+                from_import(f"..{extras.module}", (*(("Fields",) if extras is REQUIRED else ()), extras.serializer))
+            )
         source = templated(
             "model_bindings.jinja2",
             model_bindings_template.render_with_scope,

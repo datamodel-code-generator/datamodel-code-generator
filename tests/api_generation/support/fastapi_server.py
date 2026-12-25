@@ -219,11 +219,14 @@ def fastapi_server_report(
 
     A case with a `previous` document first generates the package from it, so that the generation the case serves
     leaves the modules only that document needs in place and warns about them; the report says whether each `stale`
-    module is still a file and whether serving imported it. Return the report, each backend's generated modules, and
-    the served OpenAPI documents of the snapshotted packages under their backend's directory.
+    module is still a file and whether serving imported it. A case names its services by a module of the
+    `fastapi_handlers` test data or, as new cases do, by the full path of one in the scenarios. Return the report,
+    each backend's generated modules, and the served OpenAPI documents of the snapshotted packages under their
+    backend's directory.
     """
     case = json.loads((SOURCE / "servers.json").read_text(encoding="utf-8"))[case_name]
-    services = importlib.import_module(f"tests.data.python.fastapi_handlers.{case['services']}")
+    name = case["services"]
+    services = importlib.import_module(name if "." in name else f"tests.data.python.fastapi_handlers.{name}")
     lines = [f"# {case_name}"]
     packages: dict[str, dict[tuple[str, ...], str]] = {}
     documents: dict[tuple[str, ...], str] = {}

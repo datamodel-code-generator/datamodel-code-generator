@@ -446,6 +446,8 @@ item-streams	api_generation/client_generation/client_render[item-streams].txt
 item-streams-collision	api_generation/client_generation/client_render[item-streams-collision].txt
 item-streams-declared	api_generation/client_generation/client_render[item-streams-declared].pydantic_v2_BaseModel/
 item-streams-declared	api_generation/client_generation/client_render[item-streams-declared].txt
+literal-parameter	api_generation/client_generation/client_render[literal-parameter].pydantic_v2_BaseModel/
+literal-parameter	api_generation/client_generation/client_render[literal-parameter].txt
 media	api_generation/client_generation/client_render[media].ordinary/
 media	api_generation/client_generation/client_render[media].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/media/pydantic_v2_BaseModel//*.py
 media	api_generation/client_generation/client_render[media].txt	= main/generation_platform/client/media.txt
@@ -602,6 +604,12 @@ ref-name-positions	api_generation/client_generation/client_render[ref-name-posit
 reference-errors	api_generation/client_generation/client_render[reference-errors].txt
 references	api_generation/client_generation/client_render[references].pydantic_v2_BaseModel/
 references	api_generation/client_generation/client_render[references].txt
+required-defaults	api_generation/client_generation/client_render[required-defaults].dataclasses_dataclass/
+required-defaults	api_generation/client_generation/client_render[required-defaults].msgspec_Struct/
+required-defaults	api_generation/client_generation/client_render[required-defaults].pydantic_v2_BaseModel/
+required-defaults	api_generation/client_generation/client_render[required-defaults].txt
+required-defaults-literal	api_generation/client_generation/client_render[required-defaults-literal].pydantic_v2_BaseModel/
+required-defaults-literal	api_generation/client_generation/client_render[required-defaults-literal].txt
 required-errors	api_generation/client_generation/client_render[required-errors].txt
 response-keys	api_generation/client_generation/client_render[response-keys].pydantic_v2_BaseModel/
 response-keys	api_generation/client_generation/client_render[response-keys].txt

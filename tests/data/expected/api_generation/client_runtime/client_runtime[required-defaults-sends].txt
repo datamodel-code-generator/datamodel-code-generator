@@ -1,0 +1,3 @@
+# required-defaults-literal pydantic_v2.BaseModel
+    feed server saw '{"op":"subscribe","channels":["a"]}', '{"op":"unsubscribe","channels":["b"]}'
+    server GET /v1/feed [] | closed 1000 ''

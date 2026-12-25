@@ -1,0 +1,134 @@
+openapi: 3.1.0
+info: {title: Required defaults, version: 1.0.0}
+servers: [{url: 'https://api.example.com'}]
+paths:
+  /items:
+    post:
+      operationId: sendItem
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+      responses: {'204': {description: Sent}}
+    get:
+      operationId: findItems
+      parameters:
+        - name: filter
+          in: query
+          content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}
+        - name: entry
+          in: query
+          schema: {$ref: '#/components/schemas/Entry'}
+      responses: {'204': {description: Found}}
+  /boxes:
+    post:
+      operationId: sendBox
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Box'}}}}
+      responses: {'204': {description: Sent}}
+  /lists:
+    post:
+      operationId: sendList
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Item'}}}}
+      responses: {'204': {description: Sent}}
+  /events:
+    post:
+      operationId: sendEvent
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Event'}}}}
+      responses: {'204': {description: Sent}}
+  /accounts:
+    post:
+      operationId: sendAccount
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+      responses:
+        '200':
+          description: The account
+          content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}
+  /forms:
+    post:
+      operationId: sendForm
+      requestBody:
+        required: true
+        content: {application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Entry'}}}
+      responses: {'204': {description: Sent}}
+  /uploads:
+    post:
+      operationId: sendUpload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [item, mode]
+              properties:
+                item: {$ref: '#/components/schemas/Item'}
+                mode: {type: string, default: fast}
+      responses: {'204': {description: Sent}}
+components:
+  schemas:
+    Busy:
+      type: object
+      required: [type, detail]
+      properties:
+        type: {type: string, const: busy, default: busy}
+        detail: {type: string}
+    Conflict:
+      type: object
+      required: [type, detail]
+      properties:
+        type: {type: string, const: conflict, default: conflict}
+        detail: {type: string}
+    Item:
+      type: object
+      required: [kind, name, note, item-count]
+      properties:
+        kind: {type: string, default: basic}
+        name: {type: string}
+        note: {type: [string, 'null'], default: null}
+        item-count: {type: integer, default: 1}
+        tag: {type: string}
+        memo: {type: [string, 'null'], default: null}
+    Box:
+      type: object
+      properties:
+        item: {$ref: '#/components/schemas/Item'}
+        items: {type: array, items: {$ref: '#/components/schemas/Item'}}
+        by_key: {type: object, additionalProperties: {$ref: '#/components/schemas/Item'}}
+        event:
+          oneOf:
+            - $ref: '#/components/schemas/Busy'
+            - $ref: '#/components/schemas/Conflict'
+          discriminator:
+            propertyName: type
+            mapping: {busy: '#/components/schemas/Busy', conflict: '#/components/schemas/Conflict'}
+        box: {$ref: '#/components/schemas/Box'}
+    Account:
+      type: object
+      required: [id, secret, name]
+      properties:
+        id: {type: integer, default: 0, readOnly: true}
+        secret: {type: string, default: s, writeOnly: true}
+        name: {type: string}
+    Event:
+      type: object
+      required: [level, at, days, data, token, slug, place]
+      properties:
+        level: {type: string, enum: [low, high], default: low}
+        at: {type: string, format: date-time, default: '2024-01-02T03:04:05Z'}
+        days: {type: array, items: {type: string, format: date}, default: ['2024-01-02']}
+        data: {type: string, format: byte, default: aGk=}
+        token: {type: string, format: password, default: hush}
+        slug: {type: string, pattern: '^(?!-)[a-z-]+$', default: abc}
+        place:
+          type: object
+          required: [city, country]
+          properties:
+            city: {type: string}
+            country: {type: string, default: jp}
+          default: {city: Kyoto}
+    Entry:
+      type: object
+      required: [kind, name]
+      properties:
+        kind: {type: string, default: basic}
+        name: {type: string}
+        tag: {type: string}

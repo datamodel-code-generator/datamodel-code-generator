@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias, get_args
 from datamodel_code_generator._client.model_facts import _name
 from datamodel_code_generator._container_kinds import MAPPINGS
 from datamodel_code_generator._message_text import english_list
-from datamodel_code_generator._openapi_codec_plan import codec_file, extras_symbols, named_symbols
+from datamodel_code_generator._openapi_codec_plan import EXTRAS, REQUIRED, codec_file, dumped_apart, named_symbols
 from datamodel_code_generator._openapi_wire_plan import CodecDiagnostic
 from datamodel_code_generator._python_type_annotation import render_python_type_expr
 from datamodel_code_generator._runtime.model_codecs.media import JSONKind
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._client.model_facts import ModelFacts
     from datamodel_code_generator._container_kinds import ContainerSlot
+    from datamodel_code_generator._openapi_codec_plan import ExtrasRuntime, RequiredFields
     from datamodel_code_generator._openapi_wire_plan import CodecReason, WirePlan
     from datamodel_code_generator._target_contract import (
         GeneratedTypeContractBatch,
@@ -161,8 +162,8 @@ class Model:
 class CodecUse:
     """One directional use's acquired native type and optional stdlib conversion.
 
-    `extras` says the type reaches a Pydantic dataclass that allows extra members, which its codec writes through the
-    runtime's serializer, as Pydantic's own writes none.
+    `extras` says the type reaches a model that Pydantic's own dump leaves something out of (`dumped_apart`), which its
+    codec writes by the runtime `ClientCodecs.extras` names.
     """
 
     use: TypeUseId
@@ -173,12 +174,16 @@ class CodecUse:
 
 @dataclass(frozen=True, slots=True)
 class ClientCodecs:
-    """Native codecs in stable use order, static model maps, and generation diagnostics."""
+    """Native codecs in stable use order, static model maps, and generation diagnostics.
+
+    `required` gives the fields of the BaseModels that a request holds also when only their defaults set them.
+    """
 
     uses: tuple[CodecUse, ...]
     models: tuple[Model, ...]
     diagnostics: tuple[CodecDiagnostic, ...]
     backend: CodecBackend
+    required: RequiredFields
 
     def __contains__(self, use: TypeUseId) -> bool:
         return any(item.use == use for item in self.uses)
@@ -188,8 +193,8 @@ class ClientCodecs:
         return CODEC_RUNTIMES[self.backend]
 
     @property
-    def extras(self) -> bool:
-        return any(item.extras for item in self.uses)
+    def extras(self) -> ExtrasRuntime | None:
+        return (REQUIRED if self.required else EXTRAS) if any(item.extras for item in self.uses) else None
 
 
 class _Planner:
@@ -252,7 +257,8 @@ class _Planner:
                         field.name,
                         self.shape(field.type, field.member.schema),
                         field.member.model_facts.backend.emitted.emitted_default_value
-                        == LiteralScalar(kind="none", value=None),
+                        == LiteralScalar(kind="none", value=None)
+                        and (field.read_only or not field.member.model_facts.keeps_default),
                     )
                     for field in self.facts.fields(symbol.id)
                     if field.member.model_facts is not None and field.member.model_facts.in_init
@@ -403,7 +409,7 @@ def plan_client_codecs(
     A use whose type `names` cannot import in a generated module is reported instead.
     """
     planner = _Planner(backend, facts)
-    extras = extras_symbols(facts.symbols, facts.members)
+    apart, required = dumped_apart(facts.symbols, facts.members, "request")
     planned = []
     for use in batch.type_uses:
         if use.id not in uses or use.id.direction == "neutral" or use.schema is None:
@@ -416,10 +422,12 @@ def plan_client_codecs(
             planner.report(UNSPELLABLE.message, code=UNSPELLABLE.code)
             continue
         shape = planner.shape(value, use.schema) if CODEC_RUNTIMES[backend].mapped else None
-        planned.append(CodecUse(use.id, value, shape, not extras.isdisjoint(named_symbols(value))))
+        extras = not (required and use.id.direction == "response") and not apart.isdisjoint(named_symbols(value))
+        planned.append(CodecUse(use.id, value, shape, extras))
     return ClientCodecs(
         tuple(planned),
         tuple(planner.models[key] for key in sorted(planner.models)),
         (*wire.diagnostics, *planner.diagnostics),
         backend,
+        required,
     )

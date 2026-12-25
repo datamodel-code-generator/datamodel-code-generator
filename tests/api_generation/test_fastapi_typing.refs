@@ -11,5 +11,7 @@ applications-dataclass	api_generation/fastapi_typing/applications[applications-d
 	api_generation/fastapi_typing/missing.txt
 [test_fastapi_typing_parameters]
 	api_generation/fastapi_typing/parameters.txt
+[test_fastapi_typing_required_defaults]
+	api_generation/fastapi_typing/required_defaults.txt
 [test_fastapi_typing_updates]
 	api_generation/fastapi_typing/updates.txt

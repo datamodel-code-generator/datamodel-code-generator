@@ -13,6 +13,7 @@ from tests.api_generation.support.fastapi_typing import (
     fastapi_extras_report,
     fastapi_missing_report,
     fastapi_parameters_report,
+    fastapi_required_defaults_report,
     fastapi_typing_report,
     fastapi_update_report,
 )
@@ -54,6 +55,11 @@ def test_fastapi_typing_bodies(tmp_path: Path) -> None:
 def test_fastapi_typing_extras(tmp_path: Path) -> None:
     _require_enabled()
     assert_output(fastapi_extras_report(tmp_path))
+
+
+def test_fastapi_typing_required_defaults(tmp_path: Path) -> None:
+    _require_enabled()
+    assert_output(fastapi_required_defaults_report(tmp_path))
 
 
 def test_fastapi_typing_parameters(tmp_path: Path) -> None:

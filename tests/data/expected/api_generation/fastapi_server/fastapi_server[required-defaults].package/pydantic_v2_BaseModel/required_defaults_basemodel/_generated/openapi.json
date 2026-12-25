@@ -1,0 +1,598 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Required defaults",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/item": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getItem",
+    "responses": {
+     "200": {
+      "description": "An item",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Item"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "A problem",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Busy"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Any other problem",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/vendor": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getVendor",
+    "responses": {
+     "200": {
+      "description": "An item",
+      "content": {
+       "application/vnd.shop+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Item"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/box": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getBox",
+    "responses": {
+     "200": {
+      "description": "A box",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Box"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/items": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getItems",
+    "responses": {
+     "200": {
+      "description": "Items",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Item"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/problem": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getProblem",
+    "responses": {
+     "200": {
+      "description": "A problem",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/account": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getAccount",
+    "responses": {
+     "200": {
+      "description": "An account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Account"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plain": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getPlain",
+    "responses": {
+     "200": {
+      "description": "An object with no such field",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Plain"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/typed": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getTyped",
+    "responses": {
+     "200": {
+      "description": "Defaults that JSON writes as text",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Typed"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "A status without content"
+     },
+     "409": {
+      "description": "JSON without a schema",
+      "content": {
+       "application/json": {}
+      }
+     },
+     "410": {
+      "description": "JSON without a schema, in Latin-1",
+      "content": {
+       "application/json; charset=iso-8859-1": {}
+      }
+     }
+    }
+   }
+  },
+  "/anything": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/Case"
+    }
+   ],
+   "get": {
+    "operationId": "getAnything",
+    "responses": {
+     "200": {
+      "description": "JSON without a schema",
+      "content": {
+       "application/json": {}
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "parameters": {
+   "Case": {
+    "name": "case",
+    "in": "query",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  },
+  "schemas": {
+   "Busy": {
+    "type": "object",
+    "required": [
+     "type",
+     "detail"
+    ],
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "busy",
+      "default": "busy"
+     },
+     "detail": {
+      "type": "string"
+     },
+     "hint": {
+      "type": "string"
+     }
+    }
+   },
+   "Conflict": {
+    "type": "object",
+    "required": [
+     "type",
+     "detail"
+    ],
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "conflict",
+      "default": "conflict"
+     },
+     "detail": {
+      "type": "string"
+     }
+    }
+   },
+   "Problem": {
+    "oneOf": [
+     {
+      "$ref": "#/components/schemas/Busy"
+     },
+     {
+      "$ref": "#/components/schemas/Conflict"
+     }
+    ],
+    "discriminator": {
+     "propertyName": "type",
+     "mapping": {
+      "busy": "#/components/schemas/Busy",
+      "conflict": "#/components/schemas/Conflict"
+     }
+    }
+   },
+   "Item": {
+    "type": "object",
+    "required": [
+     "kind",
+     "name",
+     "note",
+     "item-count",
+     "settings"
+    ],
+    "additionalProperties": true,
+    "properties": {
+     "kind": {
+      "type": "string",
+      "default": "basic"
+     },
+     "name": {
+      "type": "string"
+     },
+     "note": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "default": null
+     },
+     "item-count": {
+      "type": "integer",
+      "default": 1
+     },
+     "settings": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "tag": {
+      "type": "string",
+      "default": "plain"
+     },
+     "memo": {
+      "type": "string"
+     }
+    }
+   },
+   "Sale": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/Item"
+     },
+     {
+      "type": "object",
+      "required": [
+       "discount"
+      ],
+      "properties": {
+       "discount": {
+        "type": "number",
+        "default": 0.5
+       }
+      }
+     }
+    ]
+   },
+   "Box": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "$ref": "#/components/schemas/Item"
+     },
+     "sale": {
+      "$ref": "#/components/schemas/Sale"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      }
+     },
+     "by_key": {
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Item"
+      }
+     },
+     "problem": {
+      "$ref": "#/components/schemas/Problem"
+     },
+     "any_of": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Plain"
+       },
+       {
+        "$ref": "#/components/schemas/Busy"
+       }
+      ]
+     },
+     "box": {
+      "$ref": "#/components/schemas/Box"
+     },
+     "queue": {
+      "$ref": "#/components/schemas/Queue"
+     },
+     "data": {},
+     "size": {
+      "type": "integer"
+     }
+    }
+   },
+   "Queue": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Busy"
+    },
+    "default": [
+     {
+      "detail": "d"
+     }
+    ]
+   },
+   "Account": {
+    "type": "object",
+    "required": [
+     "id",
+     "secret",
+     "name"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "default": 0,
+      "readOnly": true
+     },
+     "secret": {
+      "type": "string",
+      "default": "s",
+      "writeOnly": true
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "Level": {
+    "type": "string",
+    "enum": [
+     "low",
+     "high"
+    ]
+   },
+   "Layout": {
+    "type": "string",
+    "x-python-import": {
+     "module": "string",
+     "name": "Template"
+    }
+   },
+   "Place": {
+    "type": "object",
+    "required": [
+     "city",
+     "country"
+    ],
+    "properties": {
+     "city": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string",
+      "default": "jp"
+     }
+    }
+   },
+   "Typed": {
+    "type": "object",
+    "required": [
+     "level",
+     "levels",
+     "at",
+     "day",
+     "days",
+     "time",
+     "id",
+     "link",
+     "wait",
+     "data",
+     "token",
+     "place",
+     "code",
+     "slug",
+     "layout"
+    ],
+    "properties": {
+     "level": {
+      "$ref": "#/components/schemas/Level",
+      "default": "low"
+     },
+     "levels": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Level"
+      },
+      "default": [
+       "low"
+      ]
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "default": "2024-01-02T03:04:05Z"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "default": "2024-01-02"
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "default": [
+       "2024-01-02"
+      ]
+     },
+     "time": {
+      "type": "string",
+      "format": "time",
+      "default": "03:04:05Z"
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "default": "00000000-0000-0000-0000-000000000001"
+     },
+     "link": {
+      "type": "string",
+      "format": "uri",
+      "default": "https://example.com/a"
+     },
+     "wait": {
+      "type": "string",
+      "format": "duration",
+      "default": "P1D"
+     },
+     "data": {
+      "type": "string",
+      "format": "byte",
+      "default": "aGk="
+     },
+     "token": {
+      "type": "string",
+      "format": "password",
+      "default": "hush"
+     },
+     "place": {
+      "$ref": "#/components/schemas/Place",
+      "default": {
+       "city": "Kyoto"
+      }
+     },
+     "code": {
+      "type": "string",
+      "minLength": 3,
+      "default": "ab"
+     },
+     "slug": {
+      "type": "string",
+      "pattern": "^(?!-)[a-z-]+$",
+      "default": "abc"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/Layout",
+      "default": "$name"
+     }
+    }
+   },
+   "Plain": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "size": {
+      "type": "integer",
+      "default": 1
+     }
+    }
+   }
+  }
+ }
+}

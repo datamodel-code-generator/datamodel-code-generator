@@ -707,7 +707,8 @@ does, so the service receives the component model, such as `Tags(root=[...])` fo
 ### Return values and `HTTPResult`
 
 A service method returns the value of its primary response. FastAPI validates and serializes it with the route's
-`response_model` when the response is JSON, by alias and leaving out unset fields.
+`response_model` when the response is JSON, by alias and leaving out unset fields, except
+[those the schema requires](#fields-a-default-sets).
 
 `HTTPResult(status_code, body, headers)`, imported from the generated package (`from app.server import HTTPResult`), sends
 another status or extra headers. For a status the operation declares, exactly, by its range such as `4XX`, or by
@@ -1688,10 +1689,28 @@ An `HTTPResult(status_code, body, headers)` sends another status or extra header
 serializes its body with the model and default media type of the response that declares the status: exactly, by its
 range such as `2XX`, or as `default`. A status that no response declares is sent unchecked, its body encoded as JSON
 without validation, and without a body as an empty response. A Starlette `Response` is sent as it is, for anything
-else, such as another media type or repeated headers. A response leaves out the fields its model leaves unset, so a
-`pydantic_v2.dataclass` sends `null` only for a field set to `None`, and a field holding `MISSING` not at all. The
-headers of an `HTTPResult` must be ASCII header text under token names, else the result fails as one its response
-model rejects; a Starlette `Response` sends its headers unchecked.
+else, such as another media type or repeated headers. The headers of an `HTTPResult` must be ASCII header text under
+token names, else the result fails as one its response model rejects; a Starlette `Response` sends its headers
+unchecked.
+
+#### Fields a default sets
+
+A JSON response leaves out the optional fields its model leaves unset, so a `pydantic_v2.dataclass` sends `null` only
+for a field set to `None`, and a field holding `MISSING` not at all.
+
+A field the schema requires is always sent, also when only its default sets it. `--use-default` and
+`--use-one-literal-as-default` write such fields: with either, `Busy(detail="Try again")` of a schema that requires
+`type` and gives it the `const` `busy` as its default is sent as `{"type":"busy","detail":"Try again"}`. This holds
+for a bare value and an `HTTPResult`, for a status no response declares or that is declared without content or without
+a schema, and for the models nested in others, in lists and maps, in extra members, and in fields of any value. An
+unset `writeOnly` field stays left out. The value the method returns stays as it is: the package completes a copy.
+
+Such a default is sent as the value its type has for it, although the model keeps it as the document writes it: an enum
+member, a date, a URL or decoded `byte` data like one the service sets, and a `password` as `**********`. A default
+that its own type refuses, such as `today` for a `date`, is sent as the document writes it, which Pydantic warns about.
+
+The package holds the table of these fields and the runtime file `_runtime/model_codecs/pydantic_required.py` only
+when a `pydantic_v2.BaseModel` has one. With `--force-optional` every field is optional and is left out while unset.
 
 A success (`2XX`) response that declares content always sends content. `None`, as a bare value or as an `HTTPResult`
 without a body, goes through the response's model like any other value, as FastAPI's `response_model` takes it: a

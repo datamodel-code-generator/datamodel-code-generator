@@ -1,0 +1,123 @@
+# required-defaults pydantic_v2.BaseModel
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 57] b'{"kind":"basic","name":"kept","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 69] b'{"kind":"k","name":"n","note":"","item-count":1,"tag":"t","memo":"m"}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 66] b'{"kind":"basic","name":"n","note":null,"item-count":1,"memo":null}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 54] b'{"kind":"basic","name":"n","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 60] b'{"kind":"k","name":"n","note":null,"item-count":1,"tag":"t"}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 365] b'{"item":{"kind":"basic","name":"kept","note":null,"item-count":1},"items":[{"kind":"basic","name":"kept","note":null,"item-count":1},{"kind":"k","name":"n","note":null,"item-count":1}],"by_key":{"k":{"kind":"basic","name":"n","note":null,"item-count":1}},"event":{"type":"busy","detail":"d"},"box":{"item":{"kind":"basic","name":"deep","note":null,"item-count":1}}}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 2] b'{}'
+  > POST https://api.example.com/lists
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 56] b'[{"kind":"basic","name":"n","note":null,"item-count":1}]'
+  > POST https://api.example.com/forms
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/x-www-form-urlencoded, content-length: 17] b'kind=basic&name=n'
+  > POST https://api.example.com/uploads
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: multipart/form-data; boundary=<boundary>, content-length: 298] b'--<boundary>\r\nContent-Disposition: form-data; name="item"\r\nContent-Type: application/json\r\n\r\n{"kind":"basic","name":"n","note":null,"item-count":1}\r\n--<boundary>\r\nContent-Disposition: form-data; name="mode"\r\n\r\nfast\r\n--<boundary>--\r\n'
+  > GET https://api.example.com/items?filter=%7B%22kind%22%3A%22basic%22%2C%22name%22%3A%22n%22%2C%22note%22%3Anull%2C%22item-count%22%3A1%7D&kind=basic&name=n
+    [host: api.example.com, accept-encoding: gzip, deflate] b''
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 153] b'{"level":"low","at":"2024-01-02T03:04:05Z","days":["2024-01-02"],"data":"aGk=","token":"**********","slug":"abc","place":{"city":"Kyoto","country":"jp"}}'
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 153] b'{"level":"low","at":"2024-01-02T03:04:05Z","days":["2024-01-02"],"data":"aGk=","token":"**********","slug":"abc","place":{"city":"Kyoto","country":"jp"}}'
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 158] b'{"level":"high","at":"2024-01-02T03:04:05Z","days":["2024-01-02"],"data":"YUdrPQ==","token":"**********","slug":"abc","place":{"city":"Kyoto","country":"jp"}}'
+  > POST https://api.example.com/accounts
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 25] b'{"secret":"s","name":"n"}'
+  item = None
+  item set = None
+  item null = None
+  item fields = None
+  item fields set = None
+  box = None
+  box empty = None
+  list = None
+  form = None
+  upload = None
+  query = None
+  event = None
+  event constructed = None
+  event set = None
+  account = Account(id=1, secret='s', name='n')
+  kept Item(kind='basic', name='kept', note=None, item_count=1, tag=None, memo=None) ['name']
+# required-defaults dataclasses.dataclass
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 57] b'{"name":"kept","kind":"basic","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 69] b'{"name":"n","kind":"k","note":"","item-count":1,"tag":"t","memo":"m"}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 54] b'{"name":"n","kind":"basic","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 54] b'{"name":"n","kind":"basic","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 60] b'{"name":"n","kind":"k","note":null,"item-count":1,"tag":"t"}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 365] b'{"item":{"name":"kept","kind":"basic","note":null,"item-count":1},"items":[{"name":"kept","kind":"basic","note":null,"item-count":1},{"name":"n","kind":"k","note":null,"item-count":1}],"by_key":{"k":{"name":"n","kind":"basic","note":null,"item-count":1}},"event":{"detail":"d","type":"busy"},"box":{"item":{"name":"deep","kind":"basic","note":null,"item-count":1}}}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 2] b'{}'
+  > POST https://api.example.com/lists
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 56] b'[{"name":"n","kind":"basic","note":null,"item-count":1}]'
+  > POST https://api.example.com/forms
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/x-www-form-urlencoded, content-length: 17] b'name=n&kind=basic'
+  > POST https://api.example.com/uploads
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: multipart/form-data; boundary=<boundary>, content-length: 298] b'--<boundary>\r\nContent-Disposition: form-data; name="item"\r\nContent-Type: application/json\r\n\r\n{"name":"n","kind":"basic","note":null,"item-count":1}\r\n--<boundary>\r\nContent-Disposition: form-data; name="mode"\r\n\r\nfast\r\n--<boundary>--\r\n'
+  > GET https://api.example.com/items?filter=%7B%22name%22%3A%22n%22%2C%22kind%22%3A%22basic%22%2C%22note%22%3Anull%2C%22item-count%22%3A1%7D&name=n&kind=basic
+    [host: api.example.com, accept-encoding: gzip, deflate] b''
+  > POST https://api.example.com/accounts
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"name":"n","id":0,"secret":"s"}'
+  item = None
+  item set = None
+  item null = None
+  item fields = None
+  item fields set = None
+  box = None
+  box empty = None
+  list = None
+  form = None
+  upload = None
+  query = None
+  account = Account(name='n', id=1, secret='s')
+  kept Item(name='kept', kind='basic', note=None, item_count=1, tag=None, memo=None) []
+# required-defaults msgspec.Struct
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 57] b'{"name":"kept","kind":"basic","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 69] b'{"name":"n","kind":"k","note":"","item-count":1,"tag":"t","memo":"m"}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 66] b'{"name":"n","kind":"basic","note":null,"item-count":1,"memo":null}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 54] b'{"name":"n","kind":"basic","note":null,"item-count":1}'
+  > POST https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 60] b'{"name":"n","kind":"k","note":null,"item-count":1,"tag":"t"}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 365] b'{"item":{"name":"kept","kind":"basic","note":null,"item-count":1},"items":[{"name":"kept","kind":"basic","note":null,"item-count":1},{"name":"n","kind":"k","note":null,"item-count":1}],"by_key":{"k":{"name":"n","kind":"basic","note":null,"item-count":1}},"event":{"type":"busy","detail":"d"},"box":{"item":{"name":"deep","kind":"basic","note":null,"item-count":1}}}'
+  > POST https://api.example.com/boxes
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 2] b'{}'
+  > POST https://api.example.com/lists
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 56] b'[{"name":"n","kind":"basic","note":null,"item-count":1}]'
+  > POST https://api.example.com/forms
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/x-www-form-urlencoded, content-length: 17] b'name=n&kind=basic'
+  > POST https://api.example.com/uploads
+    [host: api.example.com, accept-encoding: gzip, deflate, content-type: multipart/form-data; boundary=<boundary>, content-length: 298] b'--<boundary>\r\nContent-Disposition: form-data; name="item"\r\nContent-Type: application/json\r\n\r\n{"name":"n","kind":"basic","note":null,"item-count":1}\r\n--<boundary>\r\nContent-Disposition: form-data; name="mode"\r\n\r\nfast\r\n--<boundary>--\r\n'
+  > GET https://api.example.com/items?filter=%7B%22name%22%3A%22n%22%2C%22kind%22%3A%22basic%22%2C%22note%22%3Anull%2C%22item-count%22%3A1%7D&name=n&kind=basic
+    [host: api.example.com, accept-encoding: gzip, deflate] b''
+  > POST https://api.example.com/accounts
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"name":"n","id":0,"secret":"s"}'
+  item = None
+  item set = None
+  item null = None
+  item fields = None
+  item fields set = None
+  box = None
+  box empty = None
+  list = None
+  form = None
+  upload = None
+  query = None
+  account = Account(name='n', id=1, secret='s')
+  kept Item(name='kept', kind='basic', note=None, item_count=1, tag=UNSET, memo=UNSET) []

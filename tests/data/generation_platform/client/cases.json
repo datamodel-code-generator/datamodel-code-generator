@@ -874,6 +874,23 @@
     "model": {"extra_fields": "allow"},
     "modules": [["models.py"], ["client", "_operations.py"]]
   },
+  "required-defaults": {
+    "input": "required-defaults.yaml",
+    "backends": ["pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct"],
+    "model": {"apply_default_values_for_required_fields": true},
+    "config": {"body_arguments": "both"},
+    "modules": [["client", "_generated", "model_bindings.py"]]
+  },
+  "required-defaults-literal": {
+    "input": "asyncapi-required-defaults.yaml",
+    "model": {"input_file_type": "asyncapi", "openapi_scopes": ["schemas"], "use_one_literal_as_default": true},
+    "modules": [["client", "_generated", "model_bindings.py"]]
+  },
+  "literal-parameter": {
+    "input": "literal-parameter.yaml",
+    "model": {"use_one_literal_as_default": true},
+    "modules": [["client", "_generated", "model_bindings.py"]]
+  },
   "name-repeats": {
     "input": "name-repeats.yaml",
     "config": {

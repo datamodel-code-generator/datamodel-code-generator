@@ -3661,7 +3661,7 @@ class ClientRenderer(RoleRenderer):
             ),
             response_headers=any(response.headers for spec in operations for response in spec.responses),
             multipart_responses=any(media.kind == "multipart" for media in received),
-            extras=self.codecs.extras,
+            extras=() if self.codecs.extras is None else self.codecs.extras.paths,
             tools=self.tools is not None,
             mcp=self.config.tools == "mcp",
         )

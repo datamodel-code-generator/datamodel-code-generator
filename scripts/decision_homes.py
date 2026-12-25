@@ -3579,18 +3579,25 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision=(
             "targets: how a model use's native codec is chosen and copied, alike in both targets: the file a target "
-            "copies and the module generated code imports from of each model codec runtime module, and the runtime "
-            "module that writes the extra members of Pydantic dataclasses, which Pydantic never dumps (its files, its "
-            "own and those of the codec modules it imports, its module, the serializer a client's codecs take and the "
-            "JSON writer a server's responses dump by)"
+            "copies and the module generated code imports from of each model codec runtime module, the runtime "
+            "modules that write what Pydantic's own dump leaves out (their files, their own and those of the codec "
+            "modules they import, their module, the serializer a client's codecs take and the writer a server's "
+            "responses take), which are the extra members of Pydantic dataclasses and the required fields of a "
+            "BaseModel that only their defaults set, and the models whose values lose them in a direction, with those "
+            "fields and the fields whose values may hold such models"
         ),
         homes=(
             Home("_openapi_codec_plan.py", "codec_file"),
             Home("_openapi_codec_plan.py", "codec_module"),
             Home("_openapi_codec_plan.py", "ExtrasRuntime"),
             Home("_openapi_codec_plan.py", "EXTRAS"),
+            Home("_openapi_codec_plan.py", "REQUIRED"),
+            Home("_openapi_codec_plan.py", "dumped_apart"),
         ),
-        core="`_openapi_codec_plan.py`: `codec_file`, `codec_module`, `ExtrasRuntime` (`EXTRAS`)",
+        core=(
+            "`_openapi_codec_plan.py`: `codec_file`, `codec_module`, `ExtrasRuntime` (`EXTRAS`, `REQUIRED`), "
+            "`dumped_apart`"
+        ),
     ),
     DecisionHome(
         decision=(

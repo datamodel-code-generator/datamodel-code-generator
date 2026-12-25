@@ -1,0 +1,139 @@
+# required-defaults
+serve pydantic_v2.BaseModel
+service DefaultService: get_account, get_anything, get_box, get_item, get_items, get_plain, get_problem, get_typed, get_vendor
+service DefaultService without its methods: TypeError
+> GET /item?case=bare
+  get_item(bare)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /item?case=set
+  get_item(set)
+< 200 application/json {"kind":"k","name":"n","note":"","item-count":2,"settings":{"a":"b"},"tag":"t","memo":"m"}
+> GET /item?case=null
+  get_item(null)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /item?case=dict
+  get_item(dict)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}
+> GET /item?case=kept
+  get_item(kept)
+  set ['name', 'owner'] ['detail']
+< 200 application/json {"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}
+> GET /item?case=kept
+  get_item(kept)
+  set ['name', 'owner'] ['detail']
+< 200 application/json {"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}
+> GET /item?case=construct
+  get_item(construct)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /item?case=construct-missing
+  get_item(construct-missing)
+< 200 application/json {"kind":"basic","note":null,"item-count":1,"settings":{}}
+> GET /item?case=subclass
+  get_item(subclass)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /item?case=result
+  get_item(result)
+< 200 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+< x-rate: 5
+> GET /item?case=declared
+  get_item(declared)
+< 404 application/json {"type":"busy","detail":"d"}
+> GET /item?case=declared-subclass
+  get_item(declared-subclass)
+< 404 application/json {"type":"busy","detail":"d"}
+> GET /item?case=default
+  get_item(default)
+< 500 application/problem+json {"type":"conflict","detail":"d"}
+> GET /vendor?case=bare
+  get_vendor(bare)
+< 200 application/vnd.shop+json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}}
+> GET /vendor?case=dict
+  get_vendor(dict)
+< 200 application/vnd.shop+json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}
+> GET /box?case=nested
+  get_box(nested)
+< 200 application/json {"item":{"kind":"basic","name":"a","note":null,"item-count":1,"settings":{}},"sale":{"kind":"basic","name":"s","note":null,"item-count":1,"settings":{},"discount":0.5},"items":[{"kind":"basic","name":"b","note":null,"item-count":1,"settings":{}},{"kind":"k","name":"c","note":null,"item-count":1,"settings":{}}],"by_key":{"k":{"kind":"basic","name":"d","note":null,"item-count":1,"settings":{}}},"problem":{"type":"busy","detail":"d"},"any_of":{"type":"busy","detail":"e"},"box":{"items":[{"kind":"basic","name":"deep","note":null,"item-count":1,"settings":{}}],"size":1}}
+> GET /box?case=any
+  get_box(any)
+< 200 application/json {"data":{"model":{"type":"busy","detail":"d"},"pair":[{"type":"busy","detail":"l"},1],"set":[{"type":"busy","detail":"f"}],"n":null}}
+> GET /box?case=any-model
+  get_box(any-model)
+< 200 application/json {"data":{"item":{"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}},"any_of":{}}}
+> GET /box?case=shared
+  get_box(shared)
+  set ['name', 'owner'] ['detail']
+  set ['name', 'owner'] ['detail']
+  set ['name', 'owner'] ['detail']
+< 200 application/json {"item":{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}},"items":[{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}},{"kind":"basic","name":"kept","note":null,"item-count":1,"settings":{},"owner":{"type":"busy","detail":"d"}}]}
+> GET /box?case=root-default
+  get_box(root-default)
+< 200 application/json {"queue":[{"type":"busy","detail":"d"}]}
+> GET /box?case=none
+  get_box(none)
+< 200 application/json {}
+> GET /box?case=undeclared
+  get_box(undeclared)
+< 418 application/json {"type":"busy","detail":"d"}
+> GET /box?case=undeclared-list
+  get_box(undeclared-list)
+< 418 application/json [{"type":"busy","detail":"d"},{"plain":{}}]
+> GET /box?case=undeclared-subclass
+  get_box(undeclared-subclass)
+< 418 application/json {"kind":"basic","name":"n","note":null,"item-count":1,"settings":{},"extra_item":{"kind":"basic","name":"own","note":null,"item-count":1,"settings":{}}}
+> GET /box?case=undeclared-construct
+  get_box(undeclared-construct)
+< 418 application/json {"kind":"basic","note":null,"item-count":1,"settings":{},"tag":"t"}
+> GET /box?case=undeclared-none
+  get_box(undeclared-none)
+< 418 - b''
+> GET /box?case=undeclared-values
+  get_box(undeclared-values)
+< 418 application/json {"n":1.5,"s":["l",null]}
+> GET /items?case=list
+  get_items(list)
+< 200 application/json [{"kind":"basic","name":"n","note":null,"item-count":1,"settings":{}},{"kind":"basic","name":"d","note":null,"item-count":1,"settings":{}}]
+> GET /problem?case=problem
+  get_problem(problem)
+< 200 application/json {"type":"conflict","detail":"d"}
+> GET /account?case=account
+  get_account(account)
+< 200 application/json {"id":0,"name":"n"}
+> GET /account?case=account-set
+  get_account(account-set)
+< 200 application/json {"id":1,"secret":"t","name":"n"}
+> GET /typed?case=typed
+  get_typed(typed)
+< 200 application/json {"level":"low","levels":["low"],"at":"2024-01-02T03:04:05Z","day":"2024-01-02","days":["2024-01-02"],"time":"03:04:05Z","id":"00000000-0000-0000-0000-000000000001","link":"https://example.com/a","wait":"P1D","data":"aGk=","token":"**********","place":{"city":"Kyoto","country":"jp"},"code":"ab","slug":"abc","layout":"$name"}
+> GET /typed?case=typed-construct
+  get_typed(typed-construct)
+< 200 application/json {"level":"low","levels":["low"],"at":"2024-01-02T03:04:05Z","day":"2024-01-02","days":["2024-01-02"],"time":"03:04:05Z","id":"00000000-0000-0000-0000-000000000001","link":"https://example.com/a","wait":"P1D","data":"aGk=","token":"**********","place":{"city":"Kyoto","country":"jp"},"code":"ab","slug":"abc","layout":"$name"}
+> GET /typed?case=typed-set
+  get_typed(typed-set)
+< 200 application/json {"level":"high","levels":["low"],"at":"2024-01-02T03:04:05Z","day":"2024-01-02","days":["2024-01-02"],"time":"03:04:05Z","id":"00000000-0000-0000-0000-000000000001","link":"https://example.com/a","wait":"P1D","data":"YUdrPQ==","token":"**********","place":{"city":"Kyoto","country":"jp"},"code":"abc","slug":"abc","layout":"$name"}
+> GET /typed?case=typed-changed
+  get_typed(typed-changed)
+< 200 application/json {"level":"low","levels":["low"],"at":"2024-01-02T03:04:05Z","day":"2024-01-02","days":[],"time":"03:04:05Z","id":"00000000-0000-0000-0000-000000000001","link":"https://example.com/a","wait":"P1D","data":"aGk=","token":"**********","place":{"city":"Nara","country":"jp"},"code":"ab","slug":"abc","layout":"$name"}
+> GET /typed?case=typed-undeclared
+  get_typed(typed-undeclared)
+< 418 application/json {"level":"low","levels":["low"],"at":"2024-01-02T03:04:05Z","day":"2024-01-02","days":["2024-01-02"],"time":"03:04:05Z","id":"00000000-0000-0000-0000-000000000001","link":"https://example.com/a","wait":"P1D","data":"aGk=","token":"**********","place":{"city":"Kyoto","country":"jp"},"code":"ab","slug":"abc","layout":"$name"}
+> GET /typed?case=no-content
+  get_typed(no-content)
+< 404 application/json {"type":"busy","detail":"d"}
+> GET /typed?case=no-content-none
+  get_typed(no-content-none)
+< 404 - b''
+> GET /typed?case=no-schema
+  get_typed(no-schema)
+< 409 application/json {"type":"busy","detail":"d"}
+> GET /typed?case=no-schema-latin
+  get_typed(no-schema-latin)
+< 410 application/json; charset=iso-8859-1 {"detail":"café"}
+> GET /anything?case=anything
+  get_anything(anything)
+< 200 application/json {"busy":{"type":"busy","detail":"d"}}
+> GET /plain?case=plain
+  get_plain(plain)
+< 200 application/json {}
+> GET /plain?case=plain-undeclared
+  get_plain(plain-undeclared)
+< 418 application/json {"type":"busy","detail":"d"}

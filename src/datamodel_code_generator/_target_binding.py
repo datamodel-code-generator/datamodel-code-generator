@@ -2456,6 +2456,7 @@ def _field_facts(
         explicit_name,
         field.required if backend == "typeddict" else in_init and default_kind == "absent",
         in_init,
+        field.use_default_with_required and default_kind != "absent",
         _default(field.default) if _default_state(field.default) == "value" else None,
     )
 

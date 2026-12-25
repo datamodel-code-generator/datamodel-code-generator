@@ -58,6 +58,8 @@ own-applications	api_generation/fastapi_server/fastapi_openapi[own-applications]
 prefixes	api_generation/fastapi_server/fastapi_openapi[prefixes].txt
 [test_fastapi_readme_examples]
 	api_generation/fastapi_server/fastapi_readme_examples.txt
+[test_fastapi_required_discriminator]
+	api_generation/fastapi_server/fastapi_required_discriminator.txt
 [test_fastapi_run_commands]
 src	api_generation/fastapi_server/fastapi_run_commands[src].txt
 src-with-space	api_generation/fastapi_server/fastapi_run_commands[src-with-space].txt
@@ -152,6 +154,12 @@ pets-type-checking-default	api_generation/fastapi_server/fastapi_server[pets-typ
 pets-type-checking-default	api_generation/fastapi_server/fastapi_server[pets-type-checking-default].report.txt
 pets-type-checking-off	api_generation/fastapi_server/fastapi_server[pets-type-checking-off].package/	= main/generation_platform/client/bindings/api-traversal//*.py
 pets-type-checking-off	api_generation/fastapi_server/fastapi_server[pets-type-checking-off].report.txt
+required-defaults	api_generation/fastapi_server/fastapi_server[required-defaults].package/
+required-defaults	api_generation/fastapi_server/fastapi_server[required-defaults].report.txt
+required-defaults-literal	api_generation/fastapi_server/fastapi_server[required-defaults-literal].package/
+required-defaults-literal	api_generation/fastapi_server/fastapi_server[required-defaults-literal].report.txt
+required-defaults-templates	api_generation/fastapi_server/fastapi_server[required-defaults-templates].package/
+required-defaults-templates	api_generation/fastapi_server/fastapi_server[required-defaults-templates].report.txt
 responses	api_generation/fastapi_server/fastapi_server[responses].package/
 responses	api_generation/fastapi_server/fastapi_server[responses].report.txt
 results	api_generation/fastapi_server/fastapi_server[results].package/

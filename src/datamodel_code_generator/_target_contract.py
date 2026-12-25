@@ -355,7 +355,7 @@ class ModelFieldFacts:
     of the field's class scope gave its name, which is never renamed. `constructor_required` says the model's
     constructor requires the field, and `in_init` that the field takes part in it, as the model's assignment facts
     tell. `default` is the field's default when it is a JSON boolean, number or string, whatever the backend writes
-    of it (a TypedDict writes none).
+    of it (a TypedDict writes none), and `keeps_default` says the constructor sets it for a field the schema requires.
     """
 
     required: bool
@@ -370,6 +370,7 @@ class ModelFieldFacts:
     explicit_name: bool
     constructor_required: bool
     in_init: bool
+    keeps_default: bool
     default: LiteralScalar | None = None
 
 
