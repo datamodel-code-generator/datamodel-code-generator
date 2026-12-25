@@ -73,6 +73,23 @@ def _mark_dataclass(value: object, required: Mapping[type[object], tuple[str, ..
     return replace(value, **dc_updates)  # type: ignore[type-var]
 
 
+def _mark_collection(
+    value: list[object] | tuple[object, ...] | set[object] | frozenset[object],
+    required: Mapping[type[object], tuple[str, ...]],
+) -> object:
+    items = list(value)
+    updated = [_with_required_defaults(item, required) for item in items]
+    if not any(a is not b for a, b in zip(updated, items, strict=True)):
+        return value
+    if isinstance(value, tuple):
+        return tuple(updated)
+    if isinstance(value, frozenset):
+        return frozenset(updated)
+    if isinstance(value, set):
+        return set(updated)
+    return updated
+
+
 def _with_required_defaults(
     value: object,
     required: Mapping[type[object], tuple[str, ...]],
@@ -87,10 +104,8 @@ def _with_required_defaults(
         return value if inner is value.root else value.model_copy(update={"root": inner})
     if isinstance(value, BaseModel):
         return _mark_model(value, required)
-    if isinstance(value, (list, tuple)):
-        items = [_with_required_defaults(item, required) for item in value]
-        changed = any(a is not b for a, b in zip(items, value, strict=True))
-        return (tuple(items) if isinstance(value, tuple) else items) if changed else value
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return _mark_collection(value, required)
     if isinstance(value, dict):
         mapped = {key: _with_required_defaults(item, required) for key, item in value.items()}
         return mapped if any(mapped[key] is not value[key] for key in value) else value

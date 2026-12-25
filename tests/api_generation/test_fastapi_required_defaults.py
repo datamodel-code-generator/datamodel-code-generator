@@ -11,8 +11,10 @@ import pytest
 pytest.importorskip("fastapi")  # ruff: ignore[banned-api]
 
 from fastapi.testclient import TestClient
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 from datamodel_code_generator.__main__ import main
+from datamodel_code_generator._runtime.model_codecs.pydantic_required_defaults import required_defaults_json
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -201,3 +203,119 @@ def test_contract_omits_required_defaults_when_none_exist(tmp_path: Path, monkey
     finally:
         for mod_name in [name for name in sys.modules if name == pkg_name or name.startswith(f"{pkg_name}.")]:
             sys.modules.pop(mod_name, None)
+
+
+_UNIQUE_ITEMS_SET_OPENAPI = """\
+openapi: 3.1.0
+info:
+  title: UniqueItemsSet
+  version: '1.0'
+paths:
+  /bundle:
+    get:
+      operationId: getBundle
+      tags: [items]
+      responses:
+        '200':
+          description: Bundle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+components:
+  schemas:
+    Item:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: item
+          default: item
+        note:
+          type: string
+    Bundle:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Item'
+"""
+
+
+def test_required_defaults_preserved_inside_sets_and_frozensets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pkg_name = "repro_issue_8474_unique_sets"
+    monkeypatch.syspath_prepend(str(tmp_path))
+    try:
+        spec = tmp_path / "openapi.yaml"
+        spec.write_text(_UNIQUE_ITEMS_SET_OPENAPI, encoding="utf-8")
+        pkg_dir = tmp_path / pkg_name
+        pkg_dir.mkdir()
+        (pkg_dir / "__init__.py").write_text("", encoding="utf-8")
+
+        args = [
+            "--input",
+            str(spec),
+            "--input-file-type",
+            "openapi",
+            "--openapi-scopes",
+            "schemas",
+            "api",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--generate-server",
+            "fastapi",
+            "--use-default",
+            "--use-unique-items-as-set",
+            "--use-unique-items-as-set-by-value",
+            "--enable-faux-immutability",
+            "--output",
+            str(pkg_dir / "models.py"),
+            "--server-output",
+            str(pkg_dir / "server"),
+            "--server-package",
+            f"{pkg_name}.server",
+            "--server-model-package",
+            f"{pkg_name}.models",
+        ]
+        assert main(args) == 0
+
+        models_mod = importlib.import_module(f"{pkg_name}.models")
+        server_mod = importlib.import_module(f"{pkg_name}.server")
+
+        item_instance = models_mod.Item()
+        bundle_instance = models_mod.Bundle(items={item_instance})
+
+        class Items:
+            def get_bundle(self) -> object:
+                return bundle_instance
+
+        client = TestClient(server_mod.create_app(items=Items()))
+        resp = client.get("/bundle")
+        assert resp.status_code == 200
+        assert resp.json() == {"items": [{"kind": "item"}]}
+        assert item_instance.model_fields_set == set()
+    finally:
+        for mod_name in [name for name in sys.modules if name == pkg_name or name.startswith(f"{pkg_name}.")]:
+            sys.modules.pop(mod_name, None)
+
+    class FrozenItem(BaseModel):
+        model_config = ConfigDict(frozen=True)
+        kind: str = "item"
+        note: str | None = None
+
+    class FrozenEnvelope(BaseModel):
+        items: frozenset[FrozenItem]
+
+    frozen_item = FrozenItem()
+    envelope = FrozenEnvelope(items=frozenset({frozen_item}))
+    dump = required_defaults_json({FrozenItem: ("kind",)})
+    assert dump(TypeAdapter(FrozenEnvelope), envelope) == b'{"items":[{"kind":"item"}]}'
+    assert frozen_item.model_fields_set == set()
