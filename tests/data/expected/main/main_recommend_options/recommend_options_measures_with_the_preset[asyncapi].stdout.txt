@@ -15,7 +15,7 @@ Schema  AsyncAPI 2.6.0
   formats                          2 (email x1, uuid x1), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   1
 
-Start from  --preset standard-py314-20261222
+Start from  --preset standard-py314-20261225
 
 Add  nothing on top of the preset
 
@@ -46,16 +46,16 @@ Optional (policy; not in the command)
       them as annotations equals the three --type-mappings entries the MCP Python SDK passes
 
 Notes
-  - The counts that read a generation come from one with --preset standard-py314-20261222, as one of
+  - The counts that read a generation come from one with --preset standard-py314-20261225, as one of
     the configuration failed (Multiple AsyncAPI message traits define headers for
     events_inline_trait_headers.yaml/#/components/messages/Order/traits).
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --input events_inline_trait_headers.yaml --preset standard-py314-20261222 --target-python-version 3.14
+  datamodel-codegen --input events_inline_trait_headers.yaml --preset standard-py314-20261225 --target-python-version 3.14
 
 pyproject.toml
   [tool.datamodel-codegen]
   input = "events_inline_trait_headers.yaml"
-  preset = "standard-py314-20261222"
+  preset = "standard-py314-20261225"
   target-python-version = "3.14"

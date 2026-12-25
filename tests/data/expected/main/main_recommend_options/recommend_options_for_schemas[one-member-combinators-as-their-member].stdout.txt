@@ -60,7 +60,7 @@ Optional (policy; not in the command)
       rejected
 
 Your configuration
-  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261222
+  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261225
 
 Notes
   - Not measured, as a generation of the configuration failed (Error at schema path

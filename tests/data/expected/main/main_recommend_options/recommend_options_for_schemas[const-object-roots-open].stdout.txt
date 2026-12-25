@@ -56,7 +56,7 @@ Optional (policy; not in the command)
       rejected
 
 Your configuration
-  --preset standard-py314-20261216: a newer preset is available, standard-py314-20261222
+  --preset standard-py314-20261216: a newer preset is available, standard-py314-20261225
 
 Notes
   - The rules were calibrated on the 20261017 presets.

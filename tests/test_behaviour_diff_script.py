@@ -1549,7 +1549,14 @@ def test_candidate_payload_path_does_not_import_the_guide_builder() -> None:
     assert_output(f"builder imported: {result.stdout.strip()}\n")
 
 
+@pytest.fixture
+def room_for_unreleased_presets(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let a record of the tree name more cells: without a tag of the base, the presets no release has count too."""
+    monkeypatch.setattr(behaviour_diff, "SELECTOR_CELL_LIMIT", 2 * behaviour_diff.SELECTOR_CELL_LIMIT)
+
+
 @needs("posix")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate(tmp_path: Path) -> None:
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
@@ -1587,6 +1594,7 @@ def test_gate(tmp_path: Path) -> None:
 
 
 @needs("posix")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate_skips_the_release_on_a_listed_input(tmp_path: Path) -> None:
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
@@ -1625,6 +1633,7 @@ def test_gate_skips_the_release_on_a_listed_input(tmp_path: Path) -> None:
 
 
 @needs("posix")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path) -> None:
     """The shards of a run report the stale entries the unsharded run reports, each from the shard of its first cell.
 
@@ -1678,6 +1687,7 @@ def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path)
 
 
 @needs("linux")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate_memory_cap_fails_the_run_and_is_not_cached(tmp_path: Path) -> None:
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text('base = "0.0.0"\n', encoding="utf-8")
@@ -2199,6 +2209,7 @@ def test_project_cell_problems_are_violations(case: str, tmp_path: Path) -> None
 
 
 @needs("posix")
+@pytest.mark.usefixtures("room_for_unreleased_presets")
 def test_gate_projects_and_option_sets(tmp_path: Path) -> None:
     """The nightly tier adds option sets, TypedDict payload cells and the projects of a manifest.
 
