@@ -3115,7 +3115,7 @@ def derived_override_import(parser: ModulesHost, model: DataModel) -> Import | N
     return class_override_import(parser, target)
 
 
-def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel]) -> None:
+def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel], *, extra_items: bool = False) -> None:
     """Replace field type references with custom import types, before constructor ordering reads the field types.
 
     Supports two key formats:
@@ -3123,6 +3123,10 @@ def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel])
     - Scoped: {"User.field": "my_app.Type"} - applies to specific field only
 
     Scoped overrides take priority over model-level overrides.
+
+    With ``extra_items`` they replace the classes that ``extra_items`` names too, but no name that is bound all the
+    same: to the type of that name that a field takes (``{"Money": "b.Money"}``), or to a class a merge renamed. A type
+    whose import would take the name of a class, which would rename the class, is not written either.
     """
     overrides = parser._type_override_imports
     for model in models:
@@ -3134,6 +3138,22 @@ def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel])
                 apply_override_to_field(parser, field, override_import)
             elif parser._model_type_override_imports:
                 apply_override_to_data_type(parser, field.data_type)
+    if not extra_items:
+        return
+    bound = {type_.import_.binding_name for model in models for type_ in model.all_data_types if type_.import_}
+    classes = {model.class_name for model in models}.difference(bound)
+    store = parser.generation_store
+    moved = (rename for rename in store.renames if rename.scheme == "internal-module")
+    bound.update(rename.class_name for rename in moved if rename.class_name != rename.new_class_name)
+    for model in models:
+        if (extras := model.additional_properties_type) is not None:
+            names = {type_.reference.short_name for type_ in extras.all_data_types if type_.reference}
+            if (
+                bound.isdisjoint(names)
+                and apply_override_to_data_type(parser, typed := _copy_data_type(extras))
+                and classes.isdisjoint(import_.binding_name for import_ in typed.all_imports)
+            ):
+                store.builder().replace_additional_properties_type(model, typed)
 
 
 def root_key_data_type(parser: ModulesHost, root_model: DataModel) -> DataType | None:

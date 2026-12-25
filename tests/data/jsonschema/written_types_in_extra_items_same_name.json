@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice",
+  "type": "object",
+  "properties": {
+    "prices": {
+      "$ref": "#/$defs/Prices"
+    }
+  },
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "Prices": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/Decimal"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Decimal"
+      }
+    }
+  }
+}

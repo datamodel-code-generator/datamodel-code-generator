@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifest",
+  "type": "object",
+  "properties": {
+    "lints": {
+      "$ref": "#/$defs/Lints"
+    },
+    "grouped": {
+      "$ref": "#/$defs/GroupedLints"
+    },
+    "optional": {
+      "$ref": "#/$defs/OptionalLints"
+    },
+    "counted": {
+      "$ref": "#/$defs/LintsOrCounts"
+    },
+    "tool": {
+      "$ref": "#/$defs/ToolLints"
+    }
+  },
+  "$defs": {
+    "Lints": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/Lint"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Lint"
+      }
+    },
+    "GroupedLints": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Lint"
+        }
+      }
+    },
+    "OptionalLints": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Lint"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "LintsOrCounts": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Lint"
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    "ToolLints": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Lints"
+        }
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
+      ]
+    },
+    "Lint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LintLevel"
+        },
+        {
+          "$ref": "#/$defs/DetailedLint"
+        }
+      ]
+    },
+    "LintLevel": {
+      "enum": [
+        "allow",
+        "warn",
+        "deny"
+      ]
+    },
+    "DetailedLint": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/LintLevel"
+        },
+        "priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "level"
+      ]
+    }
+  }
+}

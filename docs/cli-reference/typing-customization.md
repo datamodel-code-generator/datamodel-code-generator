@@ -74,6 +74,7 @@
 | [`--use-unique-items-as-set`](#use-unique-items-as-set) | Generate set types for arrays with uniqueItems constraint. |
 | [`--use-unique-items-as-set-by-value`](#use-unique-items-as-set-by-value) | Write a uniqueItems set only where its final items hash by v... |
 | [`--use-validate-default-for-root-model-type-aliases`](#use-validate-default-for-root-model-type-aliases) | Validate the default of a field that names a root model writ... |
+| [`--use-written-types-in-extra-items`](#use-written-types-in-extra-items) | Write the type itself where the `extra_items` of a TypedDict... |
 | [`--use-x-python-import-for-every-ref`](#use-x-python-import-for-every-ref) | Type every reference to a schema with `x-python-import` by t... |
 | [`--use-x-python-type-as-written`](#use-x-python-type-as-written) | Write a field's `x-python-type` as given: unions of every sp... |
 | [`--use-x-python-type-for-every-object`](#use-x-python-type-for-every-object) | Type an object by its x-python-type wherever the object is b... |
@@ -14223,6 +14224,300 @@ model class does, so Pydantic validates the default into the root model (Pydanti
             tagsOrText: Tags | str | None = ['a']
             plain: list[str] | None = ['p']
             pet: Pet | None = Field({'name': 'rex'}, validate_default=True)
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--use-written-types-in-extra-items` {#use-written-types-in-extra-items}
+
+Write the type itself where the `extra_items` of a TypedDict names a class that is not there.
+
+The type of the additional properties of a closed TypedDict stands in its class statement, as `extra_items`. Two options
+take a class out of the module and leave its name there: `--type-overrides` replaces the class by a type of your own,
+and `--collapse-root-models`, which every dated preset sets, writes the type of a root model in the place of its name.
+The class statement then reads `class Lints(TypedDict, extra_items='Lint')` in a module without `Lint`. The module can
+be imported, and a plain dict, msgspec and Pydantic before 2.12 work, but Pydantic 2.12 and later refuse every value of
+`Lints`, also a valid one.
+
+With this option the class statement names the type that the fields have:
+`extra_items=DetailedLint | Literal['allow', 'warn', 'deny']`. Pydantic 2.12 and later then read the class and check the
+extra keys. The other classes of the module keep their names and types. An import that only the missing name needed goes
+away, and the import of the type that replaces the class is added. In a package the option can change which modules are
+written as one, and with it the name of a class that only the merge renamed.
+
+The type can differ from that of the fields in two cases: where `--use-unique-items-as-set-by-value` writes the unique
+items of a collapsed root model as a set in the fields, `extra_items` has a list, and where `--strict-nullable` drops
+the null of a collapsed root model from the fields, `extra_items` keeps it.
+
+The name stays as it is today where the module cannot write the type there:
+
+- a recursive type, or one that names a class written after this one;
+- a type that names a class of another module, or needs an import this module does not have;
+- a name that another class of the output has;
+- an override whose import has the name of a class of the module, as that class would get another name;
+- an `anyOf` or an enum with null that `--no-use-union-operator` writes as `Optional[...]`, unless the module imports
+  `Union` too;
+- an override by a type of the same name (`{"Money": "app.Money"}`) that a field of the module takes too: the module
+  has that name, so Pydantic can read the class in a model of the same module, but still not from another module.
+
+Pyright and ty report the missing name in the generated module today and check nothing about the extra keys. With the
+option they check them, so they can report new errors in your own code where it gives an extra key a value of another
+type.
+
+`--no-use-closed-typed-dict` writes no `extra_items` at all.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input written_types_in_extra_items.json --output-model-type typing.TypedDict --collapse-root-models --use-written-types-in-extra-items # (1)!
+    ```
+
+    1. :material-arrow-left: `--use-written-types-in-extra-items` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Manifest",
+      "type": "object",
+      "properties": {
+        "lints": {
+          "$ref": "#/$defs/Lints"
+        },
+        "grouped": {
+          "$ref": "#/$defs/GroupedLints"
+        },
+        "optional": {
+          "$ref": "#/$defs/OptionalLints"
+        },
+        "counted": {
+          "$ref": "#/$defs/LintsOrCounts"
+        },
+        "tool": {
+          "$ref": "#/$defs/ToolLints"
+        }
+      },
+      "$defs": {
+        "Lints": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/Lint"
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Lint"
+          }
+        },
+        "GroupedLints": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lint"
+            }
+          }
+        },
+        "OptionalLints": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Lint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "LintsOrCounts": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Lint"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        "ToolLints": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Lints"
+            }
+          ],
+          "properties": {
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tool"
+          ]
+        },
+        "Lint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LintLevel"
+            },
+            {
+              "$ref": "#/$defs/DetailedLint"
+            }
+          ]
+        },
+        "LintLevel": {
+          "enum": [
+            "allow",
+            "warn",
+            "deny"
+          ]
+        },
+        "DetailedLint": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "$ref": "#/$defs/LintLevel"
+            },
+            "priority": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "level"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  written_types_in_extra_items.json
+
+        from __future__ import annotations
+
+        from typing import Literal
+
+        from typing_extensions import NotRequired, TypedDict
+
+
+        class DetailedLint(TypedDict):
+            level: Literal['allow', 'warn', 'deny']
+            priority: NotRequired[int]
+
+
+        class Lints(TypedDict, extra_items=DetailedLint | Literal['allow', 'warn', 'deny']):
+            default: NotRequired[DetailedLint | Literal['allow', 'warn', 'deny']]
+
+
+        class GroupedLints(
+            TypedDict, extra_items=list[DetailedLint | Literal['allow', 'warn', 'deny']]
+        ):
+            name: NotRequired[str]
+
+
+        class OptionalLints(
+            TypedDict, extra_items=DetailedLint | Literal['allow', 'warn', 'deny'] | None
+        ):
+            name: NotRequired[str]
+
+
+        class LintsOrCounts(
+            TypedDict, extra_items=DetailedLint | Literal['allow', 'warn', 'deny'] | int
+        ):
+            name: NotRequired[str]
+
+
+        class ToolLints(Lints):
+            tool: str
+
+
+        class Manifest(TypedDict):
+            lints: NotRequired[Lints]
+            grouped: NotRequired[GroupedLints]
+            optional: NotRequired[OptionalLints]
+            counted: NotRequired[LintsOrCounts]
+            tool: NotRequired[ToolLints]
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  written_types_in_extra_items.json
+
+        from __future__ import annotations
+
+        from typing import Literal
+
+        from typing_extensions import NotRequired, TypedDict
+
+
+        class DetailedLint(TypedDict):
+            level: Literal['allow', 'warn', 'deny']
+            priority: NotRequired[int]
+
+
+        class Lints(TypedDict, extra_items='Lint'):
+            default: NotRequired[DetailedLint | Literal['allow', 'warn', 'deny']]
+
+
+        class GroupedLints(TypedDict, extra_items='list[Lint]'):
+            name: NotRequired[str]
+
+
+        class OptionalLints(TypedDict, extra_items='Lint | None'):
+            name: NotRequired[str]
+
+
+        class LintsOrCounts(TypedDict, extra_items='Lint | int'):
+            name: NotRequired[str]
+
+
+        class ToolLints(Lints):
+            tool: str
+
+
+        class Manifest(TypedDict):
+            lints: NotRequired[Lints]
+            grouped: NotRequired[GroupedLints]
+            optional: NotRequired[OptionalLints]
+            counted: NotRequired[LintsOrCounts]
+            tool: NotRequired[ToolLints]
         ```
 
         <!-- fmt: on -->

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Route",
+  "type": "object",
+  "properties": {
+    "steps": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "path.json#/$defs/Step"
+  },
+  "$defs": {
+    "Step": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "path.json#/$defs/Point"
+      }
+    }
+  }
+}

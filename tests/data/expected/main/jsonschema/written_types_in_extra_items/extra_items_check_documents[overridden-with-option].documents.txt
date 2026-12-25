@@ -1,0 +1,10 @@
+Prices {'base': '1.5', 'sale': '1.25'}: accepted
+Prices {'sale': 'cheap'}: rejected
+Owners {'first': '2f1e1f0c-9d0b-4a53-8f55-0f6e7d1c2b3a'}: accepted
+Owners {'first': 'nobody'}: rejected
+PriceHistory {'tea': ['1', '2']}: accepted
+PriceHistory {'tea': ['cheap']}: rejected
+OptionalPrices {'tea': None}: accepted
+OptionalPrices {'tea': 'cheap'}: rejected
+PricesOrNotes {'tea': {'text': 'sold out'}}: accepted
+PricesOrNotes {'tea': 'cheap'}: rejected

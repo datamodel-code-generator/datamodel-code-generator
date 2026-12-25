@@ -1,0 +1,2 @@
+Stock {'tea': {'north': 3}}: accepted
+Stock {'tea': {'west': 3}}: rejected

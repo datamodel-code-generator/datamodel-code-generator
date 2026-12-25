@@ -1,0 +1,2 @@
+Step {'note': 'start', 'x': '1.5'}: accepted
+Step {'x': 'far'}: rejected

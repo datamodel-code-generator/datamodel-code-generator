@@ -1744,6 +1744,10 @@
       "not_recommended": "preset",
       "reason": "Under --use-root-model-type-alias only: set by the 20261118 presets; the recommendation starts from a preset."
     },
+    "use_written_types_in_extra_items": {
+      "not_recommended": "preset",
+      "reason": "Set by the 20261225 presets; the recommendation starts from a preset. Moves only TypedDicts whose extra_items names a class that is not in the output."
+    },
     "use_x_python_type_for_every_object": {
       "not_recommended": "preset",
       "reason": "Set by the 20261217 presets; the recommendation starts from a preset."

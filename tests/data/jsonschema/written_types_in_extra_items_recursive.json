@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Policy",
+  "type": "object",
+  "properties": {
+    "rule": {
+      "$ref": "#/$defs/Rule"
+    },
+    "selector": {
+      "$ref": "#/$defs/Selector"
+    }
+  },
+  "$defs": {
+    "Selector": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Rule"
+        }
+      ]
+    },
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Selector"
+      }
+    }
+  }
+}

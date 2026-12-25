@@ -1,0 +1,4 @@
+TagsByRegion {'eu': ['new']}: accepted
+TagsByRegion {'eu': 'new'}: rejected
+PricesByRegion {'eu': ['1.5']}: accepted
+PricesByRegion {'eu': ['cheap']}: rejected

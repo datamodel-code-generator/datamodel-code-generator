@@ -9,7 +9,7 @@ This documentation is auto-generated from test cases.
 | Category | Options | Description |
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 27 | Input/output configuration |
-| 🔧 [Typing Customization](typing-customization.md) | 73 | Type annotation and import behavior |
+| 🔧 [Typing Customization](typing-customization.md) | 74 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 49 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 86 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 31 | Output formatting and custom rendering |
@@ -529,6 +529,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--use-unique-items-as-set-by-value`](typing-customization.md#use-unique-items-as-set-by-value)
 - [`--use-unmapped-variant-tag-values`](field-customization.md#use-unmapped-variant-tag-values)
 - [`--use-validate-default-for-root-model-type-aliases`](typing-customization.md#use-validate-default-for-root-model-type-aliases)
+- [`--use-written-types-in-extra-items`](typing-customization.md#use-written-types-in-extra-items)
 - [`--use-x-python-import-for-every-ref`](typing-customization.md#use-x-python-import-for-every-ref)
 - [`--use-x-python-type-as-written`](typing-customization.md#use-x-python-type-as-written)
 - [`--use-x-python-type-for-every-object`](typing-customization.md#use-x-python-type-for-every-object)

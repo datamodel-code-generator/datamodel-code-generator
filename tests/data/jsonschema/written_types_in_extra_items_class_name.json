@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/UUID"
+    },
+    "parts": {
+      "$ref": "#/$defs/Parts"
+    }
+  },
+  "$defs": {
+    "UUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "PartId": {
+      "type": "string"
+    },
+    "Parts": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/PartId"
+      }
+    }
+  }
+}

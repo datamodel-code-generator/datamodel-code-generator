@@ -311,7 +311,9 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
     PassSpec("remove_overridden_models", late(modules.remove_overridden_models)),
     PassSpec(
         "apply_field_type_overrides",
-        lambda self, s: modules.apply_field_type_overrides(self, s.model_list),
+        lambda self, s: modules.apply_field_type_overrides(
+            self, s.model_list, extra_items=self.config.use_written_types_in_extra_items
+        ),
         when=lambda self, _: bool(self.type_overrides),
     ),
     PassSpec("type_dict_keys_by_root_types", late(modules.type_dict_keys_by_root_types)),
@@ -450,6 +452,11 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
             PassSpec(
                 "alias_builtin_shadowing_module_imports",
                 late(imports.alias_builtin_shadowing_module_imports),
+            ),
+            PassSpec(
+                "write_collapsed_extra_items",
+                lambda self, s: imports.write_collapsed_extra_items(self.generation_store.builder(), self, s),
+                when=lambda self, _: self.config.use_written_types_in_extra_items,
             ),
             PassSpec(
                 "alias_builtins_hidden_by_submodules",

@@ -1004,6 +1004,17 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         Pydantic validates it into the root model; without it
                         the default stays the raw value, such as a list
                         instead of a `Tags`, as in 0.97.0 (Pydantic v2 only)
+  --use-written-types-in-extra-items, --no-use-written-types-in-extra-items
+                        Write the type in the `extra_items` of a TypedDict
+                        that names a class --type-overrides or --collapse-
+                        root-models took out of the output, so that Pydantic
+                        2.12 and later accept its values. The name stays where
+                        the module cannot write the type, such as a recursive
+                        type, a type or import of another module, or a name
+                        that another class has, also that of a new import. In
+                        a package it can change which modules are written as
+                        one. Pyright and ty then check the extra keys and can
+                        report new errors in code using the class
   --use-x-python-import-for-every-ref, --no-use-x-python-import-for-every-ref
                         Type every reference to a schema with x-python-import
                         by the class it imports, as a $ref to it at a field
