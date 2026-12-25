@@ -1,0 +1,4 @@
+mypy required: clean
+pyright required: clean
+ty required: clean
+pyrefly required: clean

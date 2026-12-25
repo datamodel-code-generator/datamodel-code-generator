@@ -1900,8 +1900,10 @@ class GenerationStore:  # noqa: PLR0904
     def apply_literal_default(field_: DataModelFieldBase, decision: LiteralDefault) -> None:
         """Write the default, requiredness and nullability ``decide_literal_default`` decides for a field.
 
-        A field made not null keeps no ``nullable`` without its default (``record_nullable_without_default``).
+        A field made not null keeps no ``nullable`` without its default (``record_nullable_without_default``). One no
+        longer required for its default still tells that the schema requires it (``use_default_with_required``).
         """
+        field_.use_default_with_required |= field_.required and decision.required is False
         _apply_literal_default(field_, decision)
         if decision.not_null:
             field_.__dict__.pop(NULLABLE_WITHOUT_DEFAULT_KEY, None)

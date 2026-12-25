@@ -38,7 +38,7 @@ from datamodel_code_generator._fastapi.plan import (
     json_value,
 )
 from datamodel_code_generator._fastapi.routes import BUILDER_NAMES
-from datamodel_code_generator._openapi_codec_plan import EXTRAS
+from datamodel_code_generator._openapi_codec_plan import EXTRAS, REQUIRED
 from datamodel_code_generator._python_syntax import (
     call_text,
     dict_display,
@@ -93,7 +93,7 @@ if TYPE_CHECKING:
         SchemeSpec,
         ServerPlan,
     )
-    from datamodel_code_generator._openapi_codec_plan import PydanticBackend
+    from datamodel_code_generator._openapi_codec_plan import PydanticBackend, RequiredFields
     from datamodel_code_generator._openapi_wire_plan import WirePlan
     from datamodel_code_generator._runtime.model_codecs.parameters import ParameterPlan
     from datamodel_code_generator._target_contract import GeneratedTypeContractBatch, TypeView
@@ -748,10 +748,10 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
 
         The serializer that writes the extra members of Pydantic dataclasses comes when a response writes them.
         """
-        security = _SECURITY_RUNTIME if self.plan.schemes else ()
+        security, required = _SECURITY_RUNTIME if self.plan.schemes else (), self.plan.required
         inputs = _INPUT_RUNTIME if any(map(_reads_inputs, self.plan.operations)) else ()
         extras = EXTRAS.paths if any(map(_keeps_extras, self.plan.operations)) else ()
-        yield from runtime_files((*_SERVER_RUNTIME, *security, *inputs, *extras))
+        yield from runtime_files((*_SERVER_RUNTIME, *security, *inputs, *(REQUIRED.paths if required else extras)))
 
     def application(self) -> Templated:
         """Return the application module, rendered from its builtin template.
@@ -1112,7 +1112,7 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         return [payload]
 
     def contract(self) -> Templated:
-        reserved = {"OperationDependencies", *self.classes.values()}
+        reserved = {"OperationDependencies", "MODELS", "REQUIRED", "UNCHECKED", *self.classes.values()}
         module = Module(self.types, reserved, level=2)
         typed_dict = module.name("typing", "TypedDict")
         dependencies = [
@@ -1122,6 +1122,7 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         adapters = any(plan.parameters for plan in plans)
         bodies = any(plan.body is not None for plan in plans)
         requests = "_runtime.server.requests"
+        required = _required(module, self.plan.required) if self.plan.required else ""
         return templated(
             "contract.jinja2",
             contract_template.render_with_scope,
@@ -1133,11 +1134,10 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
             parameter_adapter=module.local(requests, "ParameterAdapter") if adapters else "",
             body_adapter=module.local(requests, "BodyAdapter") if bodies else "",
             operation_responses=module.local("_runtime.server.responses", "OperationResponses") if plans else "",
-            imports=module.imports(),
+            imports=f"{module.imports()}{required}",
         )
 
-    @staticmethod
-    def operation_plan(module: Module, spec: OperationSpec, name: str) -> Plan:
+    def operation_plan(self, module: Module, spec: OperationSpec, name: str) -> Plan:
         adapters = [argument for argument in spec.arguments if argument.kind == "adapter"]
         parameters = tuple(
             Parameter(argument.name, _parameter_type(module, argument.parameter)) for argument in adapters
@@ -1152,22 +1152,25 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
             arguments=_parameter_arguments(module, adapters) if adapters else "",
             path=_raw_path(module, spec, adapters) if adapters else "",
             body=body,
-            responses=_responses_plan(module, spec),
+            responses=_responses_plan(module, spec, "UNCHECKED" if self.plan.required else ""),
         )
 
 
-def _responses_plan(module: Module, spec: OperationSpec) -> ResponsesPlan:
+def _responses_plan(module: Module, spec: OperationSpec, unchecked: str) -> ResponsesPlan:
     """Return the OperationResponses keywords of one operation: each declared response's default media and model.
 
     A primary response the route sends itself with a chosen media other than its default also declares that media.
+    `unchecked` names the model of JSON without a schema, also under a status no response declares, or is empty.
     """
     responses = [
         (
             stable_repr(response.status),
-            _declared(module, None if response.bodyless else default_media(response), null=response.null),
+            _declared(module, None if response.bodyless else default_media(response), unchecked, null=response.null),
         )
         for response in spec.responses
     ]
+    if unchecked and all(response.status != "default" for response in spec.responses):
+        responses.append((stable_repr("default"), _declared(module, None, unchecked, null=False)))
     status = media = ""
     if (primary := spec.primary) is not None and not spec.native_primary:
         status = str(primary.status)
@@ -1176,7 +1179,7 @@ def _responses_plan(module: Module, spec: OperationSpec) -> ResponsesPlan:
             and chosen is not default_media(primary.response)
             and not primary.bodyless
         ):
-            media = _declared(module, chosen, null=primary.null)
+            media = _declared(module, chosen, unchecked, null=primary.null)
     return ResponsesPlan(
         responses=dict_display(responses),
         primary=status,
@@ -1186,7 +1189,7 @@ def _responses_plan(module: Module, spec: OperationSpec) -> ResponsesPlan:
     )
 
 
-def _declared(module: Module, media: MediaSpec | None, *, null: bool) -> str:
+def _declared(module: Module, media: MediaSpec | None, unchecked: str, *, null: bool) -> str:
     entries: list[str] = []
     if media is not None:
         entries.append(f"media_type={stable_repr(media.media_type)}")
@@ -1195,12 +1198,36 @@ def _declared(module: Module, media: MediaSpec | None, *, null: bool) -> str:
         if (encoding := charset(media.media_type, as_written=True)) != "utf-8":
             entries.append(f"charset={stable_repr(encoding)}")
         if (value := _checked(media)) is not None:
-            entries.append(f"model={module.annotation(value)}")
-        if media.extras:
+            entries.append(f"model={module.annotation(value, *(('REQUIRED',) if media.extras is REQUIRED else ()))}")
+        elif unchecked and media.kind == "json":
+            entries.append(f"model={unchecked}")
+        if media.extras is EXTRAS:
             entries.append(f"dump={module.local(EXTRAS.module, EXTRAS.writer)}")
         if null:
             entries.append("null=True")
+    elif unchecked:
+        entries.append(f"model={unchecked}")
     return call_text(module.local("_runtime.server.responses", "Declared"), entries)
+
+
+def _required(module: Module, required: RequiredFields) -> str:
+    """Return the statements of a response's models with fields to complete, of what does, and of any other JSON.
+
+    JSON without a schema has no model, so FastAPI's encoder writes it, as the runtime does for other packages.
+    """
+    final, partial = module.name("typing", "Final"), module.name("functools", "partial")
+    fields, filled = (module.local(REQUIRED.module, name) for name in ("Fields", REQUIRED.writer))
+    models = dict_display((module.symbol(symbol), stable_repr(names)) for symbol, names in required.items())
+    encoder = (module.name("fastapi.encoders", "jsonable_encoder"), "by_alias=True", "exclude_unset=True")
+    fill, encode = (
+        call_text(module.name("pydantic", "AfterValidator"), (call_text(partial, arguments),))
+        for arguments in ((filled, "MODELS"), encoder)
+    )
+    unchecked = subscript_text(module.name("typing", "Annotated"), ("object", "REQUIRED", encode))
+    return (
+        f"\n\nMODELS: {final}[dict[type, {fields}]] = {models}\n"
+        f"REQUIRED: {final} = {fill}\nUNCHECKED: {final} = {unchecked}"
+    )
 
 
 def _implementation(group: GroupSpec) -> str:
@@ -1377,7 +1404,8 @@ def _registration(module: Module, spec: OperationSpec) -> Registration:
         and primary.media.use is not None
     ):
         assert primary.media.use.type is not None
-        model = module.annotation(primary.media.use.type)
+        required = (module.local("_generated.contract", "REQUIRED"),) if primary.media.extras is REQUIRED else ()
+        model = module.annotation(primary.media.use.type, *required)
     else:
         response_class = module.name("fastapi.responses", "Response")
     keywords: list[Keyword] = []

@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info: {title: Reproduction, version: '1.0'}
+paths:
+  /items:
+    get:
+      operationId: getItems
+      tags: [items]
+      responses:
+        '204':
+          description: Success
+        '409':
+          description: Request could not be completed
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Busy'
+                  - $ref: '#/components/schemas/Conflict'
+                discriminator:
+                  propertyName: type
+                  mapping:
+                    busy: '#/components/schemas/Busy'
+                    conflict: '#/components/schemas/Conflict'
+components:
+  schemas:
+    Busy:
+      type: object
+      required: [type, detail]
+      properties:
+        type: {type: string, const: busy, default: busy}
+        detail: {type: string}
+    Conflict:
+      type: object
+      required: [type, detail]
+      properties:
+        type: {type: string, const: conflict, default: conflict}
+        detail: {type: string}

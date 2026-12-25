@@ -39,6 +39,7 @@ model_codecs/pydantic_adapters.py: .shared, __future__, pydantic, pydantic_core,
 model_codecs/pydantic_dataclasses.py: .pydantic_adapters, __future__, collections.abc, pydantic, pydantic_core, typing, typing_extensions
 model_codecs/pydantic_extras.py: .shared, __future__, functools, pydantic, pydantic_core, typing
 model_codecs/pydantic_models.py: .pydantic_adapters, __future__, pydantic, typing_extensions
+model_codecs/pydantic_required.py: .pydantic_adapters, .pydantic_models, __future__, contextlib, copy, pydantic, pydantic_core, typing, typing_extensions
 model_codecs/shared.py: .media, __future__, collections.abc, typing, typing_extensions
 model_codecs/stdlib_dataclasses.py: .media, .shared, __future__, base64, collections.abc, dataclasses, datetime, decimal, enum, json, typing, typing_extensions, uuid
 model_codecs/stdlib_typeddicts.py: .media, .shared, __future__, base64, collections.abc, dataclasses, datetime, decimal, enum, json, typing, typing_extensions, uuid

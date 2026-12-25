@@ -1,0 +1,29 @@
+asyncapi: 3.0.0
+info: {title: Required defaults, version: 1.0.0}
+servers:
+  production: {host: feed.example.com, protocol: wss}
+channels:
+  feed:
+    address: /v1/feed
+    messages:
+      subscribe: {payload: {$ref: '#/components/schemas/Subscribe'}}
+      unsubscribe: {payload: {$ref: '#/components/schemas/Unsubscribe'}}
+operations:
+  send:
+    action: receive
+    channel: {$ref: '#/channels/feed'}
+components:
+  schemas:
+    Subscribe:
+      type: object
+      required: [op, channels]
+      properties:
+        op: {type: string, const: subscribe, default: subscribe}
+        channels: {type: array, items: {type: string}}
+        depth: {type: integer}
+    Unsubscribe:
+      type: object
+      required: [op, channels]
+      properties:
+        op: {type: string, const: unsubscribe, default: unsubscribe}
+        channels: {type: array, items: {type: string}}

@@ -11,8 +11,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
-from datamodel_code_generator._openapi_codec_plan import EXTRAS
-
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
@@ -99,9 +97,9 @@ class Capabilities:
     records name the runtime's unpacked-argument types. `schemes` marks a package that declares security schemes or
     operation security, usable or not; `binary_bodies` and `multipart_requests` one whose operations send binary or
     form-data bodies, `form_data` one with a URL-encoded body or response no schema describes, `response_headers` one
-    that decodes declared response headers, `multipart_responses` one that reads multipart responses, `extras` one
-    whose codecs write the extra members of Pydantic dataclasses, `tools` one with a tool table, and `mcp` one whose
-    tool table is also served over MCP.
+    that decodes declared response headers, `multipart_responses` one that reads multipart responses, `extras` the
+    files of one whose codecs write what Pydantic's own dumps leave out, `tools` one with a tool table, and `mcp` one
+    whose tool table is also served over MCP.
     """
 
     security: frozenset[Security]
@@ -115,7 +113,7 @@ class Capabilities:
     form_data: bool = False
     response_headers: bool = False
     multipart_responses: bool = False
-    extras: bool = False
+    extras: tuple[str, ...] = ()
     tools: bool = False
     mcp: bool = False
 
@@ -140,7 +138,7 @@ class Capabilities:
             (self.multipart_requests, _MULTIPART),
             (self.response_headers, _HEADERS),
             (self.multipart_responses, (*_MULTIPART, "client/multipart_responses.py")),
-            (self.extras, EXTRAS.paths),
+            (self.extras, self.extras),
             (self.tools, _TOOLS),
             (self.mcp, _MCP),
         ):

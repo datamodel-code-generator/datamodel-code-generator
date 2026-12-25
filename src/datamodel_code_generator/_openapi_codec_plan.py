@@ -10,13 +10,16 @@ from datamodel_code_generator._module_paths import dotted_module
 from datamodel_code_generator._target_contract import (
     GeneratedSymbolType,
     GenericType,
+    ImportedType,
     UnionType,
 )
+from datamodel_code_generator.imports import IMPORT_ANY
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
     from datamodel_code_generator._target_contract import (
+        Direction,
         FieldUseBinding,
         FinalModelSymbol,
         ModelArtifactAddress,
@@ -24,12 +27,14 @@ if TYPE_CHECKING:
         TypeView,
     )
 
+RequiredFields: TypeAlias = "dict[SymbolId, tuple[tuple[str, ...], tuple[str, ...]]]"
+"""The required fields of a BaseModel that have a default, and the fields whose values may hold such a model."""
 PydanticBackend: TypeAlias = Literal["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 
 
 @dataclass(frozen=True, slots=True)
 class ExtrasRuntime:
-    """The runtime module that writes the extra members of Pydantic dataclasses, which Pydantic never dumps.
+    """The runtime module that writes what Pydantic's own dump leaves out, such as a dataclass's extra members.
 
     A client's codecs take its `serializer` and a server's responses dump by its `writer`; a target that uses either
     copies the module's `paths`, its own and those of the codec modules it `imports`, and imports from its `module`.
@@ -50,6 +55,9 @@ class ExtrasRuntime:
 
 
 EXTRAS: Final = ExtrasRuntime()
+REQUIRED: Final = ExtrasRuntime(
+    "pydantic_required", "RequiredCodec", "filled", ("shared", "pydantic_adapters", "pydantic_models")
+)
 
 
 def codec_file(name: str) -> str:
@@ -66,43 +74,57 @@ def artifact_module(artifact: ModelArtifactAddress) -> str:
     return dotted_module(artifact.relative_path, artifact.model_package)
 
 
-def extras_symbols(
-    symbols: Mapping[SymbolId, FinalModelSymbol], members: Mapping[SymbolId, Sequence[FieldUseBinding]]
-) -> frozenset[SymbolId]:
-    """Return the models whose values reach a Pydantic dataclass that allows extra members, which Pydantic never dumps.
+def dumped_apart(
+    symbols: Mapping[SymbolId, FinalModelSymbol],
+    members: Mapping[SymbolId, Sequence[FieldUseBinding]],
+    direction: Direction,
+) -> tuple[set[SymbolId | None], RequiredFields]:
+    """Return the models whose values Pydantic's own dump may leave something out of, and the BaseModels' such fields.
 
-    A dataclass allows them by the configuration it applies (``FinalModelSymbol.extra``); a model, root model, or alias
-    reaches what the types of its fields, inherited ones included, reach.
+    A dataclass that allows extra members, by the configuration it applies (``FinalModelSymbol.extra``), loses them. A
+    BaseModel loses the fields its schema requires in this direction while only their defaults set them
+    (``ModelFieldFacts.keeps_default``). A model, root model, or alias reaches what the types of its fields, inherited
+    ones included, reach; None stands for any value, extra members included, which may be such a BaseModel.
     """
-    if not (
-        allowing := [
-            symbol
-            for symbol, declared in symbols.items()
-            if declared.backend == "pydantic_dataclass" and declared.extra == "allow"
+    fields = {
+        symbol: [
+            (member.slot.name, facts, {*named_symbols(facts.type)})
+            for member in members.get(symbol, ())
+            if (facts := member.model_facts) is not None
+            and member.slot is not None
+            and member.member_kind not in {"additional_properties", "pattern_properties"}
         ]
-    ):
-        return frozenset()
-    return frozenset(
-        reaching(
-            allowing,
-            (
-                (
-                    symbol,
-                    tuple(
-                        name
-                        for member in members.get(symbol, ())
-                        if (facts := member.model_facts) is not None
-                        for name in named_symbols(facts.type)
-                    ),
-                )
-                for symbol in symbols
-            ),
+        for symbol in symbols
+    }
+    unsent = "read_only" if direction == "request" else "write_only"
+    required = {
+        symbol: names
+        for symbol, declared in symbols.items()
+        if declared.backend == "pydantic"
+        and declared.kind != "alias"
+        and (
+            names := tuple(
+                name for name, facts, _ in fields[symbol] if facts.keeps_default and not getattr(facts, unsent)
+            )
         )
+    }
+    extras = [symbol for symbol, declared in symbols.items() if declared.extra == "allow"]
+    apart = reaching(
+        (*required, None) if required else (key for key in extras if symbols[key].backend == "pydantic_dataclass"),
+        (*((key, held) for key, items in fields.items() for *_, held in items), *((key, (None,)) for key in extras)),
     )
+    return apart, {
+        symbol: (required.get(symbol, ()), tuple(name for name, _, held in items if not apart.isdisjoint(held)))
+        for symbol, items in fields.items()
+        if required and symbol in apart and symbols[symbol].kind != "alias"
+    }
 
 
-def named_symbols(value: TypeView) -> Iterator[SymbolId]:
+def named_symbols(value: TypeView) -> Iterator[SymbolId | None]:
+    """Yield the generated models, enums, and aliases a type names, and None where it takes any value."""
     match value:
+        case ImportedType(import_=imported) if imported == IMPORT_ANY:
+            yield None
         case GeneratedSymbolType():
             yield value.symbol
         case UnionType():

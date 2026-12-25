@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info: {title: Literal parameter, version: "1"}
+servers: [{url: "https://api.example.com"}]
+paths:
+  /levels:
+    get:
+      operationId: getLevel
+      parameters:
+        - {name: level, in: query, required: true, schema: {const: 3, default: 3}}
+      responses:
+        "204": {description: Nothing.}

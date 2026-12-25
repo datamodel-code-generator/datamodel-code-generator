@@ -106,6 +106,7 @@ from tests.api_generation.scenarios.client_regressions import (
     no_success,
     route_text,
 )
+from tests.api_generation.scenarios.client_required_defaults import asyncapi_required_sends, required_defaults
 from tests.api_generation.scenarios.client_response_keys import response_keys
 from tests.api_generation.scenarios.client_retry_boundaries import retry_boundaries
 from tests.api_generation.scenarios.client_retry_calls import retry_calls
@@ -970,6 +971,12 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "held-extras": ("held-extras", BACKENDS[:2], held_extras),
     "held-extras-forbid": ("held-extras-forbid", BACKENDS[:2], held_extras),
     "held-extras-allow": ("held-extras-allow", BACKENDS[:2], held_extras),
+    "required-defaults": (
+        "required-defaults",
+        ("pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct"),
+        required_defaults,
+    ),
+    "required-defaults-sends": ("required-defaults-literal", ("pydantic_v2.BaseModel",), asyncapi_required_sends),
     "headers": ("pets", ("pydantic_v2.BaseModel",), headers),
     "native-boundaries": ("native-boundaries", BACKENDS, native_boundaries),
     "call-layers": ("call-layers", ("pydantic_v2.BaseModel",), call_layers),

@@ -168,6 +168,7 @@ def test_client_typing_uploads(backend: DataModelType, tmp_path: Path) -> None:
         "asyncapi-events",
         "tools",
         "tools-mcp",
+        "required-defaults",
     ],
 )
 def test_client_typing_package(case: str, tmp_path: Path) -> None:
@@ -178,7 +179,8 @@ def test_client_typing_package(case: str, tmp_path: Path) -> None:
     The type-checking import package imports the names its annotations alone use only for type checkers, and the
     AsyncAPI packages open WebSocket channels, one of which sends no message, and server-sent event channels. The
     tools package builds each tool table over its own client kind and types its search, schema, and call results, and
-    the MCP package builds its server over the asyncio client and serves it through a factory of them.
+    the MCP package builds its server over the asyncio client and serves it through a factory of them. The required
+    defaults package sends its requests through the codec that completes required fields only a default sets.
     """
     _require_type_checking()
     assert_output(

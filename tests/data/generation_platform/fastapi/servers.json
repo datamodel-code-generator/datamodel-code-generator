@@ -1613,6 +1613,235 @@
     ],
     "package_snapshots": []
   },
+  "required-defaults": {
+    "input": "server-required-defaults.yaml",
+    "services": "tests.api_generation.scenarios.server_required_defaults",
+    "model": {
+      "apply_default_values_for_required_fields": true
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "/item?case=bare"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=set"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=null"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=dict"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=kept"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=kept"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=construct"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=construct-missing"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=subclass"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=result",
+        "show_headers": [
+          "x-rate"
+        ]
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=declared"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=declared-subclass"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=default"
+      },
+      {
+        "method": "GET",
+        "url": "/vendor?case=bare"
+      },
+      {
+        "method": "GET",
+        "url": "/vendor?case=dict"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=nested"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=any"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=any-model"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=shared"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=none"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared-list"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared-subclass"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared-construct"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared-none"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared-values"
+      },
+      {
+        "method": "GET",
+        "url": "/items?case=list"
+      },
+      {
+        "method": "GET",
+        "url": "/problem?case=problem"
+      },
+      {
+        "method": "GET",
+        "url": "/account?case=account"
+      },
+      {
+        "method": "GET",
+        "url": "/account?case=account-set"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=typed"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=typed-construct"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=typed-set"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=typed-changed"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=typed-undeclared"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=no-content"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=no-content-none"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=no-schema"
+      },
+      {
+        "method": "GET",
+        "url": "/anything?case=anything"
+      },
+      {
+        "method": "GET",
+        "url": "/plain?case=plain"
+      },
+      {
+        "method": "GET",
+        "url": "/plain?case=plain-undeclared"
+      }
+    ]
+  },
+  "required-defaults-literal": {
+    "input": "server-required-defaults.yaml",
+    "services": "tests.api_generation.scenarios.server_required_defaults",
+    "model": {
+      "use_one_literal_as_default": true
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "/item?case=declared"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=default"
+      },
+      {
+        "method": "GET",
+        "url": "/box?case=undeclared"
+      },
+      {
+        "method": "GET",
+        "url": "/problem?case=problem"
+      }
+    ],
+    "package_snapshots": []
+  },
+  "required-defaults-templates": {
+    "input": "server-required-defaults.yaml",
+    "services": "tests.api_generation.scenarios.server_required_defaults",
+    "model": {
+      "apply_default_values_for_required_fields": true,
+      "custom_template_dir": "templates/custom"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "/item?case=bare"
+      },
+      {
+        "method": "GET",
+        "url": "/item?case=declared"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=no-content"
+      },
+      {
+        "method": "GET",
+        "url": "/typed?case=undeclared"
+      }
+    ],
+    "package_snapshots": []
+  },
   "nullable-results": {
     "input": "server-nullable-results.yaml",
     "services": "results",

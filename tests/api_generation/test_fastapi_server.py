@@ -14,6 +14,8 @@ from tests.capabilities import needs
 
 pytest.importorskip("fastapi")  # ruff: ignore[banned-api]
 
+from fastapi.testclient import TestClient
+
 from scripts.build_docs_examples import (
     CLIENT_HOWTO,
     CLIENT_HOWTO_SCRIPTS,
@@ -22,7 +24,7 @@ from scripts.build_docs_examples import (
     api_quick_start_arguments,
     docs_project_arguments,
 )
-from tests.api_generation.support.cross_targets import cross_report
+from tests.api_generation.support.cross_targets import Recorder, cross_report, service
 from tests.api_generation.support.docs_tutorial import generate_project, run_python, run_tests, serve
 from tests.api_generation.support.fastapi_charsets import text_charsets
 from tests.api_generation.support.fastapi_entrypoint import (
@@ -33,6 +35,7 @@ from tests.api_generation.support.fastapi_entrypoint import (
 from tests.api_generation.support.fastapi_openapi import SCENARIOS, fastapi_openapi_report
 from tests.api_generation.support.fastapi_server import fastapi_server_report
 from tests.api_generation.support.fastapi_upstream import fastapi_upstream_report
+from tests.api_generation.support.generated_packages import generated_root, import_generated
 from tests.api_generation.support.model_codec_builtin import builtin_codec_report, builtin_codec_startup_report
 from tests.conftest import (
     assert_generated_modules_output,
@@ -78,6 +81,9 @@ PUBLIC_MISSING = needs("public-missing-sentinel")
         "nullable-parameters-31",
         pytest.param("mapping-annotations", marks=PUBLIC_MISSING),
         "results",
+        "required-defaults",
+        "required-defaults-literal",
+        "required-defaults-templates",
         "nullable-results",
         pytest.param("nullable-results-3-0", marks=PUBLIC_MISSING),
         "nullable-results-alias",
@@ -305,6 +311,31 @@ def test_fastapi_entrypoint(tmp_path: Path) -> None:
 
 def test_fastapi_readme_examples(tmp_path: Path) -> None:
     assert_output(readme_examples_report(tmp_path))
+
+
+@needs("native-deferred-annotations")
+def test_fastapi_required_discriminator(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Return an HTTP result whose model takes the discriminator its schema requires from its default."""
+    monkeypatch.chdir(tmp_path)
+    shutil.copy2(DATA / "generation_platform/fastapi/required-discriminator.yaml", tmp_path / "openapi.yaml")
+    (tmp_path / "repro").mkdir()
+    (tmp_path / "repro/__init__.py").touch()
+    run_main_with_args([
+        *("--input", "openapi.yaml", "--input-file-type", "openapi", "--openapi-scopes", "schemas", "api"),
+        *("--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", "3.14"),
+        *("--target-pydantic-version", "2.14", "--formatters", "builtin", "--generate-server", "fastapi"),
+        *("--output", "repro/models.py", "--server-output", "repro/server", "--server-package", "repro.server"),
+        *("--server-model-package", "repro.models", "--use-default"),
+    ])
+    with generated_root(tmp_path, "repro"):
+        server, models = import_generated("repro.server"), import_generated("repro.models", copied=True)
+        items = service(
+            server.services.ItemsService,
+            Recorder(),
+            get_items=lambda: server.HTTPResult(409, models.Busy(detail="Try again")),
+        )
+        response = TestClient(server.create_app(items=items)).get("/items")
+    assert_output(f"{response.status_code} {response.headers['content-type']} {response.text}\n")
 
 
 @pytest.mark.parametrize("output", ["src/app/server", "my src/app/server"], ids=["src", "src-with-space"])

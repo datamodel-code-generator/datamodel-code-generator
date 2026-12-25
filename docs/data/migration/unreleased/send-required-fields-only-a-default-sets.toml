@@ -1,0 +1,36 @@
+[[change]]
+id = "send-required-fields-only-a-default-sets"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "Generated servers and clients send the required fields that only a default sets"
+summary = "`--use-default` and `--use-one-literal-as-default` give a required field its default, so a value can leave it unset. A generated server left such a field out of its JSON responses, and a generated client out of its requests, although the schema requires it: `HTTPResult(409, Busy(detail=\"Try again\"))` was sent as `{\"detail\":\"Try again\"}`, without the `type` that tells the variants of a `oneOf` apart. It is now sent as `{\"type\":\"busy\",\"detail\":\"Try again\"}`. With `pydantic_v2.BaseModel` models this holds for every JSON response, also under a status that no response declares or that is declared without content or a schema, for JSON bodies, forms, form-data parts, parameters and WebSocket messages, and for models nested in others. A client of stdlib dataclasses now sends `null` for a required field whose default is null. The default is sent as the value its type has for it, such as an enum member, a date or a masked `password`. Unset optional fields are still left out, an unset `readOnly` field is not sent in a request and an unset `writeOnly` field not in a response, and the value passed in is not changed. The models are the same, and a server or client whose models have no such field is generated as before."
+before = "{\"detail\":\"Try again\"}"
+after = "{\"type\":\"busy\",\"detail\":\"Try again\"}"
+keep = { note = "Nothing restores the old JSON: the schema requires the field. A payload that has to leave the field out needs a schema in which it is optional." }
+refs = ["#8474"]
+decision = ["#8474"]
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server", "cli-option.generate-client"] }
+covers = [
+    "api_generation/client_generation/client_render[literal-parameter].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[literal-parameter].txt",
+    "api_generation/client_generation/client_render[required-defaults-literal].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[required-defaults-literal].txt",
+    "api_generation/client_generation/client_render[required-defaults].dataclasses_dataclass/",
+    "api_generation/client_generation/client_render[required-defaults].msgspec_Struct/",
+    "api_generation/client_generation/client_render[required-defaults].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[required-defaults].txt",
+    "api_generation/client_runtime/client_runtime[required-defaults-sends].txt",
+    "api_generation/client_runtime/client_runtime[required-defaults].txt",
+    "api_generation/client_typing/package[required-defaults].txt",
+    "api_generation/fastapi_server/fastapi_required_discriminator.txt",
+    "api_generation/fastapi_server/fastapi_server[required-defaults-literal].package/",
+    "api_generation/fastapi_server/fastapi_server[required-defaults-literal].report.txt",
+    "api_generation/fastapi_server/fastapi_server[required-defaults-templates].package/",
+    "api_generation/fastapi_server/fastapi_server[required-defaults-templates].report.txt",
+    "api_generation/fastapi_server/fastapi_server[required-defaults].package/",
+    "api_generation/fastapi_server/fastapi_server[required-defaults].report.txt",
+    "api_generation/fastapi_typing/required_defaults.txt",
+    "model_codecs/wire_values/runtime_imports_stay_embeddable.txt",
+]
