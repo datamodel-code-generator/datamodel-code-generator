@@ -18,7 +18,7 @@
   "signals": {},
   "facts": {},
   "baseline": {
-    "preset": "standard-py314-20261222",
+    "preset": "standard-py314-20261225",
     "family": "standard",
     "configured": false,
     "covers": []

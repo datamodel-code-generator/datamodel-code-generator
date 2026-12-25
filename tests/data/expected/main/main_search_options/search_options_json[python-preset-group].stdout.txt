@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--use-specialized-enum, --no-use-specialized-enum\n  category: Typing Customization\n  Use specialized Enum class (StrEnum, IntEnum). Requires --target-python-version 3.11+\n  pyproject.toml: use-specialized-enum\n  requires --target-python-version=3.11+\n    `--use-specialized-enum` requires `--target-python-version` 3.11 or higher.\n  preset standard: since 20260619; 20261222 sets True for Python 3.11+\n  preset practical: since 20260619; 20261222 sets True for Python 3.11+\n  recommender: not set by its rules (preset): Set by the dated presets for Python 3.11 and later; the recommendation starts from the preset.",
+  "content": "--use-specialized-enum, --no-use-specialized-enum\n  category: Typing Customization\n  Use specialized Enum class (StrEnum, IntEnum). Requires --target-python-version 3.11+\n  pyproject.toml: use-specialized-enum\n  requires --target-python-version=3.11+\n    `--use-specialized-enum` requires `--target-python-version` 3.11 or higher.\n  preset standard: since 20260619; 20261225 sets True for Python 3.11+\n  preset practical: since 20260619; 20261225 sets True for Python 3.11+\n  recommender: not set by its rules (preset): Set by the dated presets for Python 3.11 and later; the recommendation starts from the preset.",
   "query": "--use-specialized-enum",
   "items": [
     {
@@ -39,7 +39,7 @@
         {
           "kind": "standard",
           "first": "20260619",
-          "newest": "20261222",
+          "newest": "20261225",
           "groups": [
             {
               "title": "Python 3.11+ targets",
@@ -53,7 +53,7 @@
         {
           "kind": "practical",
           "first": "20260619",
-          "newest": "20261222",
+          "newest": "20261225",
           "groups": [
             {
               "title": "Python 3.11+ targets",

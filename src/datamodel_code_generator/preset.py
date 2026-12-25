@@ -412,6 +412,19 @@ class PresetName(str, Enum):
     PracticalPy31420261222 = "practical-py314-20261222"
     PracticalPy31520261222 = "practical-py315-20261222"
 
+    StandardPy31020261225 = "standard-py310-20261225"
+    StandardPy31120261225 = "standard-py311-20261225"
+    StandardPy31220261225 = "standard-py312-20261225"
+    StandardPy31320261225 = "standard-py313-20261225"
+    StandardPy31420261225 = "standard-py314-20261225"
+    StandardPy31520261225 = "standard-py315-20261225"
+    PracticalPy31020261225 = "practical-py310-20261225"
+    PracticalPy31120261225 = "practical-py311-20261225"
+    PracticalPy31220261225 = "practical-py312-20261225"
+    PracticalPy31320261225 = "practical-py313-20261225"
+    PracticalPy31420261225 = "practical-py314-20261225"
+    PracticalPy31520261225 = "practical-py315-20261225"
+
 
 @dataclass(frozen=True, slots=True)
 class PresetContext:
@@ -806,6 +819,7 @@ _PRACTICAL_EXTRA_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]]
     "20261216": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261217": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261222": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
+    "20261225": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
 }
 """The practical extras of the dates whose extras are not those of 20260619."""
 
@@ -1645,8 +1659,8 @@ _STANDARD_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]] = {
 
 
 def _chain_joined_dates(groups_by_date: dict[str, tuple[PresetOptionGroup, ...]]) -> None:
-    """Add to ``groups_by_date`` each later date a row joins: the groups of the date before it and the rows' own."""
-    for date in sorted({option.preset.date for option in _OPTIONS if option.preset is not None}):
+    """Add to ``groups_by_date`` each later date of a name: the groups of the date before and the joining rows' own."""
+    for date in sorted({name.value.rsplit("-", 1)[-1] for name in PresetName} - groups_by_date.keys()):
         groups_by_date[date] = (
             *tuple(groups_by_date.values())[-1],
             *_joined_groups(date, _RELEASED_JOIN_ORDER.get(date, ())),

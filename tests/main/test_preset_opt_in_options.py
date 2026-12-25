@@ -204,6 +204,9 @@ OPT_IN_OPTIONS_20261217: tuple[str, ...] = _argv(_added_options("20261216", "202
 OPT_IN_OPTIONS_20261222: tuple[str, ...] = _argv(_added_options("20261217", "20261222"))
 """The options the 20261222 presets set beyond the 20261217 presets, from the rows that join them."""
 
+OPT_IN_OPTIONS_20261225: tuple[str, ...] = _argv(_added_options("20261222", "20261225"))
+"""The options the 20261225 presets set beyond the 20261222 presets, from the rows that join them."""
+
 
 class CaseFile(TypedDict):
     """A case file: the option, its input under tests/data and the arguments of the two tests that generate it.
@@ -296,6 +299,7 @@ PRESET_RELEASES: dict[str, tuple[str, tuple[str, ...]]] = {
     "20261216": ("20261208", OPT_IN_OPTIONS_20261216),
     "20261217": ("20261216", OPT_IN_OPTIONS_20261217),
     "20261222": ("20261217", OPT_IN_OPTIONS_20261222),
+    "20261225": ("20261222", OPT_IN_OPTIONS_20261225),
 }
 """The preset before each dated preset and the options it adds to it."""
 

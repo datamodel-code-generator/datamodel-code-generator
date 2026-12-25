@@ -15,7 +15,7 @@ Schema  OpenAPI 3.1.0 (OpenAPI scopes: schemas)
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   1
 
-Start from  --preset standard-py314-20261222
+Start from  --preset standard-py314-20261225
   already sets --read-schema-version-per-document   [versions.read-per-document]
 
 Add  nothing on top of the preset
@@ -33,7 +33,7 @@ Optional (policy; not in the command)
       rejected
 
 Notes
-  - The counts that read a generation come from one with --preset standard-py314-20261222, as one of
+  - The counts that read a generation come from one with --preset standard-py314-20261225, as one of
     the configuration failed (Holder uses a $ref chain that loops back without reaching a schema,
     which Pydantic cannot build: B (ref_sibling_cycle_description.yaml#/components/schemas/B) -> A
     (ref_sibling_cycle_description.yaml#/components/schemas/A) -> B
@@ -41,10 +41,10 @@ Notes
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --input ref_sibling_cycle_description.yaml --preset standard-py314-20261222 --target-python-version 3.14
+  datamodel-codegen --input ref_sibling_cycle_description.yaml --preset standard-py314-20261225 --target-python-version 3.14
 
 pyproject.toml
   [tool.datamodel-codegen]
   input = "ref_sibling_cycle_description.yaml"
-  preset = "standard-py314-20261222"
+  preset = "standard-py314-20261225"
   target-python-version = "3.14"
