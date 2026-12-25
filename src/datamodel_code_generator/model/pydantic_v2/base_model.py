@@ -2637,7 +2637,8 @@ class _PydanticV2Model(DataModel):
     @property
     @override
     def refuses_other_keys(self) -> bool:
-        return self.applied_config()[0].get("extra") == "'forbid'"
+        config, known = self.applied_config()
+        return config.get("extra") == "'forbid'" and (known is None or "extra" in known)
 
     @abstractmethod
     def _applied_config(self, visiting: frozenset[int] = frozenset()) -> tuple[dict[str, str], frozenset[str] | None]:

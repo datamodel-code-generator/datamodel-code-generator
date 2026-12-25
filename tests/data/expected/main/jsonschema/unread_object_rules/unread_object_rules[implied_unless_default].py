@@ -100,6 +100,37 @@ class Extension(RootModel[Any]):
     root: Annotated[Any, Field(description='Any extension.')]
 
 
+class Ports(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    http: Annotated[int | None, Field(ge=1)] = None
+    https: Annotated[int | None, Field(ge=1)] = None
+
+
+class Claims(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    iss: str | None = None
+    x_tenant: Annotated[str | None, Field(alias='x-tenant')] = None
+
+
+class Audit(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    a: str | None = None
+
+
+class Owned(Closed, Audit):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+
 class Implied(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -117,3 +148,6 @@ class Implied(BaseModel):
         ClosedThenOpen | None, Field(alias='closedThenOpen')
     ] = None
     scores: dict[str, ScoresAdditionalProperty] | None = None
+    ports: Ports | None = None
+    claims: Claims | None = None
+    owned: Owned | None = None

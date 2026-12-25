@@ -239,10 +239,12 @@ def object_rules(
 ) -> tuple[SchemaLocation | None, dict[str, int]]:
     """Return where a schema is, with its property counts and, as a count no closed class passes, its key patterns.
 
-    A pattern counts where a validator reads its schema and ``additionalProperties`` does not imply it.
+    A pattern counts where a validator reads its schema and the type of the extra values does not imply it, and as a
+    count every class passes where the schema of a property it matches does not: the field reads that one alone.
     """
     limits = {"minProperties": source.minProperties, "maxProperties": source.maxProperties}
-    for schema in (source.patternProperties or {}).values():
+    extras = _schema_dump(typed_extra_field_schema(parser, source) or True)
+    for pattern, schema in (source.patternProperties or {}).items():
         if isinstance(schema, JsonSchemaObject) and all(
             _is_empty_property_schema(
                 part,
@@ -253,9 +255,14 @@ def object_rules(
             for part in iter_property_count_validation_sources(parser, schema, chained=True)
         ):
             continue
-        others = _schema_dump(source.additionalProperties or True)
-        if not _schema_implies(others, _schema_dump(schema), same_document=True):
-            limits["patternProperties"] = sys.maxsize
+        implies = partial(_schema_implies, other=_schema_dump(schema), same_document=True)
+        fields = [
+            _schema_dump(field) for name, field in (source.properties or {}).items() if _searches_any(pattern, (name,))
+        ]
+        if not all(map(implies, fields)):
+            limits["patternProperties"] = -1
+        elif not implies(extras):
+            limits.setdefault("patternProperties", sys.maxsize)
     return source.schema_location, {keyword: limit for keyword, limit in limits.items() if limit is not None}
 
 

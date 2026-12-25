@@ -2,7 +2,7 @@
 id = "name-unread-object-rules"
 category = "notice"
 title = "A warning names property counts and key patterns that the generated classes do not check"
-summary = "Pydantic v2 `BaseModel`, Pydantic v2 dataclass and `msgspec.Struct` output now warns when a class with fields leaves out a `minProperties`, `maxProperties` or `patternProperties` of its schema, so the class can accept values that the rule refuses. One line per run lists each keyword with its first three places and the number of the others. For `BaseModel` it also says that `--generate-schema-validators` checks the rules, some only in part. A rule that the class checks or cannot break is not named: a `minProperties` that the fields without a default reach, a `maxProperties` or a pattern that a closed class cannot break (the pattern has a warning of its own), or a pattern that `additionalProperties` already implies. A `dict` that checks its size is not named either. The generated code is the same as before. The line is a `UserWarning` like the other warnings about dropped constraints: `--disable-warnings` hides it, and a run that turns warnings into errors (`python -W error`) stops on it. With `--generate-schema-validators`, and for `dataclass` and `TypedDict` output, which check no constraint of a schema, nothing changes."
+summary = "Pydantic v2 `BaseModel`, Pydantic v2 dataclass and `msgspec.Struct` output now warns when a class with fields leaves out a `minProperties`, `maxProperties` or `patternProperties` of its schema, so the class can accept values that the rule refuses. One line per run lists each keyword with its first three places and the number of the others. For `BaseModel` it also says that `--generate-schema-validators` checks the rules, some only in part. A rule that the class checks or cannot break is not named: a `minProperties` that the fields without a default reach, a `maxProperties` that a closed class cannot break, or a pattern that the property schemas it matches already imply when the class is closed (its other keys have a warning of their own) or checks its extra values against an `additionalProperties` that implies the pattern too. A `dict` that checks its size is not named either. The generated code is the same as before. The line is a `UserWarning` like the other warnings about dropped constraints: `--disable-warnings` hides it, and a run that turns warnings into errors (`python -W error`) stops on it. With `--generate-schema-validators`, and for `dataclass` and `TypedDict` output, which check no constraint of a schema, nothing changes."
 refs = ["#8406", "#8409"]
 kind = "warning"
 action = "warn"
@@ -97,7 +97,9 @@ covers = [
     "main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden_by_base].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[implied].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied_msgspec].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_default].warnings.txt",
+    "main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_own_base].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[msgspec].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[msgspec_forbidden].warnings.txt",
     "main/jsonschema/unread_object_rules/unread_object_rules[preset].warnings.txt",
@@ -191,6 +193,7 @@ match = "added builtins\\.UserWarning: The generated models do not check these r
 
 [[change.cells]]
 input = [
+    "tests/data/jsonschema/additional_properties_value_constraints_annotated.json",
     "tests/data/jsonschema/inherited_property_overrides/parent_types.json",
     "tests/data/jsonschema/unread_object_rules_implied.json",
     "tests/data/jsonschema/x_python_type_every_object.json",

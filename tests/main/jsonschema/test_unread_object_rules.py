@@ -46,6 +46,13 @@ PRESET = ("--preset", "standard-py314-20261222")
         pytest.param(RULES, "typing.TypedDict", (), id="typed_dict"),
         pytest.param(IMPLIED, BASE_MODEL, PRESET, id="implied"),
         pytest.param(IMPLIED, BASE_MODEL, (*PRESET, "--use-default"), id="implied_unless_default"),
+        pytest.param(
+            IMPLIED,
+            BASE_MODEL,
+            (*PRESET, "--base-class-map", '{"Audit": "my_app.Audit"}'),
+            id="implied_unless_own_base",
+        ),
+        pytest.param(IMPLIED, "msgspec.Struct", (), id="implied_msgspec"),
         pytest.param(CONST, BASE_MODEL, (), id="const"),
         pytest.param(CONST, "pydantic_v2.dataclass", (), id="const_pydantic_dataclass"),
         pytest.param(CONST, "msgspec.Struct", (), id="const_msgspec"),
@@ -59,9 +66,10 @@ def test_unread_object_rules(
     """One line names the property counts and key patterns that no class checks, in the outputs that check constraints.
 
     A rule the class or a map checks or implies is not named: a required property implies a count of one unless its
-    default is kept, a class with a closed base is closed, and a pattern whose schema admits any value has no rule. A
-    class that --type-overrides replaces is the user's. The const of an array or object has the line that a const
-    no Literal holds has.
+    default is kept, a class with a closed base is closed unless a base of the user may open it, and a pattern whose
+    schema admits any value has no rule. A pattern is implied by the type of the extra values, which msgspec has not,
+    and by the schema of each property it matches. A class that --type-overrides replaces is the user's. The const of
+    an array or object has the line that a const no Literal holds has.
     """
     run_main_case(
         output_file,

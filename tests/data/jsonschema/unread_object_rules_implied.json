@@ -35,6 +35,15 @@
     },
     "scores": {
       "$ref": "#/definitions/Scores"
+    },
+    "ports": {
+      "$ref": "#/definitions/Ports"
+    },
+    "claims": {
+      "$ref": "#/definitions/Claims"
+    },
+    "owned": {
+      "$ref": "#/definitions/Owned"
     }
   },
   "definitions": {
@@ -196,6 +205,64 @@
       "description": "Any extension.",
       "additionalProperties": true,
       "additionalItems": true
+    },
+    "Ports": {
+      "type": "object",
+      "properties": {
+        "http": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "https": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "patternProperties": {
+        "^http": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Claims": {
+      "type": "object",
+      "properties": {
+        "iss": {
+          "type": "string"
+        },
+        "x-tenant": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Audit": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      }
+    },
+    "Owned": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Closed"
+        },
+        {
+          "$ref": "#/definitions/Audit"
+        },
+        {
+          "maxProperties": 2
+        }
+      ]
     }
   }
 }

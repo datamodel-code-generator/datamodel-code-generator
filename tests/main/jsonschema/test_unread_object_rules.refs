@@ -26,9 +26,13 @@ extra_forbidden	main/jsonschema/unread_object_rules/unread_object_rules[extra_fo
 extra_forbidden_by_base	main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden_by_base].py
 extra_forbidden_by_base	main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden_by_base].warnings.txt	= main/jsonschema/unread_object_rules/unread_object_rules[extra_forbidden].warnings.txt
 implied	main/jsonschema/unread_object_rules/unread_object_rules[implied].py
-implied	main/jsonschema/unread_object_rules/unread_object_rules[implied].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+implied	main/jsonschema/unread_object_rules/unread_object_rules[implied].warnings.txt
+implied_msgspec	main/jsonschema/unread_object_rules/unread_object_rules[implied_msgspec].py
+implied_msgspec	main/jsonschema/unread_object_rules/unread_object_rules[implied_msgspec].warnings.txt
 implied_unless_default	main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_default].py
 implied_unless_default	main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_default].warnings.txt
+implied_unless_own_base	main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_own_base].py
+implied_unless_own_base	main/jsonschema/unread_object_rules/unread_object_rules[implied_unless_own_base].warnings.txt
 msgspec	main/jsonschema/unread_object_rules/unread_object_rules[msgspec].py
 msgspec	main/jsonschema/unread_object_rules/unread_object_rules[msgspec].warnings.txt
 msgspec_forbidden	main/jsonschema/unread_object_rules/unread_object_rules[msgspec_forbidden].py
