@@ -714,6 +714,24 @@ quote = "Leave a union with a fixed tuple as written where msgspec refuses the t
 reason = "msgspec refuses these types; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_msgspec_untagged_union_warnings.py::test_msgspec_untagged_union_warnings"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Model", "model:NamedShape", "model:Small"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Small: its Struct types Moped, Scooter are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_untagged_union_warnings.py::test_msgspec_untagged_union_warnings"
+params = "tagged_unions"
+kind = "on-purpose"
+objects = ["model:Model", "model:NamedShape"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Model.alias: its Struct types Cat, Dog are not all tagged, and --use-msgspec-tagged-unions does not tag them all."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_msgspec_wide_int_enums.py::test_msgspec_wide_int_enums"
 params = "literal_all"
 kind = "on-purpose"

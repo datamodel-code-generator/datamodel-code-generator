@@ -198,6 +198,7 @@ if TYPE_CHECKING:
         SortedDataModels,
         _FinalizeState,
     )
+    from datamodel_code_generator.parser._tag_plan import UnionTagDecision
     from datamodel_code_generator.parser.generation import GenerationStore
     from datamodel_code_generator.reference import ModelResolver, ModelType, Reference
     from datamodel_code_generator.types import DataType
@@ -934,23 +935,38 @@ def _msgspec_refused_union_structs(
     return refusal
 
 
+def _tagged_unions_failure(
+    structs: Iterable[DataModel], unions: Mapping[int, UnionTagDecision], decision: UnionTagDecision | None
+) -> str | None:
+    """Return why ``--use-msgspec-tagged-unions`` leaves a struct of a discriminated union untagged, if it does.
+
+    A struct is tagged by any union of the schema, and by a tag field it inherits.
+    """
+    if decision is not None and decision.untagged_by_option is not None:
+        return f"cannot tag them: {decision.untagged_by_option}"
+    tag_fields = {id(tag_field) for site in unions.values() for tag_field in site.tagged_by_option}
+    if any(tag_fields.isdisjoint(map(id, struct.iter_all_fields())) for struct in structs):
+        return "does not tag them all"
+    return None
+
+
 def _msgspec_union_message(
-    name: str, refusal: _MsgspecRefusal, *, discriminated: bool, untagged_by_option: str | None = None
+    name: str, refusal: _MsgspecRefusal, *, discriminated: bool, option_failure: str | None = None
 ) -> str:
     """Describe a union of Struct types that msgspec refuses to decode.
 
     A discriminated union names ``--use-msgspec-tagged-unions`` only where the option tags it, else why it does not
-    (``UnionTagDecision.untagged_by_option``).
+    (``_tagged_unions_failure``).
     """
     structs, clash = refusal
     names = ", ".join(struct.class_name for struct in structs)
     union = f"the discriminated union {name}" if discriminated else f"the union {name}"
     if clash is not None:
         return f"msgspec cannot decode {union}: its Struct types {names} {clash}."
-    if discriminated and untagged_by_option is not None:
+    if option_failure is not None:
         return (
             f"msgspec cannot decode {union}: its Struct types {names} are not all tagged, and "
-            f"--use-msgspec-tagged-unions cannot tag them: {untagged_by_option}."
+            f"--use-msgspec-tagged-unions {option_failure}."
         )
     if discriminated:
         return (
@@ -2042,8 +2058,12 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
             discriminated = bool(field.extras.get("discriminator"))
             nested = [*field.data_type.all_data_types][::-1]
             refusal, clashes, kind_clashes = _msgspec_field_refusals(parser, nested)
+            decision = union_decisions.get(id(field))
             refused = bool(refusal[0]) and (
-                refusal[1] is not None or not (discriminated and parser.use_msgspec_tagged_unions)
+                refusal[1] is not None
+                or not parser.use_msgspec_tagged_unions
+                or decision is None
+                or decision.untagged_by_option is None
             )
             wide = _msgspec_wide_int(chain.from_iterable(data_type.literals for data_type in nested))
             if member is None and not refused and not clashes and not kind_clashes and wide is None:
@@ -2052,13 +2072,14 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
             if member is not None:
                 warn_as_parser_base(_msgspec_literal_member_message(name, member), UserWarning, stacklevel=2)
             if refused:
-                decision = union_decisions.get(id(field))
                 warn_as_parser_base(
                     _msgspec_union_message(
                         name,
                         refusal,
                         discriminated=discriminated,
-                        untagged_by_option=decision.untagged_by_option if decision is not None else None,
+                        option_failure=_tagged_unions_failure(refusal[0], union_decisions, decision)
+                        if discriminated
+                        else None,
                     ),
                     UserWarning,
                     stacklevel=2,
