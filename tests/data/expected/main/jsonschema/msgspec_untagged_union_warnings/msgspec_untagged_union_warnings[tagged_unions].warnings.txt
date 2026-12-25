@@ -1,0 +1,4 @@
+msgspec cannot decode the union NamedShape: its Struct types NamedShape2, NamedShape3 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions.
+msgspec cannot decode the discriminated union Model.alias: its Struct types Cat, Dog are not all tagged, and --use-msgspec-tagged-unions does not tag them all.
+msgspec cannot decode the discriminated union Model.nullable: its Struct types Car, Van are not all tagged, and --use-msgspec-tagged-unions does not tag them all.
+msgspec cannot decode the union Model.undiscriminated: its Struct types Card, Iban are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions.

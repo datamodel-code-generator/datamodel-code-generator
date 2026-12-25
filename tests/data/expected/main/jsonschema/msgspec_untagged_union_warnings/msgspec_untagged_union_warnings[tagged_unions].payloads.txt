@@ -1,0 +1,13 @@
+tagged {"kind": "sms", "phone": "1"}: schema accepts, model accepts
+tagged {"kind": "email", "address": "a"}: schema accepts, model accepts
+tagged {"kind": "sms", "phone": 1}: schema rejects, model rejects
+alias {"kind": "cat", "lives": 9}: schema accepts, model type refused by msgspec
+alias {"kind": "dog"}: schema accepts, model type refused by msgspec
+nullable {"kind": "car"}: schema accepts, model type refused by msgspec
+nullable {"kind": "van"}: schema accepts, model type refused by msgspec
+extended {"kind": "circle", "name": "a"}: schema accepts, model type refused by msgspec
+extended {"kind": "square"}: schema accepts, model type refused by msgspec
+nested {"kind": "truck", "axles": 3}: schema accepts, model accepts
+nested {"kind": "moped", "pedals": 2}: schema accepts, model accepts
+undiscriminated {"number": "1"}: schema accepts, model type refused by msgspec
+undiscriminated {"iban": "a"}: schema accepts, model type refused by msgspec

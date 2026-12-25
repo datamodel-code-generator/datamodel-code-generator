@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "tagged": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Sms"
+        },
+        {
+          "$ref": "#/$defs/Email"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "sms": "#/$defs/Sms",
+          "email": "#/$defs/Email"
+        }
+      }
+    },
+    "alias": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Feline"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "nullable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeCar"
+        },
+        {
+          "$ref": "#/$defs/Van"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "extended": {
+      "$ref": "#/$defs/NamedShape"
+    },
+    "nested": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Truck"
+        },
+        {
+          "$ref": "#/$defs/Small"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "truck": "#/$defs/Truck"
+        }
+      }
+    },
+    "animal": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Animal"
+        },
+        {
+          "$ref": "#/$defs/Hound"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "undiscriminated": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Card"
+        },
+        {
+          "$ref": "#/$defs/Iban"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Sms": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "sms"
+          ]
+        },
+        "phone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "phone"
+      ]
+    },
+    "Email": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "email"
+          ]
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "address"
+      ]
+    },
+    "Feline": {
+      "$ref": "#/$defs/Cat"
+    },
+    "Cat": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "cat"
+        },
+        "lives": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "dog"
+        },
+        "barks": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "MaybeCar": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Car"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Car": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "car"
+        },
+        "doors": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Van": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "van"
+        },
+        "load": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Shape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Square"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Circle": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "circle"
+        },
+        "radius": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Square": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "square"
+        },
+        "side": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "NamedShape": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Shape"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Truck": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "truck"
+          ]
+        },
+        "axles": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "axles"
+      ]
+    },
+    "Small": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Moped"
+        },
+        {
+          "$ref": "#/$defs/Scooter"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "moped": "#/$defs/Moped",
+          "scooter": "#/$defs/Scooter"
+        }
+      }
+    },
+    "Moped": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "moped"
+          ]
+        },
+        "pedals": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "pedals"
+      ]
+    },
+    "Scooter": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "scooter"
+          ]
+        },
+        "deck": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "deck"
+      ]
+    },
+    "Animal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Hound": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Animal"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scent": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Card": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "number"
+      ]
+    },
+    "Iban": {
+      "type": "object",
+      "properties": {
+        "iban": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "iban"
+      ]
+    }
+  }
+}

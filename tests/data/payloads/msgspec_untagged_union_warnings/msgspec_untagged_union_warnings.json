@@ -1,0 +1,60 @@
+{
+  "tagged": [
+    {
+      "kind": "sms",
+      "phone": "1"
+    },
+    {
+      "kind": "email",
+      "address": "a"
+    },
+    {
+      "kind": "sms",
+      "phone": 1
+    }
+  ],
+  "alias": [
+    {
+      "kind": "cat",
+      "lives": 9
+    },
+    {
+      "kind": "dog"
+    }
+  ],
+  "nullable": [
+    {
+      "kind": "car"
+    },
+    {
+      "kind": "van"
+    }
+  ],
+  "extended": [
+    {
+      "kind": "circle",
+      "name": "a"
+    },
+    {
+      "kind": "square"
+    }
+  ],
+  "nested": [
+    {
+      "kind": "truck",
+      "axles": 3
+    },
+    {
+      "kind": "moped",
+      "pedals": 2
+    }
+  ],
+  "undiscriminated": [
+    {
+      "number": "1"
+    },
+    {
+      "iban": "a"
+    }
+  ]
+}

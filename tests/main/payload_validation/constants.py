@@ -1023,6 +1023,7 @@ ROUND_TRIP_EXCLUDED_CASES: dict[str, str] = {
             "openapi/discriminator_optional_literal_nested.yaml::components.schemas.RootChoice",
             "openapi/discriminator_pattern_nested_choices.yaml::components.schemas.Outer",
             "openapi/variant_tag_values/nested_union_of_several_values.yaml::components.schemas.Pet",
+            "jsonschema/msgspec_untagged_union_warnings.json",
         ),
         "Pydantic warns while it dumps a discriminated union that lists a union root model as a variant "
         "(PydanticSerializationUnexpectedValue), which fails the run that turns warnings into errors (#7326)",
