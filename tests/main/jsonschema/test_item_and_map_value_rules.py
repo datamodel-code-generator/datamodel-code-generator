@@ -137,7 +137,8 @@ value have no field, so a rule is kept there only where the value gets a type of
 - A map that is an item or a map value keeps its `minProperties` and `maxProperties` beside `required` and, with
   `--use-single-dict-for-object-maps`, beside `patternProperties` or a null type.
 
-Such an object keeps its `dict` where the class would lose a check or a value, or could not be read:
+As any other class, it drops the keys that no property names, unless `--extra-fields` or `additionalProperties: true`
+keeps them. Such an object keeps its `dict` where the class would check less, refuse a valid value or could not be read:
 
 - If it also has `minProperties`, `maxProperties`, `propertyNames` or `patternProperties`, because no class checks the
   number or the names of its keys. If these are the only keywords beside `properties`, the object is a class with and
