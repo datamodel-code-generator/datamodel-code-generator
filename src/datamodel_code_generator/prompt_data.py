@@ -122,6 +122,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--keep-bases-of-typed-dicts-listed-before-their-parents": "Keep the generated bases of a TypedDict listed befo...",
     "--keep-constrained-map-roots-as-classes": "Keep the root model of a constrained object map a class under `--us...",
     "--keep-constrained-root-models-in-every-container": "Keep constrained root models named in every container of ...",
+    "--keep-constraints-of-items-and-map-values": "Keep the rules of array items and map values that a property of ...",
     "--keep-content-parameter-refs": "Type a parameter whose content media schema is a `$ref` by the model the `$re...",
     "--keep-defaults-of-inherited-required-fields": "Keep under `--use-default` the default of a property only an i...",
     "--keep-discriminators-on-collapsed-root-models": "Keep the discriminator of a discriminated union root model w...",

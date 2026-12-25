@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "contact": {"$ref": "#/$defs/PlainContact"},
+    "email": {"type": "object", "properties": {"to": {"type": "string"}}, "maxItems": 3},
+    "emails": {
+      "type": "array",
+      "items": {"type": "object", "properties": {"to": {"type": "string"}}, "maxItems": 3}
+    },
+    "sources": {
+      "type": "array",
+      "items": {"type": ["object", "string"], "properties": {"path": {"type": "string"}}, "minLength": 1}
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "properties": {"run": {"type": "string"}},
+        "anyOf": [{"type": "string"}, {"type": "object"}],
+        "minLength": 2
+      }
+    },
+    "position": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "string"},
+        {"type": "object", "properties": {"line": {"type": "integer"}}, "maxLength": 1}
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "untyped": {"type": "array", "items": {"properties": {"id": {"type": "string"}}, "minLength": 1}},
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"text": {"type": "string"}},
+        "additionalProperties": {"type": "string"},
+        "minProperties": 1,
+        "maxLength": 1
+      }
+    },
+    "named_definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"text": {"type": "string"}},
+        "propertyNames": {"pattern": "^[a-z]+$"},
+        "maxLength": 1
+      }
+    },
+    "names_or_contacts": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {"type": "string"},
+          {"type": "object", "properties": {"name": {"type": "string"}}},
+          {"type": "object", "properties": {"phone": {"type": "string"}}, "required": ["phone"]}
+        ],
+        "minLength": 2
+      }
+    },
+    "label": {
+      "type": "object",
+      "patternProperties": {"^[a-z]+$": {"type": "string"}},
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "patternProperties": {"^[a-z]+$": {"type": "string"}},
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1
+      }
+    },
+    "labels_by_name": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "patternProperties": {"^[a-z]+$": {"type": "string"}},
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "untyped_labels": {
+      "type": "array",
+      "items": {
+        "patternProperties": {"^[a-z]+$": {"type": "string"}},
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["team"],
+        "additionalProperties": {"type": "string"},
+        "minProperties": 2
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {"type": ["object", "null"], "additionalProperties": {"type": "integer"}, "minProperties": 1}
+    },
+    "limits_by_name": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "additionalProperties": {"type": "integer"},
+        "minProperties": 1
+      }
+    },
+    "host": {"type": "string", "format": "hostname"},
+    "hosts": {"type": "array", "items": {"type": "string", "format": "hostname"}},
+    "hosts_by_zone": {"type": "object", "additionalProperties": {"type": "string", "format": "hostname"}},
+    "host_and_port": {
+      "type": "array",
+      "prefixItems": [{"type": "string", "format": "hostname"}, {"type": "integer"}],
+      "items": false,
+      "minItems": 2
+    },
+    "host_or_port": {"anyOf": [{"type": "string", "format": "hostname"}, {"type": "integer"}]},
+    "names_or_maps": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object"}], "minLength": 1}},
+    "maps_or_states": {
+      "type": "array",
+      "items": {"anyOf": [{"type": "object"}, {"type": "string", "enum": ["on", "off"]}], "minLength": 1}
+    },
+    "hosts_or_contacts": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {"type": "string", "format": "hostname"},
+          {"type": "object", "properties": {"name": {"type": "string"}}}
+        ],
+        "maxLength": 9
+      }
+    },
+    "flags_or_contacts": {
+      "type": "array",
+      "items": {
+        "anyOf": [{"type": "boolean"}, {"type": "object", "properties": {"name": {"type": "string"}}}],
+        "minLength": 2
+      }
+    },
+    "names_or_rooms": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {"$ref": "#/$defs/NameOrMap"},
+          {"type": "object", "properties": {"floor": {"type": "integer"}}, "required": ["floor"], "maxItems": 2}
+        ]
+      }
+    },
+    "host_or_address": {"anyOf": [{"type": "string", "format": "hostname"}, {"type": "string", "format": "ipv4"}]},
+    "hosts_or_null": {"type": "array", "items": {"type": ["string", "null"], "format": "hostname"}},
+    "ids": {"type": "array", "items": {"type": "string", "format": "hostname", "customTypePath": "uuid.UUID"}}
+  },
+  "$defs": {
+    "NameOrMap": {"anyOf": [{"type": "string"}, {"type": "object"}]},
+    "PlainContact": {"type": "object", "properties": {"name": {"type": "string"}}}
+  }
+}

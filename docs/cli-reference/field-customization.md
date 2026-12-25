@@ -18,6 +18,7 @@
 | [`--field-type-collision-strategy`](#field-type-collision-strategy) | Rename type class instead of field when names collide (Pydan... |
 | [`--infer-union-discriminators`](#infer-union-discriminators) | Write a oneOf or anyOf whose branches each pin a tag as a di... |
 | [`--infer-union-variant-names`](#infer-union-variant-names) | Name inline oneOf/anyOf branch models after the value of the... |
+| [`--keep-constraints-of-items-and-map-values`](#keep-constraints-of-items-and-map-values) | Keep the rules of array items and map values that a property... |
 | [`--keep-string-keywords-beside-formats`](#keep-string-keywords-beside-formats) | Keep the string keywords beside a format Pydantic writes as ... |
 | [`--merge-shared-variant-tags`](#merge-shared-variant-tags) | Give a variant that discriminated unions tag differently eve... |
 | [`--name-allof-union-members-after-branches`](#name-allof-union-members-after-branches) | Name the classes an allOf gives the branches of a oneOf or a... |
@@ -2447,6 +2448,152 @@ Existing generated output is preserved unless this option is enabled.
 
         class WebhookEnvelope(BaseModel):
             event: Event | Event1
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--keep-constraints-of-items-and-map-values` {#keep-constraints-of-items-and-map-values}
+
+Keep the rules of array items and map values that a property of the same schema keeps.
+
+A property writes its rules on its field. An array item, a tuple member, a member of an `anyOf` or `oneOf` and a map
+value have no field, so a rule is kept there only where the value gets a type of its own. With this option:
+
+- With `--field-constraints`, an object with `properties` beside a keyword that does not constrain objects, such as
+  `minLength` or `maxItems`, is its class there, not a `dict[str, Any]`, and so is the object of a type list or a union.
+- With `--field-constraints`, `format: hostname` is checked by the pattern that a property has. The string is then a
+  root model, as one with a `pattern` is, unless root models are collapsed. In a union with another string format or an
+  enum, a text that the other member admits can be read as that member, such as an `AnyUrl` where it was a `str`.
+- A map that is an item or a map value keeps its `minProperties` and `maxProperties` beside `required` and, with
+  `--use-single-dict-for-object-maps`, beside `patternProperties` or a null type.
+
+Such an object keeps its `dict` where the class would lose a check or a value, or could not be read:
+
+- If it also has `minProperties`, `maxProperties`, `propertyNames` or `patternProperties`, because no class checks the
+  number or the names of its keys. If these are the only keywords beside `properties`, the object is a class with and
+  without this option, and they are not checked.
+- In a union with a keyword beside it, unless every other member is a string, a number or null without a rule of its
+  own, or an object that can be its class too. Pydantic raises `TypeError` where such a keyword meets a class.
+- If the `dict` checks the values of the keys that `properties` does not name, as with
+  `--use-typed-nullable-map-values`, and the class does not. A msgspec class, a dataclass and a class under
+  `--extra-fields ignore` check none. A `TypedDict` checks them if it is closed and they are no objects or arrays.
+- If it has the `nullable: true` of OpenAPI 3.0 and `--strict-nullable` is off, because the class would refuse null.
+- In a union with another object in msgspec, which cannot decode such a union of classes.
+
+A map that is a member of an `anyOf` or `oneOf` still loses its counts. msgspec checks no rule of a union of several
+strings, or of the positions of a `prefixItems` written as a list, that not all of them share. The pattern of a hostname
+is such a rule, so the rules of the strings beside it are left out too, with a warning.
+
+The option is on in the presets dated 20261225. Without it the output is unchanged, as in 0.116.0.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input service.json --output-model-type pydantic_v2.BaseModel --field-constraints --use-annotated --use-single-dict-for-object-maps --enum-field-as-literal all --keep-constraints-of-items-and-map-values # (1)!
+    ```
+
+    1. :material-arrow-left: `--keep-constraints-of-items-and-map-values` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Service",
+      "type": "object",
+      "properties": {
+        "emails": {
+          "type": "array",
+          "items": {"type": "object", "properties": {"to": {"type": "string"}}, "maxItems": 3}
+        },
+        "labels": {
+          "type": "array",
+          "items": {"type": "object", "patternProperties": {"^[a-z]+$": {"type": "string"}}, "minProperties": 1}
+        },
+        "hosts": {"type": "object", "additionalProperties": {"type": "string", "format": "hostname"}}
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  service.json
+
+        from __future__ import annotations
+
+        from typing import Annotated
+
+        from pydantic import BaseModel, Field, StringConstraints
+        from typing_extensions import TypeAliasType
+
+
+        class Email(BaseModel):
+            to: str | None = None
+
+
+        Label = TypeAliasType(
+            "Label",
+            Annotated[
+                dict[Annotated[str, StringConstraints(pattern=r'^[a-z]+$')], str],
+                Field(min_length=1),
+            ],
+        )
+
+
+        HostsAdditionalProperty = TypeAliasType(
+            "HostsAdditionalProperty",
+            Annotated[
+                str,
+                Field(
+                    pattern='^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])\\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\\-]{0,61}[A-Za-z0-9])$'
+                ),
+            ],
+        )
+
+
+        class Service(BaseModel):
+            emails: list[Email] | None = None
+            labels: list[Label] | None = None
+            hosts: dict[str, HostsAdditionalProperty] | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  service.json
+
+        from __future__ import annotations
+
+        from typing import Annotated, Any
+
+        from pydantic import BaseModel, RootModel, StringConstraints
+
+
+        class Email(RootModel[dict[str, Any]]):
+            root: dict[str, Any]
+
+
+        class Service(BaseModel):
+            emails: list[Email] | None = None
+            labels: (
+                list[dict[Annotated[str, StringConstraints(pattern=r'^[a-z]+$')], str]] | None
+            ) = None
+            hosts: dict[str, str] | None = None
         ```
 
         <!-- fmt: on -->

@@ -1,0 +1,2 @@
+{"emails": [null]}: released accepts, kept accepts
+{"emails": [{"to": 1}]}: released accepts, kept rejects

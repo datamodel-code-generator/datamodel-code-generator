@@ -242,6 +242,10 @@ class AllOfValuesHost(LightweightTypesHost, SitesHost, Protocol):
         """The root model type of the output."""
 
     @property
+    def use_closed_typed_dict(self) -> bool:
+        """Whether TypedDict models are closed (``--use-closed-typed-dict``)."""
+
+    @property
     def _null_mode(self) -> NullMode:
         """The options that change how parse sites read null (``parser/_null_facts.py``)."""
 

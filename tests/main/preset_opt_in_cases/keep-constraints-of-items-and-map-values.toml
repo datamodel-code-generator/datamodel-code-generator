@@ -1,0 +1,5 @@
+option = "--keep-constraints-of-items-and-map-values"
+input = "jsonschema/item_and_map_value_rules/service.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

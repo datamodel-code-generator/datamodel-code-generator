@@ -1,0 +1,3 @@
+[
+  "/groups/0 minProperties {}: invalid, model accepts"
+]

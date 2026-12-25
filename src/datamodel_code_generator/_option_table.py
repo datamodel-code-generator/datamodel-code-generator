@@ -1540,6 +1540,24 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         (Section.TYPING, _C.FIELD),
+        "--keep-constraints-of-items-and-map-values",
+        help="Give an array item, a tuple member, a map value and a member of an `anyOf` or `oneOf` the rules that "
+        "a property of the same schema gets. With --field-constraints an object with `properties` beside a keyword "
+        "such as minLength or maxItems is its class there instead of a `dict[str, Any]`, unless the class would "
+        "lose a check or a value that the dict has, and `format: hostname` is checked by its pattern: the string "
+        "becomes a root model, as one with a `pattern` does, and in a union a text that another format or an enum "
+        "admits can become that type. A map that is an item or a map value keeps its minProperties and "
+        "maxProperties beside `required` and, with --use-single-dict-for-object-maps, `patternProperties` or a "
+        "null type. Without it these places lose such rules, as in 0.116.0",
+        preset=PresetJoin(
+            "20261225",
+            {"keep_constraints_of_items_and_map_values": True},
+            title="Constraints of items and map values kept",
+            description="An array item, a tuple member, a union member or a map value gets the rules its property has.",
+        ),
+    ),
+    toggle(
+        (Section.TYPING, _C.FIELD),
         "--read-object-keywords-by-type",
         help="Read the keywords that constrain objects only (properties, patternProperties, additionalProperties, "
         "propertyNames, unevaluatedProperties, required, minProperties, maxProperties) beside an `anyOf` or `oneOf` as "

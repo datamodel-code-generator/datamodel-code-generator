@@ -1882,6 +1882,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "omit_redundant_constraints",
         "read_length_keywords_by_type",
         "keep_string_keywords_beside_formats",
+        "keep_constraints_of_items_and_map_values",
         "read_object_keywords_by_type",
         "read_msgspec_union_bounds_exactly",
         "use_site_models_for_constrained_refs",

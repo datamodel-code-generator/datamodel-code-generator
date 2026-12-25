@@ -213,10 +213,6 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
         """Whether dots in schema names make modules."""
 
     @property
-    def use_closed_typed_dict(self) -> bool:
-        """Whether TypedDict models are closed (``--use-closed-typed-dict``)."""
-
-    @property
     def use_schema_description(self) -> bool:
         """Whether a schema's description becomes its model's docstring."""
 
@@ -1029,7 +1025,7 @@ def type_names_rw_variant(parser: RwSplitHost, reference: Reference, suffix: Lit
     return True
 
 
-def writes_extra_items_type(parser: RwSplitHost) -> bool:
+def writes_extra_items_type(parser: AllOfValuesHost) -> bool:
     """Return whether TypedDict writes the type of additional properties as extra_items, under --use-closed-typed-dict.
 
     That type is the lightweight type of additionalProperties (``_build_lightweight_type``), which names models

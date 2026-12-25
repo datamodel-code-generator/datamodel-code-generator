@@ -3140,7 +3140,8 @@ def record_model_placement(
 
     Typed map values move other models only through a module of their own, an internal module of an import
     cycle, or a module shared by reused models, and keep a model only as a nullable map they make recursive,
-    which ``--collapse-root-models`` would otherwise collapse.
+    which ``--collapse-root-models`` would otherwise collapse. A map that holds its counts is never collapsed, so with
+    ``--keep-constraints-of-items-and-map-values`` it is not recorded as one of these.
     """
     if not (parser.typed_nullable_maps or parser.run_context.untyped_nullable_maps):
         return

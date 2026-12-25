@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "hosts": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "format": "hostname"},
+      "required": ["primary"]
+    },
+    "teams": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"type": "string"},
+        "required": ["lead"],
+        "minProperties": 2
+      },
+      "required": ["main"]
+    },
+    "tree": {"$ref": "#/$defs/Tree"},
+    "folder": {"$ref": "#/$defs/Folder"},
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["team"],
+        "additionalProperties": {"type": "string"},
+        "minProperties": 2
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {"type": ["object", "null"], "additionalProperties": {"type": "integer"}, "minProperties": 1}
+    },
+    "labels": {
+      "type": "array",
+      "items": {"type": "object", "patternProperties": {"^[a-z]+$": {"type": "string"}}, "minProperties": 1}
+    }
+  },
+  "$defs": {
+    "Tree": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Tree"}},
+    "Folder": {
+      "type": "object",
+      "properties": {
+        "trees": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Tree"}, "required": ["root"]}
+      }
+    }
+  }
+}

@@ -114,6 +114,7 @@ from datamodel_code_generator.parser._schema_reading import (
     _schema_implies,
 )
 from datamodel_code_generator.parser._site import reads_ref_siblings
+from datamodel_code_generator.parser._type_overrides import _held_model
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import SchemaLocation, location_of
@@ -1154,9 +1155,19 @@ def join_base_rules(parser: SchemaValidatorsHost, modules: Sequence[Sequence[Dat
         store.add_model_import(model, IMPORT_CLASSVAR)
 
 
-def _holds_models(data_type: DataType | None) -> bool:
-    """Return whether ``data_type``, the type of a holder's field, refers to a class, whatever composed it."""
-    return data_type is not None and any(member.reference for member in data_type.all_data_types)
+def _holds_models(parser: SchemaValidatorsHost, data_type: DataType | None, seen: frozenset[int] = frozenset()) -> bool:
+    """Return whether ``data_type``, the type of a holder's field, refers to a class, whatever composed it.
+
+    A type alias or root model counts as one, but ``--keep-constraints-of-items-and-map-values``, which writes some for
+    the values of a map, reads the type it holds: a string or a map takes no field names.
+    """
+    return data_type is not None and any(
+        not parser.config.keep_constraints_of_items_and_map_values
+        or (held := _held_model(member)) is None
+        or (id(held) not in seen and _holds_models(parser, held.fields[0].data_type, seen | {id(held)}))
+        for member in data_type.all_data_types
+        if member.reference
+    )
 
 
 def _map_owners(
@@ -1630,7 +1641,7 @@ def add_path_rules_validator(
             owned_paths,
             RuleScope(
                 get_input_names_by_property(parser, fields, base_classes),
-                holds_models=_holds_models(root_type),
+                holds_models=_holds_models(parser, root_type),
                 at_root=True,
                 type_only=type_only,
             ),
@@ -1665,7 +1676,7 @@ def add_path_rules_validator(
                         owned_paths,
                         RuleScope(
                             get_data_type_property_input_names(field.data_type) if field is not None else None,
-                            holds_models=_holds_models(field.data_type if field is not None else None),
+                            holds_models=_holds_models(parser, field.data_type if field is not None else None),
                         ),
                     )
             if overrides := source.python_field_overrides:

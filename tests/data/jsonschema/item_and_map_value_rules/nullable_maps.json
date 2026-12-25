@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "labels": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/Name"}},
+    "groups": {
+      "type": "array",
+      "items": {"type": ["object", "null"], "additionalProperties": {"type": "string"}, "minProperties": 1}
+    }
+  },
+  "$defs": {"Name": {"type": "string", "minLength": 2}}
+}

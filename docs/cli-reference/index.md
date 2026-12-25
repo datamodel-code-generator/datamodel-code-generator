@@ -10,7 +10,7 @@ This documentation is auto-generated from test cases.
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 73 | Type annotation and import behavior |
-| 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
+| 🏷️ [Field Customization](field-customization.md) | 49 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 31 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
@@ -278,6 +278,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--keep-bases-of-typed-dicts-listed-before-their-parents`](model-customization.md#keep-bases-of-typed-dicts-listed-before-their-parents)
 - [`--keep-constrained-map-roots-as-classes`](typing-customization.md#keep-constrained-map-roots-as-classes)
 - [`--keep-constrained-root-models-in-every-container`](model-customization.md#keep-constrained-root-models-in-every-container)
+- [`--keep-constraints-of-items-and-map-values`](field-customization.md#keep-constraints-of-items-and-map-values)
 - [`--keep-content-parameter-refs`](openapi-only-options.md#keep-content-parameter-refs)
 - [`--keep-defaults-of-inherited-required-fields`](model-customization.md#keep-defaults-of-inherited-required-fields)
 - [`--keep-discriminators-on-collapsed-root-models`](model-customization.md#keep-discriminators-on-collapsed-root-models)

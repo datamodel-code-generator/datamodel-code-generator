@@ -482,6 +482,23 @@ Typing customization:
                         without it the map root stays an alias (`Labels =
                         RootModel[dict[str, str]]`) that drops them, as in
                         0.104.0 (Pydantic v2 only)
+  --keep-constraints-of-items-and-map-values, --no-keep-constraints-of-items-and-map-values
+                        Give an array item, a tuple member, a map value and a
+                        member of an `anyOf` or `oneOf` the rules that a
+                        property of the same schema gets. With --field-
+                        constraints an object with `properties` beside a
+                        keyword such as minLength or maxItems is its class
+                        there instead of a `dict[str, Any]`, unless the class
+                        would lose a check or a value that the dict has, and
+                        `format: hostname` is checked by its pattern: the
+                        string becomes a root model, as one with a `pattern`
+                        does, and in a union a text that another format or an
+                        enum admits can become that type. A map that is an
+                        item or a map value keeps its minProperties and
+                        maxProperties beside `required` and, with --use-
+                        single-dict-for-object-maps, `patternProperties` or a
+                        null type. Without it these places lose such rules, as
+                        in 0.116.0
   --keep-enum-member-values, --no-keep-enum-member-values
                         Write an enum as a plain Enum where the value base of
                         --use-specialized-enum or --use-subclass-enum would

@@ -571,13 +571,13 @@ def _update_false_schema_refs(
     return false_schema_refs
 
 
-def _is_counted_map(item: JsonSchemaObject) -> bool:
+def _is_counted_map(parser: JsonSchemaParser, item: JsonSchemaObject) -> bool:
     """Return whether a schema is a map whose property counts the type alias of a nested site holds.
 
-    An object or a ``propertyNames`` schema that no array type joins; ``has_effective_constraints`` gives the counts
-    and leaves out one with properties, pattern properties or required names, which a model or a union of maps types.
+    A map (``is_map``) that no array type joins; ``has_effective_constraints`` gives the counts and leaves out one that
+    a model or a union of maps types.
     """
-    return (item.is_object or item.propertyNames is not None) and not item.is_array
+    return _value_keywords.is_map(parser, item) and not item.is_array
 
 
 _EXTERNAL_REF_MAPPING_IMPORT = ImportProducer("external-ref-mapping")
@@ -6520,7 +6520,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             and not _value_keywords.literals_type_item(self, item)
             and (
                 self._has_materialized_container_constraints(item)
-                or (item.has_constraint and (parent.has_constraint or self.field_constraints))
+                or (
+                    _object_maps.item_declares_rules(self, item, parent)
+                    and (parent.has_constraint or self.field_constraints)
+                )
             )
         )
 
@@ -6538,7 +6541,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         alike, which no output writes elsewhere at such a site, also under --field-constraints.
         """
         return bool(
-            ((item.is_array and not self.field_constraints) or _is_counted_map(item))
+            ((item.is_array and not self.field_constraints) or _is_counted_map(self, item))
             and self._output_model_context.supports_internal_annotated_constraints
             and not item.enum
             and not self._get_array_union_non_array_types(item)
@@ -6554,7 +6557,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         return (
             site.parent is not None
-            and (site.parent.is_array or not _is_counted_map(site.obj))
+            and (site.parent.is_array or not _is_counted_map(self, site.obj))
             and self._writes_item_counts_on_alias(site.obj)
         )
 
@@ -7603,7 +7606,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 reference = self.model_resolver.add(
                     path, self._apply_title_as_name(name, obj), loaded=True, class_name=True
                 )
-                self.typed_nullable_map_reference_ids.add(model_key_of(reference))
+                keeps_rules = self.config.keep_constraints_of_items_and_map_values
+                if not (keeps_rules and _value_keywords.has_effective_constraints(self, obj)):
+                    self.typed_nullable_map_reference_ids.add(model_key_of(reference))
                 data_type = self._parse_object_map(name, obj, path, path, typed_values=typed_values)
             case "type" | "const":
                 if preserve_constraints and effective_use_annotated:

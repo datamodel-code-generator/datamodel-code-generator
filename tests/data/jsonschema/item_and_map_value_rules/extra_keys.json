@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": ["object", "string"],
+        "properties": {"path": {"type": "string"}},
+        "additionalProperties": {"type": "string"},
+        "minLength": 1
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": ["object", "string"],
+        "properties": {"path": {"type": "string"}},
+        "additionalProperties": {"description": "Read by the plugin."},
+        "minLength": 1
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": ["object", "string"],
+        "properties": {"build": {"type": "object"}},
+        "additionalProperties": {"type": "object", "properties": {"run": {"type": "string"}}, "required": ["run"]},
+        "minLength": 1
+      }
+    },
+    "limits": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "string", "format": "hostname"},
+      "minProperties": 1
+    }
+  }
+}

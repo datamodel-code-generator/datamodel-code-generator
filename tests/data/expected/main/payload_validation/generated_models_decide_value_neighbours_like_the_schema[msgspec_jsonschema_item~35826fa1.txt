@@ -1,0 +1,3 @@
+[
+  "/limits minProperties {}: invalid, model accepts"
+]

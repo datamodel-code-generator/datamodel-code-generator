@@ -862,6 +862,21 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--keep-null-of-nullable-items",
     ),
     LegacyRow(
+        "legacy-item-rules-by-value-keyword",
+        (
+            "without `--keep-constraints-of-items-and-map-values`, or without `--field-constraints`, any value keyword "
+            "of an array item, a tuple member or a union branch types it by a root model, which reads no `properties`, "
+            "so an object that has some is a `dict[str, Any]` there and a class at a property (#6852), and "
+            "`format: hostname`, which a property checks by its pattern, is a plain `str` (#8410) "
+            "(`parser/_object_maps.py:item_declares_rules`)"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/item_and_map_value_rules/sites.json --input-file-type jsonschema "
+            "--field-constraints --formatters builtin"
+        ),
+        option="--keep-constraints-of-items-and-map-values",
+    ),
+    LegacyRow(
         "legacy-mixed-union-key-root-models",
         (
             "without `--use-root-types-for-mixed-union-map-keys`, a map key that is a union with a member that is "

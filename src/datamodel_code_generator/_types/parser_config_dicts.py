@@ -149,6 +149,7 @@ class ConfigFieldsDict(TypedDict):
     read_allof_sites_by_their_schema: NotRequired[bool]
     read_nullable_beside_type_list: NotRequired[bool]
     keep_null_of_nullable_items: NotRequired[bool]
+    keep_constraints_of_items_and_map_values: NotRequired[bool]
     keep_field_defaults_off_branch_roots: NotRequired[bool]
     keep_enum_member_values: NotRequired[bool]
     set_default_enum_member: NotRequired[bool]
