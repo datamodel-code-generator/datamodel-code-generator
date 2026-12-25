@@ -60,6 +60,7 @@ from datamodel_code_generator.model.base import (
     ConstraintsBase,
     DataModel,
     _default_named_types,
+    _distinct_base_classes,
     _effective_field_owners,
     _field_source_name,
     _find_base_classes,
@@ -805,7 +806,7 @@ def _distinct_bases(host: GraphBuilderHost, base_dedup: BaseDedup, model: DataMo
             child,
             {f"{base.module_name}.{base.type_hint}": base for base in bases}.values()
             if base_dedup == "by-type-hint"
-            else {id(base.reference): base for base in bases}.values(),
+            else _distinct_base_classes(child),
         )
 
 

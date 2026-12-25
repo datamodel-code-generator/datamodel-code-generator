@@ -1,0 +1,72 @@
+[[change]]
+id = "name-each-base-of-a-class-once"
+category = "crash-fix"
+title = "An allOf of a union and one of its classes is generated"
+summary = "A schema that narrows a union to one of its classes gave a class the same base twice: an `allOf` with a `$ref` to a union (`Animal`, an `anyOf` or `oneOf` of `Cat` and `Dog`) and a `$ref` to `Dog`, in a property or in the items of an array. This also happened with the two in the other order, with a description or `required` beside them, with several unions, and with a nullable `Dog`. Pydantic and dataclass output stopped with \"has inconsistent method resolution order for generated bases\", and a msgspec module failed on import with `duplicate base class Dog`. The class for the `Dog` branch is now `class Pet2(Dog)`, so the field takes a dog and refuses a cat that is not also a dog. `--read-allof-sites-by-their-schema` also stopped where a subclass declares the items of an inherited list again as one nullable class of their union; it generates that list again. With TypedDict the class was written as `class Pet2(Dog, Dog)`, which Python runs, but type checkers refuse it and so does Pydantic's `TypeAdapter`; it is `class Pet2(Dog)` now, which both take, and it keeps its name. `--reuse-model` with `--reuse-scope tree` can also give two bases of a class one class: where `A` and `B` are equal, TypedDict wrote `class C(B, B)` for an `allOf` of both and writes `class C(B)` now. A class that `--type-overrides` imports is named once in the same way."
+refs = ["#8528", "#8524"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/allof_union_object_branches/bases_once_after_every_module[msgspec-preset].py",
+    "main/jsonschema/allof_union_object_branches/bases_once_after_every_module[typed-dict-preset].py",
+    "main/jsonschema/allof_union_object_branches/bases_once_after_every_module[typed-dict-reuse].py",
+    "main/jsonschema/allof_union_object_branches/items_redeclared_as_one_class_of_their_union[cat].py",
+    "main/jsonschema/allof_union_object_branches/items_redeclared_as_one_class_of_their_union[null].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_a_root_model[alias-off].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_a_root_model[alias-preset].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_a_root_model[map-off].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_a_root_model[map-preset].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-and-required-dataclass].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-and-required-msgspec].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-and-required-pydantic].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-and-required-typed-dict].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-dataclass].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-msgspec].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-pydantic].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_class[class-typed-dict].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_imported_class.py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_nullable_class[cat-off].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_nullable_class[cat-sites].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_nullable_class[null-off].py",
+    "main/jsonschema/allof_union_object_branches/union_beside_its_nullable_class[null-sites].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-class-and-subclass].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-described].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-item-null].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-item].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-reversed-null].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-reversed].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[off-two-unions].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-class-and-subclass].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-described].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-item-null].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-item].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-reversed-null].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-reversed].py",
+    "main/jsonschema/allof_union_object_branches/unions_beside_their_classes[preset-two-unions].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_union_beside_its_class.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_unions_beside_their_classes.json~36283804].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_union_~30bb4f85.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_union_~43d0c560.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_union_~5989c366.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_union_~857f1eef.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_union_beside_its_class.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_unions_beside_their_classes.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_union_besi~0111579b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_union_besi~6b61808a.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_union_besi~e1e449b2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_union_besi~f2aae06d.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_union_beside_its_class.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/allof_site_forms",
+    "tests/data/jsonschema/allof_site_forms/children.json",
+    "tests/data/jsonschema/allof_union_beside_its_class.json",
+    "tests/data/jsonschema/allof_union_required_beside_its_class.json",
+    "tests/data/jsonschema/allof_unions_beside_their_classes.json",
+    "tests/data/openapi/allof_union_beside_its_class.yaml",
+]
+backends = "*"
+options = "*"

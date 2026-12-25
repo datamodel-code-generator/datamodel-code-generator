@@ -569,6 +569,7 @@ the site does not read.
 | Pass (`parser/_passes/`) | Changes |
 | --- | --- |
 | `tag_fields_of_tagged_bases` (`parser/_passes/cross_module.py`, msgspec; decided by `iter_struct_tag_decisions` of `parser/_tag_plan.py`) | tags structs that inherit a tagged base (the tag field becomes a ClassVar) or opts them out, and opts out the structs whose tag field a base keeps as a field (their tag field is a typed field again) |
+| `flatten_conflicting_final_layouts` (`parser/_passes/cross_module.py`) | the bases of a class, each named once at its first place (`model/base.py:_distinct_base_classes`): an allOf of a union and of one of its classes names that class twice, and reuse or an import can give two bases one class; then (msgspec; decided by `model/msgspec.py:Struct.flatten_conflicting_base_layouts`) a struct whose bases still conflict declares their fields itself |
 | `flatten_narrowed_inherited_fields` (`parser/_passes/cross_module.py`, TypedDict; decided by `model/typed_dict.py:TypedDict._declares_inherited_fields`) | a TypedDict whose key declares a key of a generated base with another type, requiredness or `ReadOnly`, which a type checker holds a subclass to, declares every key of its bases and takes its configured base classes instead (`flatten_base_layouts`), bases first, importing the models of other modules that the copied keys name; one that a base the generator does not write (a stand-in, a type override, another configured class) reaches keeps its bases. A functional TypedDict, which writes no base, declares the keys of its generated bases the same way |
 | `write_enum_member_tags_as_values` (`parser/_passes/cross_module.py`, msgspec) | types the tag field of a variant by the values of its enum members, as msgspec's `Literal` holds no member, once the structs are tagged |
 | `import_removed_reuse_canonicals` (`parser/_passes/cross_module.py`) | imports of models that a later module's reuse removed |
@@ -1037,7 +1038,7 @@ after B1 or that later passes may still write, and every other attribute freezes
 | --- | --- |
 | which models exist | L6 unused-model removal in `_finalize_modules` |
 | model kind (Enum, root model, class) | the model's own L5 `extract_inherited_enum` and `reuse_model` (tree scope: L3) |
-| bases | L6 `apply_generic_base_class`; base order is sorted in L2 before reuse adds bases |
+| bases | L6 `apply_generic_base_class`; base order is sorted in L2 before reuse adds bases, and a base a class names twice is dropped in L6 `flatten_conflicting_final_layouts` |
 | instance field set | end of the L5 loop; msgspec: L6 `tag_fields_of_tagged_bases`; TypedDict: L6 `flatten_narrowed_inherited_fields`; keyword-only copies of inherited fields that the ordering pass adds (L6 `fix_constructor_field_ordering`); the effective field set is unchanged |
 | field order | end of the L5 loop (discriminator tags append fields to variants of any module); initial order: L1 construction key (`DataModel.FIELD_CONSTRUCTION_ORDER_KEY`); msgspec keyword-only: L6 `fix_tag_opt_out_field_ordering` |
 | field names | the model's own L5 `rename_fields_hiding_types` |
