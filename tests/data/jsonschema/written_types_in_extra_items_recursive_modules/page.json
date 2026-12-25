@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Page",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "Sections": {
+      "$ref": "#/$defs/Named"
+    },
+    "Layout": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer"
+        },
+        "main": {
+          "$ref": "#/$defs/Sections"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Sections"
+      }
+    },
+    "Named": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "content.json#/$defs/Node"
+      }
+    }
+  }
+}

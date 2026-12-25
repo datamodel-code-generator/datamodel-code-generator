@@ -1,0 +1,13 @@
+[[change]]
+id = "name-unread-object-rules-new-inputs"
+extends = "name-unread-object-rules"
+refs = ["#8516"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/item_and_map_value_rules",
+    "tests/data/jsonschema/item_and_map_value_rules/sites.json",
+]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+match = "added builtins\\.UserWarning: The generated models do not check these rules|first attempt: .*Modular references"
