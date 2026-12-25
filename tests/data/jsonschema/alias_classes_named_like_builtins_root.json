@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trace",
+  "type": "object",
+  "properties": {"last": {"$ref": "#/$defs/TimeoutError"}},
+  "$defs": {
+    "TimeoutError": {
+      "type": "object",
+      "additionalProperties": {"anyOf": [{"type": "string"}, {"$ref": "#/$defs/TimeoutError"}]}
+    }
+  }
+}

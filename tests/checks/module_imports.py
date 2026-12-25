@@ -426,6 +426,7 @@ def _module_import_plan(
 ) -> ModuleImportPlan:
     """Plan the models a module names: its own by their final class names, the others through their imports.
 
+    A type may also name a class of the module by the alias the module binds after it (``DataModel.class_alias``).
     A reference names a model of the module first, then one of any module (``_written_key_of``); one that names
     no written model is written by its own name, without an import, as today. The generated base class is
     imported by its class name from the module that writes it, as ``cross_module.apply_generic_base_class``
@@ -466,7 +467,9 @@ def _module_import_plan(
         module_name = _get_model_module_name(model, module_names)
         for reference, written, base_class in _written_model_names(model):
             if (target := _written_key_of(members, reused, reference)) in members.models:
-                uses.append(ReferenceUse(target, model.class_name, names.class_name(target, reference), written))
+                alias = members.models[target].class_alias
+                name = written if written == alias else names.class_name(target, reference)
+                uses.append(ReferenceUse(target, model.class_name, name, written))
             elif (final := names.names.get(target := _written_key_of(emitted, reused, reference))) is None:
                 uses.append(ReferenceUse(target, model.class_name, reference.short_name, written))
             elif target == generic_base:

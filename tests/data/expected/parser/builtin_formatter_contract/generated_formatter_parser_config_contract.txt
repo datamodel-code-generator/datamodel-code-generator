@@ -1,5 +1,6 @@
 [ParserConfig]
 guarded additional_imports
+reviewed-safe alias_classes_named_like_builtins
 guarded alias_generator
 reviewed-safe aliases
 reviewed-safe allof_class_hierarchy

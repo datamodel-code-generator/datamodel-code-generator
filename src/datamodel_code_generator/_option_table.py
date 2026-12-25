@@ -1011,6 +1011,23 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "the class keeps its name. Without it importing the submodule replaces the class in its package, so the models "
         "that use either fail to decode",
     ),
+    toggle(
+        Section.MODEL,
+        "--alias-classes-named-like-builtins",
+        help="Name a class that has the name of a Python builtin, such as `Exception` or `Warning`, by "
+        "`<Name>_aliased` where a Pydantic model, a dataclass or a Struct reads it before the class is bound, as the "
+        "plain name gives the builtin until then, or where a field of the name hides it; `<Name>_aliased = <Name>` "
+        "stands after the class. Class names stay; the alias is `<Name>_aliased_1` where that name is taken. A run "
+        "without the option and the presets before 20261225 still write a module that can fail to import. On Python "
+        "3.14 with Pydantic 2.12.5 a module can stop importing: one where a Pydantic dataclass that inherits from "
+        "another takes the builtin as a type today; that Pydantic does not find a later class there by any name",
+        preset=PresetJoin(
+            "20261225",
+            {"alias_classes_named_like_builtins": True},
+            title="Classes named like builtins",
+            description="Name a class called like a Python builtin by an alias where the name can give the builtin.",
+        ),
+    ),
     flag(
         (Section.MODEL, _G.MODEL_SHAPE),
         "--use-generic-base-class",

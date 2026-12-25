@@ -198,7 +198,7 @@ targets = [
     "_internal_template_data", "_nested_model_default_factory_order",
     "_nested_model_default_factory_recursive_keys", "_nullable", "_schema_base_count",
     "_schema_runtime_validation_module_plan", "_treat_dot_as_module", "_uses_custom_root_template", "base_classes",
-    "class_name", "custom_base_class", "dataclass_arguments", "decorators", "default", "description",
+    "class_alias", "class_name", "custom_base_class", "dataclass_arguments", "decorators", "default", "description",
     "discriminator_tag", "extra_template_data", "fields", "file_path", "frozen", "has_forward_reference",
     "keyword_only", "methods", "path", "reused_reference", "serialized_as_any", "target_python_version"
   ] },

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Batch",
+  "type": "object",
+  "properties": {
+    "group": {"$ref": "#/$defs/ExceptionGroup"},
+    "warning": {"$ref": "#/$defs/Warning", "default": {"text": "none"}}
+  },
+  "$defs": {
+    "ExceptionGroup": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "batch": {"$ref": "#"},
+        "exceptions": {"type": "array", "items": {"$ref": "#/$defs/ExceptionGroup"}}
+      }
+    },
+    "Warning": {
+      "type": "object",
+      "properties": {"text": {"type": "string"}, "batch": {"$ref": "#"}}
+    }
+  }
+}

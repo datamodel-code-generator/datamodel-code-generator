@@ -4,6 +4,8 @@
 empty-list-under-preset	main/preset_opt_in_options/option_list_in_pyproject[empty-list-under-preset].model.py
 toml-list	main/preset_opt_in_options/option_list_in_pyproject[toml-list].model.py	= main/openapi/main_openapi/strip_default_none_constructor_order[msgspec].py
 [test_preset_option_turned_off]
+alias-classes-named-like-builtins-command-line	main/preset_opt_in_options/preset_option_turned_off[alias-classes-named-like-builtins-command-line].model.py
+alias-classes-named-like-builtins-pyproject	main/preset_opt_in_options/preset_option_turned_off[alias-classes-named-like-builtins-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[alias-classes-named-like-builtins-command-line].model.py
 apply-default-values-to-true-properties-command-line	main/preset_opt_in_options/preset_option_turned_off[apply-default-values-to-true-properties-command-line].model.py
 apply-default-values-to-true-properties-pyproject	main/preset_opt_in_options/preset_option_turned_off[apply-default-values-to-true-properties-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[apply-default-values-to-true-properties-command-line].model.py
 capitalize-numbered-enum-members-alias-command-line	main/preset_opt_in_options/preset_option_turned_off[capitalize-numbered-enum-members-alias-command-line].model.py
@@ -91,6 +93,8 @@ use-x-python-import-for-every-ref-pyproject	main/preset_opt_in_options/preset_op
 use-x-python-type-for-every-object-command-line	main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-command-line].model.py
 use-x-python-type-for-every-object-pyproject	main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-command-line].model.py
 [test_preset_sets_opt_in_option]
+alias-classes-named-like-builtins-practical	main/preset_opt_in_options/preset_sets_opt_in_option[alias-classes-named-like-builtins-practical].model.py
+alias-classes-named-like-builtins-standard	main/preset_opt_in_options/preset_sets_opt_in_option[alias-classes-named-like-builtins-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[alias-classes-named-like-builtins-practical].model.py
 apply-default-values-to-true-properties-practical	main/preset_opt_in_options/preset_sets_opt_in_option[apply-default-values-to-true-properties-practical].model.py
 apply-default-values-to-true-properties-standard	main/preset_opt_in_options/preset_sets_opt_in_option[apply-default-values-to-true-properties-standard].model.py
 apply-field-options-to-every-field-practical	main/preset_opt_in_options/preset_sets_opt_in_option[apply-field-options-to-every-field-practical].model.py

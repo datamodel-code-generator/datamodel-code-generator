@@ -1,0 +1,3 @@
+Run: PydanticSchemaGenerationError
+Exception: PydanticSchemaGenerationError
+Warning: PydanticSchemaGenerationError

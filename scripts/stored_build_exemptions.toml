@@ -179,6 +179,51 @@ quote = "msgspec cannot decode the union Choice: its Struct types Item, Second a
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_alias_classes_named_like_builtins.py::test_alias_classes_named_like_builtins"
+params = "*without-option-pydantic*"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticSchemaGenerationError"]
+quote = "Pydantic cannot import the module without the option"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_alias_classes_named_like_builtins.py::test_alias_classes_named_like_builtins"
+params = "*-msgspec"
+kind = "on-purpose"
+objects = ["model:Run", "model:Skipped", "model:Step"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Step.outcome"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_alias_classes_named_like_builtins.py::test_module_with_aliased_classes_reads_documents"
+params = "*-pydantic*-without-option"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticSchemaGenerationError"]
+quote = "without the option Pydantic refuses it"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_alias_classes_named_like_builtins.py::test_module_with_aliased_classes_reads_documents"
+params = "hidden-*-without-option"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["AttributeError"]
+quote = "without the option the module imports the builtins for"
+reason = "the test pins the released output beside that of the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_alias_classes_named_like_builtins.py::test_module_with_aliased_classes_reads_documents"
+params = "*-msgspec-*"
+kind = "on-purpose"
+objects = ["model:Run", "model:Skipped", "model:Step"]
+errors = ["TypeError"]
+quote = "``Step`` has a union of two untagged Structs"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_allof_site_forms.py::test_allof_site_is_the_schema_written_without_allof"
 params = "held-msgspec"
 kind = "on-purpose"
@@ -1133,6 +1178,15 @@ objects = ["use_type_checking_imports_for_multi_module_pydantic_ruff._internal:R
 errors = ["PydanticUndefinedAnnotation"]
 quote = "Allow Ruff to move typing-only imports into TYPE_CHECKING blocks. The `--use-type-checking-imports` flag explicitly re-enables Ruff's TYPE_CHECKING import moves"
 reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/test_preset_opt_in_options.py::test_preset_option_turned_off"
+params = "alias-classes-named-like-builtins-*"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticSchemaGenerationError"]
+quote = "Pydantic cannot import the module of its case"
+reason = "the test pins the output of the preset without the option"
 
 [[exempt]]
 test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"

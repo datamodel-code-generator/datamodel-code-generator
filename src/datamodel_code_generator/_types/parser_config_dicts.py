@@ -252,6 +252,7 @@ class ConfigFieldsDict(TypedDict):
     treat_dot_as_module: NotRequired[bool | None]
     strict_dotted_module_names: NotRequired[bool]
     rename_submodules_hidden_by_classes: NotRequired[bool]
+    alias_classes_named_like_builtins: NotRequired[bool]
     use_exact_imports: NotRequired[bool]
     use_type_checking_imports: NotRequired[bool | None]
     keyword_only: NotRequired[bool]

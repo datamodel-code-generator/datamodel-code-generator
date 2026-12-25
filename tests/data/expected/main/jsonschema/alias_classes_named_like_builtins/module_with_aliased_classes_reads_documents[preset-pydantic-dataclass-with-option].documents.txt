@@ -1,0 +1,3 @@
+Run: {"tool":"make","warning":{"text":"slow","causes":["load",{"text":"disk","causes":null}]},"steps":[{"name":"build","outcome":{"reason":"cached","step":null},"notes":{"count":1}}],"timeout":{"kind":"io","message":{"text":"read","causes":null},"inner_exceptions":[{"kind":"disk","message":"gone","inner_exceptions":null}],"seconds":2.5}}
+Exception: {"kind":"io","message":{"text":"read","causes":null},"inner_exceptions":[{"kind":"disk","message":"gone","inner_exceptions":null}]}
+Warning: {"text":"slow","causes":["load",{"text":"disk","causes":null}]}
