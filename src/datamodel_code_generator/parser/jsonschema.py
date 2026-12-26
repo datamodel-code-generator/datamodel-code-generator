@@ -148,6 +148,7 @@ from datamodel_code_generator._json_schema import SCHEMA_POSITIONS as SCHEMA_POS
 from datamodel_code_generator._json_schema import SCHEMA_SHAPES as SCHEMA_SHAPES
 from datamodel_code_generator._json_schema import SCHEMA_VALUE_KEYS as SCHEMA_VALUE_KEYS
 from datamodel_code_generator._json_schema import SINGLE_SCHEMA_SHAPES as SINGLE_SCHEMA_SHAPES
+from datamodel_code_generator._json_schema import json_value_key as json_value_key
 from datamodel_code_generator._json_schema import schema_positions as schema_positions
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._message_text import english_list, for_count

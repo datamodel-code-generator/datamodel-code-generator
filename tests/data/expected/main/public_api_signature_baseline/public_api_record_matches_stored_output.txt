@@ -4363,6 +4363,8 @@ def is_portable_pattern(pattern: str) -> bool
 def join_pointer(tokens: Iterable[str | int], /) -> str
     # identity datamodel_code_generator._json_pointer.join_pointer
 json_schema_data_formats: dict[str, dict[str, Types]] = get_data_formats(is_openapi=True)
+def json_value_key(value: Any, /, *, exact_types: bool=False, python_items: bool=False) -> object
+    # identity datamodel_code_generator._json_schema.json_value_key
 def keyword_kinds() -> tuple[tuple[frozenset[str], frozenset[str]], ...]
     # identity datamodel_code_generator._constraint_applicability.keyword_kinds
 def length_keywords_by_type(options: ConstraintOptions) -> bool
