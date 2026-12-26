@@ -267,13 +267,26 @@ def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable
 CHECKERS = (("mypy", _mypy), ("pyright", _pyright), ("ty", _ty), ("pyrefly", _pyrefly))
 
 
-def checked(root: Path, targets: list[str], label: str, python: str | Path = sys.executable) -> list[str]:
-    """Report each checker's errors over the targets, or that it found none, resolving imports with an interpreter."""
+def checked(
+    root: Path, targets: list[str], label: str, python: str | Path = sys.executable, negatives: Sequence[str] = ()
+) -> list[str]:
+    """Report each checker's errors over the targets, or that it found none, resolving imports with an interpreter.
+
+    Negative samples are checked in the same runs, since starting a checker costs more than checking a sample, and
+    their errors are reported after the targets', line by line. Every other error is reported with the targets.
+    """
+    named = [*targets, *negatives]
+    reports = [(name, check(root, named, python)) for name, check in CHECKERS]
     lines: list[str] = []
-    for name, check in CHECKERS:
-        found = check(root, targets, python)
-        lines.append(f"{name} {label}: {'clean' if not found else ''}".rstrip())
-        lines.extend(f"  {file}:{line} {rule}" for file, line, rule in sorted(found))
+    for name, found in reports:
+        errors = sorted(item for item in found if item[0] not in negatives)
+        lines.append(f"{name} {label}: {'' if errors else 'clean'}".rstrip())
+        lines.extend(f"  {file}:{line} {rule}" for file, line, rule in errors)
+    for sample in negatives:
+        marked = marked_lines(root / sample)
+        lines.append(f"{sample} {len(marked)} marked lines")
+        for name, found in reports:
+            lines.extend(_sample_lines(name, sample, marked, found, named))
     return lines
 
 
@@ -286,27 +299,20 @@ def marked_lines(path: Path) -> set[int]:
 
 def negative(root: Path, sample: str, marked: set[int]) -> list[str]:
     """Report, for each checker, how many marked lines of a sample hold exactly one error, and every error it found."""
-    return negative_samples(root, [(sample, marked)])[1:]
+    return [
+        line
+        for name, check in CHECKERS
+        for line in _sample_lines(name, sample, marked, check(root, [sample]), [sample])
+    ]
 
 
-def negative_samples(root: Path, samples: Sequence[tuple[str, set[int]]]) -> list[str]:
-    """Report each sample's number of marked lines and what `negative` reports of it, starting each checker once.
-
-    An error in another sample of the call is that sample's own and does not count as one in other files.
-    """
-    if not samples:
-        return []
-    names = [sample for sample, _ in samples]
-    reports = [(name, check(root, names)) for name, check in CHECKERS]
-    lines: list[str] = []
-    for sample, marked in samples:
-        lines.append(f"{sample} {len(marked)} marked lines")
-        for name, found in reports:
-            counts = Counter(line for file, line, _ in found if file == sample)
-            lines.append(
-                f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
-                f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
-                f" {len([item for item in found if item[0] not in names])} in other files"
-            )
-            lines.extend(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)
-    return lines
+def _sample_lines(name: str, sample: str, marked: set[int], found: Found, named: list[str]) -> list[str]:
+    """Report a checker's errors in a sample, counting as in other files those in files its run did not name."""
+    counts = Counter(line for file, line, _ in found if file == sample)
+    others = [file for file, _, _ in found if not any(Path(file).is_relative_to(target) for target in named)]
+    summary = (
+        f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
+        f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
+        f" {len(others)} in other files"
+    )
+    return [summary, *(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)]
