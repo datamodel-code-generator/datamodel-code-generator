@@ -2773,9 +2773,17 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Return the additionalProperties of the model built from ``obj``.
 
         An inline allOf member that admits no property but its own (``inline_sources_close``) closes the combined model.
+        For TypedDict, a referenced closed allOf member also closes the combined model because TypedDict does not
+        inherit ``closed=True`` from base classes (PEP 728).
         """
-        if obj.allOf and obj.additionalProperties is not False and _all_of_values.inline_sources_close(self, (obj,)):
-            return False
+        if obj.allOf and obj.additionalProperties is not False:
+            if _all_of_values.inline_sources_close(self, (obj,)):
+                return False
+            if self.data_model_type.SUPPORTS_TYPED_DICT_TOTAL_FALSE and any(
+                source.additionalProperties is False and not source.patternProperties
+                for source in self._iter_schema_validation_sources(obj, include_references=True)
+            ):
+                return False
         return obj.additionalProperties
 
     def _extra_items_type(
