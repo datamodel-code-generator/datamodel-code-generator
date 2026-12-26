@@ -15,7 +15,13 @@ from tests.conftest import assert_output
 from tests.units import RefLine, derived_file_name, format_refs
 
 ROOT = Path(__file__).resolve().parents[1]
-GIT = ["git", "-c", "user.name=CI", "-c", "user.email=ci@example.com", "-c", "commit.gpgsign=false"]
+GIT = [
+    "git",
+    *("-c", "user.name=CI"),
+    *("-c", "user.email=ci@example.com"),
+    *("-c", "commit.gpgsign=false"),
+    *("-c", "maintenance.auto=false"),  # else every commit starts a maintenance process
+]
 PYPROJECT = """[tool.ruff]
 extend-exclude = ["scripts"]
 lint.select = ["ALL"]
