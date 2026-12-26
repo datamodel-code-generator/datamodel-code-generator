@@ -80,12 +80,15 @@ def write_reading_lines(path: Path) -> None:
     path.write_text(json.dumps({row: sorted(lines) for row, lines in reading_lines().items()}), encoding="utf-8")
 
 
-def run_witness(arguments: Sequence[str], directory: Path, lines: Path) -> WitnessRun:
+def run_witness(
+    arguments: Sequence[str], directory: Path, lines: Path, copied: Collection[str] | None = None
+) -> WitnessRun:
     """Run ``datamodel-codegen`` in a new Python, in a new directory, recording the rows it reads.
 
     A new Python holds no cache of an earlier run, which would skip the lines it read. A path under the repository is
     given absolute, ``--output`` names ``out`` in the directory and ``--disable-timestamp`` is added, so that two runs
-    print and write the same where they read the same. ``lines`` is the file `write_reading_lines` wrote.
+    print and write the same where they read the same. ``lines`` is the file `write_reading_lines` wrote, and
+    ``copied`` the rows of `copied_rows`, which scans the package for them where a caller gives none.
     """
     directory.mkdir()
     rows = directory.with_suffix(".rows")
@@ -108,7 +111,8 @@ def run_witness(arguments: Sequence[str], directory: Path, lines: Path) -> Witne
         result.stderr,
     ))
     read = set(rows.read_text(encoding="utf-8").split()) if rows.exists() else set()
-    return WitnessRun(output, frozenset(read | {row for row in copied_rows() if row in output}))
+    copied = copied_rows() if copied is None else copied
+    return WitnessRun(output, frozenset(read | {row for row in copied if row in output}))
 
 
 @contextmanager
