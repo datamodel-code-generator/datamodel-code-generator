@@ -11,7 +11,7 @@ from typing_extensions import override
 
 from datamodel_code_generator.imports import Import
 from datamodel_code_generator.model import DataModel, DataModelFieldBase
-from datamodel_code_generator.model._constraints import Constraints  # ruff: ignore[typing-only-first-party-import] # needed for pydantic
+from datamodel_code_generator.model._constraints import Constraints  # noqa: TC001 # needed for pydantic
 from datamodel_code_generator.python_literal import stable_repr
 
 IMPORT_PANDERA_FIELD = Import.from_full_path("pandera.Field")
