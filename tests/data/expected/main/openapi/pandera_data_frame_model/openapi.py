@@ -11,7 +11,7 @@ class Pet(DataFrameModel):
     name: str
     weight: float | None = Field(gt=0.0)
     tag: str | None
-    nickname: str | None = Field(default='unnamed', nullable=True)
+    nickname: str | None = Field(default='unnamed')
 
 
 class NullableName(DataFrameModel):
