@@ -1,0 +1,5 @@
+[
+  "/source enum 1.0: valid, model rejects",
+  "/source enum 2.0: valid, model rejects",
+  "/source enum 3.0: valid, model rejects"
+]

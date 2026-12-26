@@ -1,0 +1,11 @@
+[[change]]
+id = "typed-extras-are-no-required-field-warning-payload"
+extends = "typed-extras-are-no-required-field-warning"
+refs = ["#8535", "#8534"]
+
+[[change.cells]]
+input = ["payload:jsonschema/incomplete_model_defaults_typed_extras.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "jsonschema"
+match = "^\\[warning\\] removed .*__pydantic_extra__"

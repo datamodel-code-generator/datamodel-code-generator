@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Coupon",
+  "type": "object",
+  "properties": {
+    "discount": {"type": "string", "enum": ["0%", "0", "50%", "50.%"], "default": "50%"},
+    "hosts": {"type": "array", "items": {"type": "string", "enum": ["<all_urls>", "activeTab"]}},
+    "source": {
+      "type": "integer",
+      "enum": [1, 2, 3],
+      "x-enum-varnames": ["_web_", "_web", "shop"]
+    },
+    "kept": {"type": "string", "enum": ["__all__", "--none", "_missing_", "shop"]},
+    "rate": {"$ref": "#/$defs/Rate"}
+  },
+  "$defs": {
+    "Percent": {"type": "string", "enum": ["0%", "x"]},
+    "Plain": {"type": "string", "enum": ["0", "y"]},
+    "Rate": {"allOf": [{"$ref": "#/$defs/Percent"}, {"$ref": "#/$defs/Plain"}]}
+  }
+}
