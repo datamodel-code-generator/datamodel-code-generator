@@ -2,24 +2,28 @@
 
 from __future__ import annotations
 
+import json
+import os
+import sys
 from collections import Counter
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 
 from datamodel_code_generator.cli_options import get_all_argparse_options
 from scripts.build_architecture_docs import LEGACY_BEGIN_MARKER, LEGACY_END_MARKER, generate_legacy_table
+from scripts.compare_release import built
 from scripts.legacy_row_reads import ROW, untested_rows
-from scripts.legacy_row_witness import reading_lines, reading_sites, run_witness, write_reading_lines
+from scripts.legacy_row_witness import copied_rows, reading_lines, reading_sites, run_witness, write_reading_lines
 from scripts.legacy_rows import KEEP, LEGACY_ROWS, UNTESTED, LegacyRow
 from tests.capabilities import needs
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-pytestmark = pytest.mark.xdist_group("legacy-row-reads")
-"""`reading_sites` parses the package once per process."""
+scans_package = pytest.mark.xdist_group("legacy-row-reads")
+"""Keeps the tests that call `reading_sites` in one worker: it parses the package once per process."""
 ROOT = Path(__file__).parents[1]
 FLAGS = get_all_argparse_options()
 WITNESSES = tuple(dict.fromkeys(row.witness for row in LEGACY_ROWS))
@@ -83,6 +87,7 @@ def _problems(row: LegacyRow) -> list[str]:
     return [f"{row.name}: {message}" for holds, message in checks if not holds]
 
 
+@scans_package
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_legacy_row_records_are_complete() -> None:
     problems = [problem for row in LEGACY_ROWS for problem in _problems(row)]
@@ -90,6 +95,7 @@ def test_legacy_row_records_are_complete() -> None:
     assert not problems, "\n".join(problems)
 
 
+@scans_package
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_untested_rows_are_the_rows_no_line_tests() -> None:
     untested = untested_rows(reading_sites())
@@ -116,26 +122,45 @@ def test_the_page_table_is_written_from_the_records() -> None:
     assert written in docs, "docs/architecture.md: run python scripts/build_architecture_docs.py"
 
 
-@pytest.fixture(scope="module")
-def reading_lines_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Write the reading lines of the rows once for the Pythons the witnesses run in."""
-    path = tmp_path_factory.mktemp("legacy-rows") / "reading-lines.json"
-    write_reading_lines(path)
-    return path
+class RowReads(NamedTuple):
+    """What `run_witness` needs of a scan of the package: the file of the reading lines, and the copied rows."""
+
+    lines: Path
+    copied: frozenset[str]
 
 
-def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -> list[str]:
+@pytest.fixture(scope="session")
+def row_reads(tmp_path_factory: pytest.TempPathFactory) -> RowReads:
+    """Scan the package once for all xdist workers: the first one writes what it finds while the others wait.
+
+    `built` hands the lock on when a worker dies or its scan fails. Windows has no such lock: each worker scans there.
+    """
+    base = tmp_path_factory.getbasetemp()
+    once = built if sys.platform != "win32" else None
+    root = (base.parent if once and "PYTEST_XDIST_WORKER" in os.environ else base) / "legacy-row-reads"
+    lines, copied = root / "reading-lines.json", root / "copied-rows.json"
+
+    def scan() -> None:
+        root.mkdir()
+        write_reading_lines(lines)
+        copied.write_text(json.dumps(sorted(copied_rows())), encoding="utf-8")
+
+    once(root, scan) if once else scan()
+    return RowReads(lines, frozenset(json.loads(copied.read_text(encoding="utf-8"))))
+
+
+def _witness_problems(rows: Sequence[LegacyRow], directory: Path, reads: RowReads) -> list[str]:
     """Run the witness the rows share once, and once more with each row's option; return what fails.
 
     The witness runs a line that reads each row, or writes the copied code that names it
     (``scripts/legacy_row_witness.py``), and each option changes its exit status, files or printed text.
     """
     witness = rows[0].arguments
-    plain = run_witness(witness, directory / "witness", lines)
+    plain = run_witness(witness, directory / "witness", *reads)
     problems = [f"{row.name}: its witness runs no line that reads it" for row in rows if row.name not in plain.read]
     for index, row in enumerate(row for row in rows if row.option is not None):
         if (
-            run_witness([*witness, *str(row.option).split()], directory / f"option-{index}", lines).output
+            run_witness([*witness, *str(row.option).split()], directory / f"option-{index}", *reads).output
             == plain.output
         ):
             problems.append(f"{row.name}: its witness writes the same with {row.option}")
@@ -147,8 +172,8 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
     "witness", WITNESSES, ids=[next(row.name for row in LEGACY_ROWS if row.witness == w) for w in WITNESSES]
 )
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
-def test_legacy_row_witnesses(witness: str, tmp_path: Path, reading_lines_file: Path) -> None:
-    problems = _witness_problems([row for row in LEGACY_ROWS if row.witness == witness], tmp_path, reading_lines_file)
+def test_legacy_row_witnesses(witness: str, tmp_path: Path, row_reads: RowReads) -> None:
+    problems = _witness_problems([row for row in LEGACY_ROWS if row.witness == witness], tmp_path, row_reads)
 
     assert not problems, "\n".join(problems)
 
@@ -190,12 +215,12 @@ an option that changes nothing on the witness."""
 
 @needs("sys-monitoring")
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
-def test_legacy_row_witness_check_fails_on_seeded_records(tmp_path: Path, reading_lines_file: Path) -> None:
+def test_legacy_row_witness_check_fails_on_seeded_records(tmp_path: Path, row_reads: RowReads) -> None:
     problems: list[str] = []
     for index, witness in enumerate(dict.fromkeys(row.witness for row in SEEDED_ROWS)):
         (directory := tmp_path / str(index)).mkdir()
         rows = [row for row in SEEDED_ROWS if row.witness == witness]
-        problems += _witness_problems(rows, directory, reading_lines_file)
+        problems += _witness_problems(rows, directory, row_reads)
 
     assert problems == [
         "legacy-msgspec-float-bounds: its witness runs no line that reads it",
