@@ -15,7 +15,10 @@ import tempfile
 from collections import Counter
 from functools import cache
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 PYTHON_VERSION = "3.11"
 MYPY: Final = ("uvx", "--quiet", "mypy@2.4.0")
@@ -283,14 +286,27 @@ def marked_lines(path: Path) -> set[int]:
 
 def negative(root: Path, sample: str, marked: set[int]) -> list[str]:
     """Report, for each checker, how many marked lines of a sample hold exactly one error, and every error it found."""
+    return negative_samples(root, [(sample, marked)])[1:]
+
+
+def negative_samples(root: Path, samples: Sequence[tuple[str, set[int]]]) -> list[str]:
+    """Report each sample's number of marked lines and what `negative` reports of it, starting each checker once.
+
+    An error in another sample of the call is that sample's own and does not count as one in other files.
+    """
+    if not samples:
+        return []
+    names = [sample for sample, _ in samples]
+    reports = [(name, check(root, names)) for name, check in CHECKERS]
     lines: list[str] = []
-    for name, check in CHECKERS:
-        found = check(root, [sample])
-        counts = Counter(line for file, line, _ in found if file == sample)
-        lines.append(
-            f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
-            f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
-            f" {len([item for item in found if item[0] != sample])} in other files"
-        )
-        lines.extend(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)
+    for sample, marked in samples:
+        lines.append(f"{sample} {len(marked)} marked lines")
+        for name, found in reports:
+            counts = Counter(line for file, line, _ in found if file == sample)
+            lines.append(
+                f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
+                f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
+                f" {len([item for item in found if item[0] not in names])} in other files"
+            )
+            lines.extend(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)
     return lines
