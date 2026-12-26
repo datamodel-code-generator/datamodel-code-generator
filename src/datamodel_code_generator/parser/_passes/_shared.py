@@ -99,6 +99,7 @@ from datamodel_code_generator.reference import (
     Reference,
     _source_path,
     _special_path,
+    field_origin_of,
     schema_path_of,
     unique_items_of,
 )
@@ -210,14 +211,15 @@ def _unwrap_type_alias(data_type: DataType, model_of: Callable[[Reference], obje
 
 
 def required_fields_a_default_lacks(
-    field: DataModelFieldBase, model_of: Callable[[Reference], ModelT | None]
+    field: DataModelFieldBase, model_of: Callable[[Reference], ModelT | None], *, counts_typed_extras: bool = False
 ) -> tuple[ModelT, list[str]] | None:
     """Return the model a field's object default cannot be, with the names of its required fields the default lacks.
 
     The default is in effect (the field need not be given a value, ``requires_value``) and a mapping; the field's type,
     None aside and through type aliases, is one reference to an object model, which ``model_of`` gives; and the default
     leaves out a field of that model or of its bases that must be given a value. JSON Schema does not validate a
-    default, an annotation, so a schema can give one that its own model rejects.
+    default, an annotation, so a schema can give one that its own model rejects. The field of the typed extras of a
+    model is given no value, and counts as one only with ``counts_typed_extras``.
     """
     if requires_value(field) or not isinstance(default := field.default, dict):
         return None
@@ -231,7 +233,10 @@ def required_fields_a_default_lacks(
     lacked = [
         name
         for model_field in model.effective_fields
-        if requires_value(model_field) and (name := _field_source_name(model_field)) is not None and name not in default
+        if requires_value(model_field)
+        and (counts_typed_extras or (origin := field_origin_of(model_field)) is None or origin.kind != "additional")
+        and (name := _field_source_name(model_field)) is not None
+        and name not in default
     ]
     return (model, lacked) if lacked else None
 

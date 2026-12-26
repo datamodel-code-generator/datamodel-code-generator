@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "quota": {"$ref": "#/$defs/Quota", "default": {"unit": "GB", "disk": 20}},
+    "limit": {"$ref": "#/$defs/Limit", "default": {"unit": "GB", "disk": 20}}
+  },
+  "$defs": {
+    "Quota": {
+      "type": "object",
+      "properties": {"unit": {"type": "string"}},
+      "additionalProperties": {"type": "integer"}
+    },
+    "Limit": {
+      "type": "object",
+      "properties": {"unit": {"type": "string"}},
+      "required": ["unit"],
+      "additionalProperties": {"type": "integer"}
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"limit": {"unit": "MB"}}: Service(quota=Quota(unit='GB', disk=20), limit=Limit(unit='MB'))
+{"limit": {"unit": "MB", "disk": 1}, "quota": {"disk": 2}}: Service(quota=Quota(unit=None, disk=2), limit=Limit(unit='MB', disk=1))
+{}: Service(quota=Quota(unit='GB', disk=20), limit=Limit(unit='GB', disk=20))

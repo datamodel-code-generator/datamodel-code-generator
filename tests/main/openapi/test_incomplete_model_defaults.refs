@@ -47,3 +47,16 @@ dataclasses.dataclass	main/openapi/incomplete_model_defaults/strip_default_none[
 dataclasses.dataclass-strict_nullable	main/openapi/incomplete_model_defaults/strip_default_none[dataclasses.dataclass-strict_nullable].py
 pydantic_v2.dataclass	main/openapi/incomplete_model_defaults/strip_default_none[pydantic_v2.dataclass].py
 pydantic_v2.dataclass-strict_nullable	main/openapi/incomplete_model_defaults/strip_default_none[pydantic_v2.dataclass-strict_nullable].py
+[test_incomplete_model_defaults_typed_extras]
+complete-omit	main/openapi/incomplete_model_defaults/typed_extras[complete-omit].payloads.txt
+complete-omit	main/openapi/incomplete_model_defaults/typed_extras[complete-omit].py
+complete-omit	main/openapi/incomplete_model_defaults/typed_extras[complete-omit].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+complete-released	main/openapi/incomplete_model_defaults/typed_extras[complete-released].payloads.txt
+complete-released	main/openapi/incomplete_model_defaults/typed_extras[complete-released].py
+complete-released	main/openapi/incomplete_model_defaults/typed_extras[complete-released].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+incomplete-omit	main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].payloads.txt	= main/openapi/incomplete_model_defaults/typed_extras[complete-omit].payloads.txt
+incomplete-omit	main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].py	= main/openapi/incomplete_model_defaults/typed_extras[complete-omit].py
+incomplete-omit	main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+incomplete-released	main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].payloads.txt
+incomplete-released	main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].py
+incomplete-released	main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].warnings.txt

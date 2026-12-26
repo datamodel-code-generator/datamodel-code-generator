@@ -1,0 +1,1 @@
+The default of Service.limit ({'disk': 20} lacks 'unit' of Limit) lacks required fields of its model, which the generated model validates, so valid input that leaves the property out fails (JSON Schema does not validate a default). --omit-incomplete-model-defaults writes such a property without its default.
