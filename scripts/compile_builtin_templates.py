@@ -158,8 +158,10 @@ def _validate_source(source: str, path: Path) -> None:
 
 
 def _format_python(source: str, path: Path) -> str:
+    from ruff import find_ruff_bin  # ruff: ignore[import-outside-top-level] - scripts import this module without ruff
+
     result = subprocess.run(
-        [sys.executable, "-m", "ruff", "format", "--stdin-filename", str(path), "-"],
+        [find_ruff_bin(), "format", "--stdin-filename", str(path), "-"],
         check=True,
         capture_output=True,
         input=source,
