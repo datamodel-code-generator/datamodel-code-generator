@@ -3,7 +3,7 @@ id = "enum-members-enum-refuses-payloads"
 category = "harness"
 title = "A schema with enum names that Enum refuses joins the payload tests"
 summary = "The payload tests generate the new test schema without `--special-field-name-prefix`, which the package writes the same as before."
-refs = ["#1"]
+refs = ["#8535"]
 covers = [
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_enum_names_enum_refuses.json].txt",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~03d8cfc2.txt",
