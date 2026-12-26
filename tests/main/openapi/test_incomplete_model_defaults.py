@@ -151,6 +151,38 @@ def test_incomplete_model_defaults_strict_nullable_inherited(output_file: Path) 
     )
 
 
+@pytest.mark.parametrize("option_set", ["released", "omit"])
+@pytest.mark.parametrize("limit", [{"unit": "GB", "disk": 20}, {"disk": 20}], ids=["complete", "incomplete"])
+def test_incomplete_model_defaults_typed_extras(
+    tmp_path: Path, output_file: Path, limit: dict[str, object], option_set: str
+) -> None:
+    """Name no typed extras in the warning about object defaults that lack required fields (#8392).
+
+    A model with typed ``additionalProperties`` declares ``__pydantic_extra__``, which no default gives. A default that
+    gives every required property is complete, so nothing warns; one of ``limit`` without its required ``unit`` still
+    warns, and names ``unit`` alone. The option still leaves out every default of such a model, as it did when it was
+    released.
+    """
+    schema = json.loads((JSON_SCHEMA_DATA_PATH / "incomplete_model_defaults_typed_extras.json").read_text())
+    schema["properties"]["limit"]["default"] = limit
+    input_file = tmp_path / "incomplete_model_defaults_typed_extras.json"
+    input_file.write_text(json.dumps(schema))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.filterwarnings("always", WARNING, UserWarning)
+        run_main_case(output_file, input_file, "jsonschema", [*BUILTIN_NO_TS_ARGS, *OPTION_SETS[option_set]])
+    assert_output("".join(f"{warning.message}\n" for warning in caught), name="warnings")
+    payloads = ({"limit": {"unit": "MB"}}, {"limit": {"unit": "MB", "disk": 1}, "quota": {"disk": 2}}, {})
+    with _generated_model(output_file, "incomplete_model_defaults_typed_extras_model", "Service") as model:
+        assert_output(
+            "".join(f"{json.dumps(payload)}: {_parsed(model, payload)}\n" for payload in payloads), name="payloads"
+        )
+
+
+def _parsed(model: type[pydantic.BaseModel], document: object) -> str:
+    """Return what the generated Pydantic model reads of a document."""
+    return repr(model.model_validate(document)) if _verdict(model, document) == "accepted" else "rejected"
+
+
 def _verdict(model: Any, document: object) -> str:
     """Return whether the generated model decodes a document."""
     try:

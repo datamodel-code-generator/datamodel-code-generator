@@ -26,11 +26,12 @@ def _omit_incomplete_model_defaults(facts: FinalFacts, writer: _DecisionWriter) 
 
     The models a reference names are the live models, by model key. A write changes the default and the nullability
     of the field it writes, and the reading of another field reads neither, so the order of the writes does not matter.
+    The field of the typed extras of a model counts as a required one, as the option released it (#8392).
     """
     model_of = live_model_of(facts)
     for model in facts.live_models:
         for field in model.fields:
-            if required_fields_a_default_lacks(field, model_of):
+            if required_fields_a_default_lacks(field, model_of, counts_typed_extras=True):
                 writer.omit_default(model, field)
 
 

@@ -1,0 +1,22 @@
+[[change]]
+id = "typed-extras-are-no-required-field-warning"
+category = "notice"
+title = "The warning about incomplete object defaults no longer names the typed extras of a model"
+summary = "A BaseModel with typed additionalProperties declares `__pydantic_extra__`. The warning that a default lacks required fields of its model counted it as one, so a complete default was reported: `The default of Service.quota ({'unit': 'GB', 'disk': 20} lacks '__pydantic_extra__' of Quota)`. Such a default is valid and no longer reported. A default that lacks a required property is still reported, by that property alone. The generated models are the same, and --omit-incomplete-model-defaults (part of the dated presets) still leaves out the defaults of such a model."
+refs = ["#8534", "#8392"]
+kind = "warning"
+action = "none"
+affects = { output_model_types = ["pydantic_v2.BaseModel"] }
+source = "release-note"
+covers = [
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-omit].warnings.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-released].warnings.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].warnings.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].warnings.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/incomplete_model_defaults_typed_extras.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+match = "^\\[warning\\] removed .*__pydantic_extra__"

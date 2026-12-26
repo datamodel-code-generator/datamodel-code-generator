@@ -1,0 +1,18 @@
+[[change]]
+id = "incomplete-defaults-typed-extras-harness"
+category = "harness"
+title = "Store the models of object defaults of models with typed extras"
+summary = "The BaseModel output of tests/data/jsonschema/incomplete_model_defaults_typed_extras.json with complete and incomplete defaults, with and without --omit-incomplete-model-defaults, and what it reads of payloads. The generator writes the models as before."
+refs = ["#8534", "#8392"]
+covers = [
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-omit].payloads.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-omit].py",
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-released].payloads.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[complete-released].py",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].payloads.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-omit].py",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].payloads.txt",
+    "main/openapi/incomplete_model_defaults/typed_extras[incomplete-released].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_incomplet~cee51519.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_incomplete_model_defaults_typed_extras.json~6119ab24].errors.txt",
+]
