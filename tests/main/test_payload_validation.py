@@ -363,7 +363,11 @@ def _backend_case_param(backend: PayloadBackend, case: SchemaCase) -> pytest.Par
         backend,
         case,
         id=f"{backend.value}:{case.id}",
-        marks=(*_outside_reach_marks(case), *_pydantic_v2_legacy_runtime_skip_marks(case, backend)),
+        marks=(
+            _shares_generation(case),
+            *_outside_reach_marks(case),
+            *_pydantic_v2_legacy_runtime_skip_marks(case, backend),
+        ),
     )
 
 
