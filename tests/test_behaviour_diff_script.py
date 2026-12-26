@@ -57,6 +57,7 @@ from scripts._behaviour_signature import (
 from scripts._change_records import Category, CellKind, CellSelector, Record, covers_block, read_records
 from tests.capabilities import needs
 from tests.conftest import assert_output
+from tests.test_compare_release_script import WITHOUT_WARM_IMPORTS
 from tests.units import REFS_HEADER
 
 if TYPE_CHECKING:
@@ -3667,7 +3668,7 @@ CELLS_REFACTOR = _cells_src(helper="HELPER = 1\n")
 CELLS_RELEASE = {
     f"{CELLS_PACKAGE}/__init__.py": CELLS_VERSION,
     f"{CELLS_PACKAGE}/arguments.py": CELLS_ARGUMENTS,
-    f"{CELLS_PACKAGE}/__main__.py": CELLS_MAIN,
+    f"{CELLS_PACKAGE}/__main__.py": CELLS_MAIN + WITHOUT_WARM_IMPORTS,
     **_cells_src(),
     **CELLS_HARNESS,
     **_cells_input("plain", type="int"),
