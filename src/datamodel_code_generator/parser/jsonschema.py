@@ -4463,9 +4463,27 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 inherited_required_names = inherited_required_names.difference(python_overrides)
             scope = self._predicted_scope(name, path)
             if obj.properties:
-                fields.extend(
-                    _inherited_schemas.parse_fields_beside_parents(self, obj, inherited_properties, path, scope)
+                own_fields = _inherited_schemas.parse_fields_beside_parents(
+                    self, obj, inherited_properties, path, scope
                 )
+                if fields:
+                    existing_by_name = {
+                        field_key: idx
+                        for idx, field in enumerate(fields)
+                        if (field_key := _field_source_name(field)) is not None
+                    }
+                    for own_field in own_fields:
+                        own_key = _field_source_name(own_field)
+                        if own_key is not None and own_key in existing_by_name:
+                            idx = existing_by_name[own_key]
+                            existing_field = fields[idx]
+                            if existing_field.required and not own_field.required:
+                                _field_rows.require_field(self, own_field, inherited=True)
+                            fields[idx] = own_field
+                        else:
+                            fields.append(own_field)
+                else:
+                    fields.extend(own_fields)
             if base_classes:
                 reserved_names = {field.name for field in fields if field.name}
                 collected_inherited_fields: list[DataModelFieldBase] | None = None
