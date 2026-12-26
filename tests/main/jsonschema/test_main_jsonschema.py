@@ -20412,18 +20412,6 @@ _ACCOUNT_PAYLOADS = ("shop", "Account", ['{"Currency": "EUR", "BaseCurrency": "U
             id="reuse",
         ),
         pytest.param(
-            "shared_model_beside_module_cycle.json",
-            ("--reuse-model", "--reuse-scope", "tree"),
-            ("billing", "Address", ['{"street": "a"}', '{"street": 1}']),
-            id="reuse-tree",
-        ),
-        pytest.param(
-            "shared_model_beside_module_cycle.json",
-            ("--reuse-model", "--reuse-scope", "tree", "--output-model-type", "dataclasses.dataclass"),
-            ("billing", "Address", ['{"street": "a"}', '{"street": 1}']),
-            id="reuse-tree-dataclass",
-        ),
-        pytest.param(
             "renamed_type_as_base_and_field.json",
             ("--field-type-collision-strategy", "rename-type"),
             ("web", "Office", ['{"street": "a", "floor": 1}', '{"street": 1}']),
@@ -20446,12 +20434,11 @@ _ACCOUNT_PAYLOADS = ("shop", "Account", ['{"Currency": "EUR", "BaseCurrency": "U
 def test_main_jsonschema_moved_model_named_by_its_place(
     output_dir: Path, schema: str, options: tuple[str, ...], decoded: tuple[str, str, list[str]]
 ) -> None:
-    """Import and name a model where a pass left it: split, reused, shared, renamed or collapsed.
+    """Import and name a model where a pass left it: split, reused, renamed or collapsed.
 
     Each package failed at import or as soon as it validated a value: a class named like the root of another module
-    was read as that root (#8483), a reuse subclass and a shared model kept the module they were made for (#8491,
-    #8486), a base class kept its old name beside a field of the same class (#8489), and an import used twice was
-    forgotten with its first use (#8485).
+    was read as that root (#8483), a reuse subclass kept the module it was made for (#8491), a base class kept its old
+    name beside a field of the same class (#8489), and an import used twice was forgotten with its first use (#8485).
     """
     _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
     backend = options[options.index("--output-model-type") + 1] if "--output-model-type" in options else ""

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog",
+  "type": "object",
+  "properties": {
+    "item": {
+      "$ref": "#/$defs/Item"
+    }
+  },
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "integer"
+        }
+      }
+    },
+    "shop.Item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "shop.Order": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/shop.Item"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      }
+    },
+    "store.Item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "store.Sale": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/store.Item"
+        },
+        "discount": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

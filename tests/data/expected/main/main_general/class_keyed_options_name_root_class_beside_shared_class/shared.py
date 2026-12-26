@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from pydantic import BaseModel
 
 
-@dataclass
-class Address:
-    street: str | None = None
+class Item(BaseModel):
+    name: str | None = None

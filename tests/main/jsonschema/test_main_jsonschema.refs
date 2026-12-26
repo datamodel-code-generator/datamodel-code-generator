@@ -7947,10 +7947,6 @@ rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[renam
 rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type]/
 reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse].payloads.txt
 reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse]/
-reuse-tree	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree].payloads.txt
-reuse-tree	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree]/
-reuse-tree-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree-dataclass].payloads.txt	= main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree].payloads.txt
-reuse-tree-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree-dataclass]/
 split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split].payloads.txt
 split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split]/
 split-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass].payloads.txt

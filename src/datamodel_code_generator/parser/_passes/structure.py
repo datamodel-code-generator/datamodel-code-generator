@@ -624,8 +624,8 @@ def create_shared_module_from_duplicates(  # noqa: PLR0912
     named_models = without_stand_ins(parser, shared_models)
     shared_class_names = _shared_class_names([model.class_name for model in named_models])
     for model, class_name in zip(named_models, shared_class_names, strict=True):
-        if model.name != class_name:
-            parser._graph_builder.rename_model(model, reference_name=class_name, scheme="shared-module")
+        if model.class_name != class_name:
+            parser._graph_builder.rename_model(model, class_name=class_name, scheme="shared-module")
 
     inherits = parser.data_model_type.SUPPORTS_TREE_SCOPE_REUSE_MODEL_INHERITANCE
     updated_models: list[DataModel] = []
