@@ -9,8 +9,8 @@ from pandera import DataFrameModel, Field
 class Pet(DataFrameModel):
     id: int = Field(ge=1)
     name: str
-    weight: float | None = Field(gt=0.0, nullable=True)
-    tag: str | None = Field(nullable=True)
+    weight: float | None = Field(gt=0.0)
+    tag: str | None
     nickname: str | None = Field(default='unnamed', nullable=True)
 
 
