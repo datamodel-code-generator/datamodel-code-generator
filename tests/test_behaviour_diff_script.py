@@ -7,7 +7,6 @@ change the owner accepted, and the behaviour changes the gate has to stop.
 
 from __future__ import annotations
 
-import contextlib
 import functools
 import hashlib
 import json
@@ -57,6 +56,7 @@ from scripts._behaviour_signature import (
 from scripts._change_records import Category, CellKind, CellSelector, Record, covers_block, read_records
 from tests.capabilities import needs
 from tests.conftest import assert_output
+from tests.test_compare_release_script import WITHOUT_WARM_IMPORTS
 from tests.units import REFS_HEADER
 
 if TYPE_CHECKING:
@@ -2143,7 +2143,7 @@ def test_probe_examples_do_not_depend_on_the_names_built_together(source: str, m
     assert_output(json.dumps({name: sorted(examples) for name, examples in sorted(found.items())}, indent=2) + "\n")
 
 
-def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None) -> str:
+def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None, stdin: str | None = None) -> str:
     """Run git in `cwd` as a fixed author; `dates` sets the dates of the commits it writes."""
     return subprocess.run(
         ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
@@ -2152,6 +2152,7 @@ def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None) -> str:
         text=True,
         check=True,
         env=os.environ | dates if dates else None,
+        input=stdin,
     ).stdout.strip()
 
 
@@ -3667,7 +3668,7 @@ CELLS_REFACTOR = _cells_src(helper="HELPER = 1\n")
 CELLS_RELEASE = {
     f"{CELLS_PACKAGE}/__init__.py": CELLS_VERSION,
     f"{CELLS_PACKAGE}/arguments.py": CELLS_ARGUMENTS,
-    f"{CELLS_PACKAGE}/__main__.py": CELLS_MAIN,
+    f"{CELLS_PACKAGE}/__main__.py": CELLS_MAIN + WITHOUT_WARM_IMPORTS,
     **_cells_src(),
     **CELLS_HARNESS,
     **_cells_input("plain", type="int"),
@@ -4613,49 +4614,56 @@ CELLS_CASES: dict[str, CellsCase] = {
 """Every fail-closed rule of the cell gate and every passing shape it must keep, with the verdict it must give."""
 
 
-def _cells_write(repo: Path, files: dict[str, str | None]) -> None:
-    """Write the files of one commit; None removes one."""
+CELLS_DATE = "1767225600 +0000"
+"""The date of every commit of an oracle case's history, 2026-01-01 as git stores it: cases whose histories agree get
+the same commits, so their runs of one revision read the same version file and share their results (`SharedRuns`)."""
+
+
+def _cells_data(text: str) -> str:
+    return f"data {len(text.encode())}\n{text}\n"
+
+
+def _cells_ref(name: str, branch: str) -> str:
+    """Return the `git fast-import` command that points the reference `name` at the tip of `branch`."""
+    return f"reset {name}\nfrom refs/heads/{branch}\n\n"
+
+
+def _cells_commit(branch: str, files: dict[str, str | None], message: str) -> str:
+    """Return the `git fast-import` commands of one commit on the tip of `branch`; a file of None is removed."""
+    commit = f"commit refs/heads/{branch}\ncommitter t <t@example.com> {CELLS_DATE}\n" + _cells_data(f"{message}\n")
     for name, text in files.items():
-        path = repo / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.unlink(missing_ok=True)
-        with contextlib.suppress(TypeError):
-            path.write_text(text, encoding="utf-8")
-
-
-CELLS_DATES = {"GIT_AUTHOR_DATE": "2026-01-01T00:00:00+0000", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00+0000"}
-"""The dates of every commit of an oracle case's history: cases whose histories agree get the same commits, so their
-runs of one revision read the same version file and share their results (`SharedRuns`)."""
-
-
-def _cells_commit(repo: Path, files: dict[str, str | None], message: str) -> str:
-    _cells_write(repo, files)
-    _git("add", "-A", ".", cwd=repo)
-    _git("commit", "-q", "--allow-empty", "-m", message, cwd=repo, dates=CELLS_DATES)
-    return _git("rev-parse", "HEAD", cwd=repo)
+        commit += f"D {name}\n" if text is None else f"M 100644 inline {name}\n" + _cells_data(text)
+    return commit
 
 
 def _cells_project(case: CellsCase, repo: Path) -> dict[str, str]:
-    """Commit the case's history and return the revisions `against` may name; the working tree is the PR's head."""
+    """Commit the case's history and return the revisions `against` may name; the working tree is the PR's head.
+
+    One `git fast-import` writes the history, in place of three git processes for each commit.
+    """
+    history = [
+        _cells_commit(
+            "main", CELLS_RELEASE | case.release, f"release ({case.released})" if case.released else "release"
+        ),
+        _cells_ref(f"refs/tags/{CELLS_TAG}", "main"),
+        _cells_commit("main", case.base, f"base ({case.merged})" if case.merged else "base"),
+        _cells_ref("refs/heads/layer", "main"),
+        _cells_commit("layer", case.layer, "layer"),
+        _cells_commit("main", case.main, "main after the fork"),
+        _cells_ref("refs/heads/pr", "layer"),
+        *(_cells_commit("pr", pushed, f"pushed {number}") for number, pushed in enumerate(case.pushed, 1)),
+        _cells_commit("pr", case.head, "head"),
+        _cells_ref("refs/remotes/origin/main", "pr") if case.pushed else "",
+    ]
     repo.mkdir()
     _git("init", "-q", "-b", "main", cwd=repo)
-    release = _cells_commit(
-        repo, CELLS_RELEASE | case.release, f"release ({case.released})" if case.released else "release"
-    )
-    _git("tag", CELLS_TAG, cwd=repo)
-    _cells_commit(repo, case.base, f"base ({case.merged})" if case.merged else "base")
-    _git("switch", "-q", "-c", "layer", cwd=repo)
-    base = _cells_commit(repo, case.layer, "layer")
-    _git("switch", "-q", "main", cwd=repo)
-    main = _cells_commit(repo, case.main, "main after the fork")
-    _git("switch", "-q", "-c", "pr", "layer", cwd=repo)
-    for number, pushed in enumerate(case.pushed, 1):
-        _cells_commit(repo, pushed, f"pushed {number}")
-    _cells_commit(repo, case.head, "head")
-    if case.pushed:
-        _git("update-ref", "refs/remotes/origin/main", "HEAD", cwd=repo)
-    orphan = _git("commit-tree", "-m", "another history", f"{release}^{{tree}}", cwd=repo, dates=CELLS_DATES)
-    return {"base": base, "main": main, "tag": f"refs/tags/{CELLS_TAG}", "unknown": "4" * 40, "orphan": orphan}
+    _git("fast-import", "--quiet", cwd=repo, stdin="".join(history))
+    _git("switch", "-q", "--force", "pr", cwd=repo)
+    tag = f"refs/tags/{CELLS_TAG}"
+    base, main = _git("rev-parse", "layer", "main", cwd=repo).split()
+    dates = dict.fromkeys(("GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE"), CELLS_DATE)
+    orphan = _git("commit-tree", "-m", "another history", f"{tag}^{{tree}}", cwd=repo, dates=dates)
+    return {"base": base, "main": main, "tag": tag, "unknown": "4" * 40, "orphan": orphan}
 
 
 def _cells_exit(run: Callable[[], int], log: StringIO) -> int:

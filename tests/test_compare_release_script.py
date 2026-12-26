@@ -428,6 +428,13 @@ def main(argv):
         (client / "client.py").write_text(f"CLIENT = {_case.CLIENT!r}\\n", encoding="utf-8")
     return 0
 """
+WITHOUT_WARM_IMPORTS = f"""
+import sys
+
+sys.modules.update(dict.fromkeys({compare_release.WARM_IMPORTS!r}))
+"""
+"""Ends the `__main__` of a stand-in generator that uses none of the libraries a worker imports ahead for the real one:
+they are missing in its worker, which skips a library it cannot import and starts in a third of the time."""
 ORACLE_ARGUMENTS = """import argparse
 
 arg_parser = argparse.ArgumentParser()
@@ -1455,6 +1462,7 @@ ORACLES: dict[str, Oracle] = {
             "__init__.py": "def get_version():\n    from . import _ver\n\n    return _ver.number()\n",
             "_ver.py": 'def number():\n    return "1"\n',
             "_case.py": PLAIN_RUN,
+            "__main__.py": ORACLE_MAIN,  # with the warm imports: the worker traces the libraries' code too
         },
         {"_ver.py": 'def number():\n    return "2"\n'},
         runs=(("incomplete", PLAIN),),
@@ -1475,7 +1483,7 @@ def _oracle_project(tmp_path: Path, oracle: Oracle) -> tuple[Path, list[str]]:
     package = repo / "src" / "datamodel_code_generator"
     files = {
         "__init__.py": "",
-        "__main__.py": ORACLE_MAIN,
+        "__main__.py": ORACLE_MAIN + WITHOUT_WARM_IMPORTS,
         "arguments.py": ORACLE_ARGUMENTS,
         "_config_fields.py": 'OUTPUT_PATH_FIELDS = ("output", "client_output")\n',
         **oracle.base,
@@ -2204,7 +2212,8 @@ def test_cell_catalog_records_code_the_warm_up_ran(tmp_path: Path) -> None:
     """
     warm = "from datamodel_code_generator import _case\n\n_case.run({'value': 'warm'})\n"
     changed = "def run(spec):\n    value = spec['value']\n    return value\n"
-    oracle = Oracle({"_case.py": PLAIN_RUN, "_warm.py": warm}, {"_case.py": changed})
+    base = {"_case.py": PLAIN_RUN, "_warm.py": warm, "__main__.py": ORACLE_MAIN}  # with the warm imports
+    oracle = Oracle(base, {"_case.py": changed})
     _, _, picked, _ = _catalog_pick(tmp_path, oracle)
     assert len(picked) == REDUNDANCY, picked
     assert set(picked) <= set(PLAIN_CELLS), picked
