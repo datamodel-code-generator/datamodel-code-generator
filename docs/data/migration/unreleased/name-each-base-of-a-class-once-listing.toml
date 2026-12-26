@@ -1,9 +1,0 @@
-[[change]]
-id = "name-each-base-of-a-class-once-listing"
-category = "internal"
-title = "scripts/where.py counts one more use of type_hint in model/base.py"
-covers = [
-    "where_script/where_grammar[line-in-a-method].txt",
-    "where_script/where_grammar[method-with-users].txt",
-    "where_script/where_grammar[symbol-of-a-file].txt",
-]

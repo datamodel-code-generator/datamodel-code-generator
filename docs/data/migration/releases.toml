@@ -620,3 +620,7 @@ date = "2026-12-20"
 [[release]]
 version = "0.116.0"
 date = "2026-12-23"
+
+[[release]]
+version = "0.117.0"
+date = "2026-12-26"

@@ -1,9 +1,0 @@
-[[change]]
-id = "msgspec-class-keywords-listing"
-category = "internal"
-title = "scripts/where.py counts one more use of type_hint in msgspec.py"
-covers = [
-    "where_script/where_grammar[line-in-a-method].txt",
-    "where_script/where_grammar[method-with-users].txt",
-    "where_script/where_grammar[symbol-of-a-file].txt",
-]

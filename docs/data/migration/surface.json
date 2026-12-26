@@ -29,6 +29,7 @@
  },
  "generate_config": [
   "additional_imports",
+  "alias_classes_named_like_builtins",
   "alias_generator",
   "aliases",
   "all_exports_collision_strategy",
@@ -139,6 +140,7 @@
   "keep_bases_of_typed_dicts_listed_before_their_parents",
   "keep_constrained_map_roots_as_classes",
   "keep_constrained_root_models_in_every_container",
+  "keep_constraints_of_items_and_map_values",
   "keep_content_parameter_refs",
   "keep_defaults_of_inherited_required_fields",
   "keep_discriminators_on_collapsed_root_models",
@@ -205,6 +207,7 @@
   "read_implied_options_from_merged_values",
   "read_inherited_property_schemas_in_mro_order",
   "read_input_model_dataclass_fields_by_alias",
+  "read_input_models_by_identity",
   "read_kubernetes_extensions",
   "read_length_keywords_by_type",
   "read_mapping_keys_by_schema_tag_type",
@@ -230,12 +233,14 @@
   "reuse_model",
   "reuse_scope",
   "schema_validator_base_class_name",
+  "schema_validator_check_instances",
   "schema_validator_type",
   "schema_version",
   "schema_version_mode",
   "serialization_aliases",
   "server_body_mode",
   "server_body_modes",
+  "server_dependency_arguments",
   "server_handler_mode",
   "server_handler_modes",
   "server_include_request",
@@ -340,6 +345,7 @@
   "use_unique_items_as_set_by_value",
   "use_unmapped_variant_tag_values",
   "use_validate_default_for_root_model_type_aliases",
+  "use_written_types_in_extra_items",
   "use_x_python_import_for_every_ref",
   "use_x_python_type_as_written",
   "use_x_python_type_for_every_object",
@@ -350,6 +356,12 @@
  "options": {
   "--additional-imports": {
    "aliases": [],
+   "choices": null
+  },
+  "--alias-classes-named-like-builtins": {
+   "aliases": [
+    "--no-alias-classes-named-like-builtins"
+   ],
    "choices": null
   },
   "--alias-generator": {
@@ -978,6 +990,12 @@
    ],
    "choices": null
   },
+  "--keep-constraints-of-items-and-map-values": {
+   "aliases": [
+    "--no-keep-constraints-of-items-and-map-values"
+   ],
+   "choices": null
+  },
   "--keep-content-parameter-refs": {
    "aliases": [
     "--no-keep-content-parameter-refs"
@@ -1368,6 +1386,7 @@
     "practical-py310-20261216",
     "practical-py310-20261217",
     "practical-py310-20261222",
+    "practical-py310-20261225",
     "practical-py311-20260619",
     "practical-py311-20260826",
     "practical-py311-20260909",
@@ -1391,6 +1410,7 @@
     "practical-py311-20261216",
     "practical-py311-20261217",
     "practical-py311-20261222",
+    "practical-py311-20261225",
     "practical-py312-20260619",
     "practical-py312-20260826",
     "practical-py312-20260909",
@@ -1414,6 +1434,7 @@
     "practical-py312-20261216",
     "practical-py312-20261217",
     "practical-py312-20261222",
+    "practical-py312-20261225",
     "practical-py313-20260619",
     "practical-py313-20260826",
     "practical-py313-20260909",
@@ -1437,6 +1458,7 @@
     "practical-py313-20261216",
     "practical-py313-20261217",
     "practical-py313-20261222",
+    "practical-py313-20261225",
     "practical-py314-20260619",
     "practical-py314-20260826",
     "practical-py314-20260909",
@@ -1460,6 +1482,7 @@
     "practical-py314-20261216",
     "practical-py314-20261217",
     "practical-py314-20261222",
+    "practical-py314-20261225",
     "practical-py315-20261015",
     "practical-py315-20261017",
     "practical-py315-20261027",
@@ -1480,6 +1503,7 @@
     "practical-py315-20261216",
     "practical-py315-20261217",
     "practical-py315-20261222",
+    "practical-py315-20261225",
     "standard-py310-20260619",
     "standard-py310-20260826",
     "standard-py310-20260909",
@@ -1503,6 +1527,7 @@
     "standard-py310-20261216",
     "standard-py310-20261217",
     "standard-py310-20261222",
+    "standard-py310-20261225",
     "standard-py311-20260619",
     "standard-py311-20260826",
     "standard-py311-20260909",
@@ -1526,6 +1551,7 @@
     "standard-py311-20261216",
     "standard-py311-20261217",
     "standard-py311-20261222",
+    "standard-py311-20261225",
     "standard-py312-20260619",
     "standard-py312-20260826",
     "standard-py312-20260909",
@@ -1549,6 +1575,7 @@
     "standard-py312-20261216",
     "standard-py312-20261217",
     "standard-py312-20261222",
+    "standard-py312-20261225",
     "standard-py313-20260619",
     "standard-py313-20260826",
     "standard-py313-20260909",
@@ -1572,6 +1599,7 @@
     "standard-py313-20261216",
     "standard-py313-20261217",
     "standard-py313-20261222",
+    "standard-py313-20261225",
     "standard-py314-20260619",
     "standard-py314-20260826",
     "standard-py314-20260909",
@@ -1595,6 +1623,7 @@
     "standard-py314-20261216",
     "standard-py314-20261217",
     "standard-py314-20261222",
+    "standard-py314-20261225",
     "standard-py315-20261015",
     "standard-py315-20261017",
     "standard-py315-20261027",
@@ -1614,7 +1643,8 @@
     "standard-py315-20261208",
     "standard-py315-20261216",
     "standard-py315-20261217",
-    "standard-py315-20261222"
+    "standard-py315-20261222",
+    "standard-py315-20261225"
    ]
   },
   "--profile": {
@@ -1690,6 +1720,12 @@
   "--read-input-model-dataclass-fields-by-alias": {
    "aliases": [
     "--no-read-input-model-dataclass-fields-by-alias"
+   ],
+   "choices": null
+  },
+  "--read-input-models-by-identity": {
+   "aliases": [
+    "--no-read-input-models-by-identity"
    ],
    "choices": null
   },
@@ -1845,6 +1881,12 @@
    "aliases": [],
    "choices": null
   },
+  "--schema-validator-check-instances": {
+   "aliases": [
+    "--no-schema-validator-check-instances"
+   ],
+   "choices": null
+  },
   "--schema-validator-type": {
    "aliases": [],
    "choices": [
@@ -1878,6 +1920,10 @@
    ]
   },
   "--server-body-modes": {
+   "aliases": [],
+   "choices": null
+  },
+  "--server-dependency-arguments": {
    "aliases": [],
    "choices": null
   },
@@ -2444,6 +2490,12 @@
    ],
    "choices": null
   },
+  "--use-written-types-in-extra-items": {
+   "aliases": [
+    "--no-use-written-types-in-extra-items"
+   ],
+   "choices": null
+  },
   "--use-x-python-import-for-every-ref": {
    "aliases": [
     "--no-use-x-python-import-for-every-ref"
@@ -2813,6 +2865,20 @@
    "standard-py313-20261222": "23e37eef1a227d07",
    "standard-py314-20261222": "23e37eef1a227d07",
    "standard-py315-20261222": "23e37eef1a227d07"
+  },
+  "20261225": {
+   "practical-py310-20261225": "e2efbd20c03b5c44",
+   "practical-py311-20261225": "d2ade79fa19b6cc0",
+   "practical-py312-20261225": "d2ade79fa19b6cc0",
+   "practical-py313-20261225": "d2ade79fa19b6cc0",
+   "practical-py314-20261225": "d2ade79fa19b6cc0",
+   "practical-py315-20261225": "d2ade79fa19b6cc0",
+   "standard-py310-20261225": "320ce9a52ce6da35",
+   "standard-py311-20261225": "2f0873f6c81ef077",
+   "standard-py312-20261225": "2f0873f6c81ef077",
+   "standard-py313-20261225": "2f0873f6c81ef077",
+   "standard-py314-20261225": "2f0873f6c81ef077",
+   "standard-py315-20261225": "2f0873f6c81ef077"
   }
  },
  "python_api": [
