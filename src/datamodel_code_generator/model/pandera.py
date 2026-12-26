@@ -42,7 +42,7 @@ class DataModelField(DataModelFieldBase):
             kwargs.append(f"default={self.represented_default}")
         if self.required and (self.nullable or self.data_type.is_optional):
             kwargs.append("required=True")
-        if not self.required or self.nullable or self.data_type.is_optional:
+        if self.nullable or self.data_type.is_optional:
             kwargs.append("nullable=True")
         if not kwargs:
             return None
