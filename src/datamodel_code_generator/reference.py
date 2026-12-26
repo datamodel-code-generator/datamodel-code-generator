@@ -877,6 +877,15 @@ class FieldNameResolver:
         )
 
 
+_REFUSED_MEMBER_NAME: Final = re.compile(
+    r"_(?!repr_|(?:add_alias|add_value_alias|create_pseudo_member|generate_next_value|ignore"
+    r"|iter_member(?:_by_def|_by_value)?|missing|numeric_repr)_$)[^_](?:.*[^_])?_"
+)
+"""``_x_``, which Enum refuses when the module is imported (``_order_`` too, unless it lists the members). The names it
+takes on some Python (``_missing_``) are left out, as are ``__x__`` and, from Python 3.11, ``__x_``: a module with one
+of them imports, so its text stays."""
+
+
 class EnumFieldNameResolver(FieldNameResolver):
     """Field name resolver for enum members with special handling for reserved names."""
 
@@ -889,10 +898,10 @@ class EnumFieldNameResolver(FieldNameResolver):
 
     @override
     def _validate_field_name(self, field_name: str) -> bool:
-        """Check field name doesn't conflict with subclass enum base type attributes."""
-        if not self.use_subclass_enum:
-            return True
-        return field_name not in self._builtin_type_attributes
+        """Check that Enum takes the name and it doesn't conflict with subclass enum base type attributes."""
+        if _REFUSED_MEMBER_NAME.fullmatch(field_name):
+            return False
+        return not self.use_subclass_enum or field_name not in self._builtin_type_attributes
 
     @override
     def get_valid_name(

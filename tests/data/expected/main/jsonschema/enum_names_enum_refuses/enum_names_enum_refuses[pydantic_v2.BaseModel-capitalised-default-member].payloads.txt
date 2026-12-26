@@ -1,0 +1,14 @@
+{}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=None
+{'discount': '0%'}: discount=<Discount._0__: '0%'> hosts=None source=None kept=None rate=None
+{'discount': '0'}: discount=<Discount._0: '0'> hosts=None source=None kept=None rate=None
+{'discount': '50%'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=None
+{'discount': '50.%'}: discount=<Discount._50___1: '50.%'> hosts=None source=None kept=None rate=None
+{'hosts': ['<all_urls>', 'activeTab']}: discount=<Discount._50__: '50%'> hosts=[<Host._ALL_URLS__: '<all_urls>'>, <Host.ACTIVE_TAB: 'activeTab'>] source=None kept=None rate=None
+{'source': 1}: discount=<Discount._50__: '50%'> hosts=None source=<Source._WEB__: 1> kept=None rate=None
+{'source': 2}: discount=<Discount._50__: '50%'> hosts=None source=<Source._WEB: 2> kept=None rate=None
+{'source': 3}: discount=<Discount._50__: '50%'> hosts=None source=<Source.SHOP: 3> kept=None rate=None
+{'kept': 'shop'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=<Kept.SHOP: 'shop'> rate=None
+{'rate': '0%'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=<Rate._0__: '0%'>
+{'rate': 'x'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=<Rate.X: 'x'>
+{'rate': '0'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=<Rate._0: '0'>
+{'rate': 'y'}: discount=<Discount._50__: '50%'> hosts=None source=None kept=None rate=<Rate.Y: 'y'>

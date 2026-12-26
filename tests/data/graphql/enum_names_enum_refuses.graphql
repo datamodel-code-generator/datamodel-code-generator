@@ -1,0 +1,9 @@
+enum Scope {
+  _ALL_
+  _ALL
+  ACTIVE
+}
+
+type Token {
+  scope: Scope
+}

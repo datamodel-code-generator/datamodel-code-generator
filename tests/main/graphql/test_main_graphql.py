@@ -307,6 +307,21 @@ def test_main_graphql_specialized_enums(output_file: Path) -> None:
     run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--target-python-version", "3.11"])
 
 
+def test_main_graphql_enum_names_enum_refuses(output_file: Path) -> None:
+    """Enum refuses a member ``_x_`` at import, so the member takes another name; every value is read (#7944)."""
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "enum_names_enum_refuses.graphql",
+        "graphql",
+        ["--special-field-name-prefix", ""],
+    )
+    with _generated_model(output_file, "_graphql_enum_names_enum_refuses", "Token") as model:
+        payloads = ({"scope": value} for value in ("_ALL_", "_ALL", "ACTIVE"))
+        assert_output(
+            "".join(f"{payload}: {model.model_validate(payload)!r}\n" for payload in payloads), name="payloads"
+        )
+
+
 @pytest.mark.cli_doc(
     options=["--enum-field-as-literal"],
     option_description="""Convert all enum fields to Literal types instead of Enum classes.
