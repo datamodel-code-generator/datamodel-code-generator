@@ -1,7 +1,0 @@
-[[change]]
-id = "rw-split-host-listing"
-category = "internal"
-title = "scripts.where counts one declaring file less for a parser option"
-covers = [
-    "where_script/where_grammar[undocumented-option].txt",
-]

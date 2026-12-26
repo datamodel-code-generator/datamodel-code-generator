@@ -1,9 +1,0 @@
-[[change]]
-id = "quote-root-types-beside-type-aliases-pass"
-category = "internal"
-title = "A pass quotes the root types of RootModel classes beside type aliases"
-refs = ["#8389"]
-covers = [
-    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
-    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
-]
