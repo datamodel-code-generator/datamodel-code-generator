@@ -1462,6 +1462,7 @@ ORACLES: dict[str, Oracle] = {
             "__init__.py": "def get_version():\n    from . import _ver\n\n    return _ver.number()\n",
             "_ver.py": 'def number():\n    return "1"\n',
             "_case.py": PLAIN_RUN,
+            "__main__.py": ORACLE_MAIN,  # with the warm imports: the worker traces the libraries' code too
         },
         {"_ver.py": 'def number():\n    return "2"\n'},
         runs=(("incomplete", PLAIN),),
@@ -2211,7 +2212,8 @@ def test_cell_catalog_records_code_the_warm_up_ran(tmp_path: Path) -> None:
     """
     warm = "from datamodel_code_generator import _case\n\n_case.run({'value': 'warm'})\n"
     changed = "def run(spec):\n    value = spec['value']\n    return value\n"
-    oracle = Oracle({"_case.py": PLAIN_RUN, "_warm.py": warm}, {"_case.py": changed})
+    base = {"_case.py": PLAIN_RUN, "_warm.py": warm, "__main__.py": ORACLE_MAIN}  # with the warm imports
+    oracle = Oracle(base, {"_case.py": changed})
     _, _, picked, _ = _catalog_pick(tmp_path, oracle)
     assert len(picked) == REDUNDANCY, picked
     assert set(picked) <= set(PLAIN_CELLS), picked
