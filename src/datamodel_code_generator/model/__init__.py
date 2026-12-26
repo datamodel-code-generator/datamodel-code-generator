@@ -148,6 +148,13 @@ def get_data_model_types(  # noqa: PLR0912, PLR0917
             return aliased_model_set(
                 msgspec.Struct, msgspec.DataModelField, msgspec.DataTypeManager, known_third_party=["msgspec"]
             )
+        case DataModelType.PanderaDataFrameModel:
+            from . import pandera  # noqa: PLC0415
+            from .types import DataTypeManager  # noqa: PLC0415
+
+            return aliased_model_set(
+                pandera.DataFrameModel, pandera.DataModelField, DataTypeManager, known_third_party=["pandera"]
+            )
     msg = f"{data_model_type} is unsupported data model type"
     raise ValueError(msg)
 
