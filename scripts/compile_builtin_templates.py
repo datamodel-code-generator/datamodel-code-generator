@@ -13,6 +13,11 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+try:
+    from ruff import find_ruff_bin
+except ImportError:  # Ruff 0.15 and older do not export it; scripts also import this module without Ruff
+    find_ruff_bin = None
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
@@ -158,10 +163,9 @@ def _validate_source(source: str, path: Path) -> None:
 
 
 def _format_python(source: str, path: Path) -> str:
-    from ruff import find_ruff_bin  # ruff: ignore[import-outside-top-level] - scripts import this module without ruff
-
+    ruff = [sys.executable, "-m", "ruff"] if find_ruff_bin is None else [find_ruff_bin()]
     result = subprocess.run(
-        [find_ruff_bin(), "format", "--stdin-filename", str(path), "-"],
+        [*ruff, "format", "--stdin-filename", str(path), "-"],
         check=True,
         capture_output=True,
         input=source,
