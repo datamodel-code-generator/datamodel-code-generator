@@ -8,7 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from jinja2 import Environment, nodes
+from jinja2 import Environment, nodes, select_autoescape
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -267,8 +267,6 @@ def _read_template_source(template_dir: Path, path: Path) -> str:
 
 
 def build_environment() -> Environment:
-    from jinja2 import select_autoescape  # noqa: PLC0415
-
     from datamodel_code_generator.model.base import escape_docstring, format_docstring  # noqa: PLC0415
 
     environment = Environment(autoescape=select_autoescape(["html", "xml"]))
