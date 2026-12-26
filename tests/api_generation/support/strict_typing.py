@@ -83,6 +83,7 @@ TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)
 _TY = re.compile(r"^(\S+?):(\d+):\d+: error\[([\w-]+)\]", re.MULTILINE)
+_STATED = re.compile(r"^Found (\d+) (?:errors?|diagnostics?)\b", re.MULTILINE)
 
 Found = list[tuple[str, int, str]]
 
@@ -94,6 +95,15 @@ def _run(command: list[str | Path], root: Path) -> subprocess.CompletedProcess[s
         msg = f"{command[0]} exited with {completed.returncode}:\n{completed.stdout}{completed.stderr}"
         raise RuntimeError(msg)
     return completed
+
+
+def _matched(completed: subprocess.CompletedProcess[str], error: re.Pattern[str]) -> Found:
+    """Read the errors a checker printed one per line, refusing a line that its own total counts and `error` misses."""
+    found = [(match[1], int(match[2]), match[3]) for match in error.finditer(completed.stdout)]
+    if (stated := sum(int(total) for total in _STATED.findall(completed.stdout))) != len(found):
+        msg = f"The checker counts {stated} errors, {len(found)} were read:\n{completed.stdout}{completed.stderr}"
+        raise RuntimeError(msg)
+    return _diagnostics(completed, found)
 
 
 def _diagnostics(completed: subprocess.CompletedProcess[str], found: Found) -> Found:
@@ -150,7 +160,7 @@ def _mypy(root: Path, targets: list[str], python: str | Path = sys.executable) -
         )
     finally:
         _forget_checked_modules(cache_dir, root)
-    return _diagnostics(completed, [(match[1], int(match[2]), match[3]) for match in _MYPY.finditer(completed.stdout)])
+    return _matched(completed, _MYPY)
 
 
 def _packages(root: Path, targets: list[str]) -> list[str]:
@@ -225,7 +235,7 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
         ],
         root,
     )
-    return _diagnostics(completed, [(match[1], int(match[2]), match[3]) for match in _TY.finditer(completed.stdout)])
+    return _matched(completed, _TY)
 
 
 def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable) -> Found:
