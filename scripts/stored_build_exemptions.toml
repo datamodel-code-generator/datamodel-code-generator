@@ -242,11 +242,29 @@ quote = "cannot decode the type alias FilledOpen"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_bases_once_after_every_module"
+params = "msgspec-preset"
+kind = "on-purpose"
+objects = ["model:Animal", "model:Canine", "model:Kennel"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_required_names_in_union_variant_outputs"
 kind = "on-purpose"
 objects = ["model:BesideFirst", "model:BesideLast", "model:Contact", "model:Model", "model:NamedPet", "model:OwnedPet", "model:Pet", "model:Tagged", "model:TaggedNamedPet", "model:TaggedPet", "model:VipContact"]
 errors = ["TypeError"]
 quote = "msgspec cannot decode the union|numbered collisions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_union_beside_its_class"
+params = "*-msgspec"
+kind = "on-purpose"
+objects = ["model:Animal", "model:Home", "model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]

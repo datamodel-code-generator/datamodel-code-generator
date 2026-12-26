@@ -22,6 +22,7 @@ from datamodel_code_generator.model.base import (
     BaseClassDataType,
     BaseLayoutView,
     DataModel,
+    _distinct_base_classes,
     _find_base_classes,
     _is_instance_field,
     _same_model,
@@ -242,7 +243,11 @@ def flatten_narrowed_inherited_fields(parser: FlattenAcrossModulesHost, run: Cro
 
 
 def flatten_conflicting_final_layouts(parser: FinalLayoutsHost, run: CrossModuleRun) -> None:
-    """Make each model whose generated bases the output cannot combine, as every module leaves them, drop its bases.
+    """Name each base of a model once, and make each whose generated bases the output cannot combine drop its bases.
+
+    A model lists a base twice where an allOf holds a union and a class of the union, or where reuse or an import gives
+    two of its bases one class. Root models have left the bases by then, and reuse, which compares them, has run, so
+    naming a base once moves nothing else.
 
     The layout flattening of L4 sees the layouts as the processing of each module may leave them and predicts what
     reuse merges, which it cannot know before it runs. A model it left whole, on the prediction that a base duplicates
@@ -262,7 +267,10 @@ def flatten_conflicting_final_layouts(parser: FinalLayoutsHost, run: CrossModule
 
     flatten = _flattener(parser, run, "flatten-conflicting-final-layouts")
     view = BaseLayoutView(_is_instance_field, _same_model, holds_stand_in)
-    joins = (model for ctx in run.contexts for model in ctx.models if len(model.base_classes) > 1)
+    joins = [model for ctx in run.contexts for model in ctx.models if len(model.base_classes) > 1]
+    for model in joins:
+        if len(bases := _distinct_base_classes(model)) < len(model.base_classes):
+            parser.generation_store.builder().set_base_classes(model, bases)
     for model in sorted(joins, key=lambda model: len(linearize_data_models([model]))):
         model.flatten_conflicting_base_layouts(view, flatten)
 

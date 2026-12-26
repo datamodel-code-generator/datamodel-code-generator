@@ -4882,6 +4882,12 @@ def inherited_root_field(model: DataModel) -> DataModelFieldBase:
     return model.fields[0]
 
 
+def _distinct_base_classes(model: DataModel) -> list[BaseClassDataType]:
+    """Return the bases of ``model`` once each, at their first place: a generated model, or the import of a class."""
+    bases = model.base_classes
+    return list({id(b.reference) if b.reference else (b.import_, b.type_hint): b for b in bases}.values())
+
+
 def python_base_classes(model: DataModel) -> list[BaseClassDataType] | None:
     """Return the bases Python creates the class of ``model`` from, where it refuses those the model lists, or None.
 
@@ -4892,7 +4898,7 @@ def python_base_classes(model: DataModel) -> list[BaseClassDataType] | None:
         _mro.linearize([model], _model_key_of_model, _find_base_classes, rule="python") is not None
     ):
         return None
-    bases = list({id(base.reference) if base.reference else id(base): base for base in model.base_classes}.values())
+    bases = _distinct_base_classes(model)
     order = {
         model_key_of(source.reference): index
         for index, source in enumerate(sort_data_models_for_mro(_find_base_classes_of(bases)))

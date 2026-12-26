@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kennel",
+  "type": "object",
+  "required": ["guard", "guest", "parent", "trainee", "team", "retriever"],
+  "properties": {
+    "guard": {"allOf": [{"$ref": "#/$defs/Dog"}, {"$ref": "#/$defs/Animal"}]},
+    "guest": {
+      "anyOf": [
+        {"allOf": [{"$ref": "#/$defs/Animal"}, {"$ref": "#/$defs/Dog"}, {"description": "A dog on a visit."}]},
+        {"type": "null"}
+      ]
+    },
+    "parent": {"allOf": [{"$ref": "#/$defs/Canine"}, {"$ref": "#/$defs/Dog"}]},
+    "trainee": {"allOf": [{"$ref": "#/$defs/Canine"}, {"$ref": "#/$defs/Animal"}, {"$ref": "#/$defs/Dog"}]},
+    "team": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Animal"}, {"$ref": "#/$defs/Dog"}]}},
+    "retriever": {"$ref": "#/$defs/Retriever"}
+  },
+  "$defs": {
+    "Animal": {"anyOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]},
+    "Canine": {"anyOf": [{"$ref": "#/$defs/Dog"}, {"$ref": "#/$defs/Puppy"}]},
+    "Cat": {"type": "object", "required": ["meow"], "properties": {"meow": {"type": "boolean"}}},
+    "Dog": {"type": "object", "required": ["bark"], "properties": {"bark": {"type": "boolean"}}},
+    "Puppy": {
+      "allOf": [
+        {"$ref": "#/$defs/Dog"},
+        {"type": "object", "required": ["age"], "properties": {"age": {"type": "integer"}}}
+      ]
+    },
+    "Retriever": {"allOf": [{"$ref": "#/$defs/Dog"}]}
+  }
+}

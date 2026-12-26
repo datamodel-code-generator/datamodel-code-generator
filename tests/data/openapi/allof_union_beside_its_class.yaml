@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Homes
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [meow]
+      properties:
+        meow:
+          type: boolean
+    Dog:
+      type: object
+      required: [bark]
+      properties:
+        bark:
+          type: boolean
+    Animal:
+      anyOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+    Home:
+      type: object
+      required: [guard]
+      properties:
+        guard:
+          allOf:
+            - $ref: '#/components/schemas/Animal'
+            - allOf:
+                - $ref: '#/components/schemas/Dog'
+              nullable: true
+        pets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Animal'

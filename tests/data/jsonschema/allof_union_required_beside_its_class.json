@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Home",
+  "type": "object",
+  "properties": {
+    "pet": {"allOf": [{"$ref": "#/$defs/Animal"}, {"$ref": "#/$defs/Dog"}], "required": ["name"]}
+  },
+  "$defs": {
+    "Animal": {"anyOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]},
+    "Cat": {"type": "object", "required": ["meow"], "properties": {"meow": {"type": "boolean"}}},
+    "Dog": {
+      "type": "object",
+      "required": ["bark"],
+      "properties": {"bark": {"type": "boolean"}, "name": {"type": "string"}}
+    }
+  }
+}
