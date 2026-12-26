@@ -63,17 +63,17 @@ def test_pandera_data_frame_model_runtime_validation(tmp_path: Path) -> None:
         model.validate(valid, lazy=True)
         with pytest.raises(pa.errors.SchemaErrors):
             model.validate(valid.assign(id=[0, 2]), lazy=True)
-        with pytest.raises(pandera.errors.SchemaErrors):
+        with pytest.raises(pa.errors.SchemaErrors):
             model.validate(valid.assign(weight=[0.0, 3.2]), lazy=True)
-        with pytest.raises(pandera.errors.SchemaErrors):
+        with pytest.raises(pa.errors.SchemaErrors):
             model.validate(valid.assign(name=["rex", None]), lazy=True)
-        with pytest.raises(pandera.errors.SchemaErrors):
+        with pytest.raises(pa.errors.SchemaErrors):
             model.validate(valid.assign(tag=["calm", None]), lazy=True)
         model.validate(valid.drop(columns=["tag"]), lazy=True)
 
     with _generated_model(output_file, "pandera_data_frame_model_openapi_model", "NullableName") as model:
         model.validate(pd.DataFrame({"name": [None, "rex"]}), lazy=True)
-        with pytest.raises(pandera.errors.SchemaErrors):
+        with pytest.raises(pa.errors.SchemaErrors):
             model.validate(pd.DataFrame({"id": [1]}), lazy=True)
 
     with _generated_model(output_file, "pandera_data_frame_model_openapi_model", "KeywordColumn") as model:
