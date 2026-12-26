@@ -3739,6 +3739,15 @@ reason = "the test pins the names that stay with the option"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items_of_a_package"
+params = "hidden-module"
+kind = "on-purpose"
+objects = ["package.shop:Stock"]
+errors = ["AttributeError"]
+quote = "Pydantic cannot build these classes, with and without the option"
+reason = "the test pins the names that stay with the option"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_written_types_in_extra_items.py::test_kept_extra_items_of_a_package"
 params = "taken*"
 kind = "on-purpose"
 objects = ["package._internal:Route"]

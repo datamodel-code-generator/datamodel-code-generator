@@ -222,6 +222,16 @@ def test_written_types_in_the_modules_of_a_package(
             {"Stock": [{"tea": {"north": 3}}, {"tea": {"west": 3}}]},
             id="class-of-this-module",
         ),
+        *(
+            pytest.param(
+                "shared_module",
+                (*COLLAPSE, *args),
+                "stock",
+                {"Stock": [{"shelf": {"bin": {"code": "a"}}, "tea": 3}, {"tea": "three"}]},
+                id=f"beside-its-class{suffix}",
+            )
+            for args, suffix in (((), ""), (("--use-exact-imports",), "-exact-imports"))
+        ),
         pytest.param(
             "taken_name",
             ("--type-overrides", '{"Point": "decimal.Decimal"}'),
@@ -236,7 +246,8 @@ def test_written_types_of_another_module(
 ) -> None:
     """A type of another module is written with the names of this one, also in modules that a merge writes as one.
 
-    The dict of ``Counts`` has the enum ``Region`` of the module that names ``Counts`` as its keys.
+    The dict of ``Counts`` has the enum ``Region`` of the module that names ``Counts`` as its keys. The import of the
+    other module goes with the last name: ``Shelf`` still names ``Bin`` where ``Stock`` no longer names ``Count``.
     """
     package = output_dir / "written_package"
     run_main_case(
@@ -308,6 +319,7 @@ def test_kept_extra_items_of_a_reused_class(output_file: Path) -> None:
             ("--collapse-root-models", "--type-overrides", '{"Step": "uuid.UUID"}'),
             id="taken-collapsed",
         ),
+        pytest.param("hidden_module.json", ("--collapse-root-models",), id="hidden-module"),
     ],
 )
 def test_kept_extra_items_of_a_package(
@@ -316,7 +328,8 @@ def test_kept_extra_items_of_a_package(
     """The option leaves the modules as they are for a taken name and a recursive type of another module.
 
     Two modules that import each other are written as one, which renames one ``Step``; the module it came from still
-    binds it by that name. Pydantic cannot build these classes, with and without the option.
+    binds it by that name. Where the package hides its module ``annotations``, ``Count``, which no module writes, is
+    not imported from that module. Pydantic cannot build these classes, with and without the option.
     """
     monkeypatch.setenv(CHECK_MODULE_IMPORTS_ENV, "0")
     for directory, option in OPTION_SETS.items():

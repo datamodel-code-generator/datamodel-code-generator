@@ -98,6 +98,7 @@ class Imports(defaultdict[str | None, set[str]]):
         self.alias: defaultdict[str | None, dict[str, str]] = defaultdict(dict)
         self.counter: dict[_ImportKey, int] = defaultdict(int)
         self.reference_paths: dict[str, Import] = {}
+        self._uses: dict[Import, int] = defaultdict(int)
         self.use_exact: bool = use_exact
         self._exports: set[str] | None = None
 
@@ -135,6 +136,7 @@ class Imports(defaultdict[str | None, set[str]]):
             key = self._storage_key(import_)
             self[key[0]].add(key[1])
             self.counter[key] += 1
+            self._uses[import_] += 1
             if import_.alias:
                 self.alias[key[0]][key[1]] = import_.alias
 
@@ -157,8 +159,10 @@ class Imports(defaultdict[str | None, set[str]]):
                     del self.alias[key[0]][key[1]]
                     if not self.alias[key[0]]:
                         del self.alias[key[0]]
-            if import_.reference_path and import_.reference_path in self.reference_paths:
-                del self.reference_paths[import_.reference_path]
+            if (left := self._uses.pop(import_, 1) - 1) > 0:
+                self._uses[import_] = left
+            elif import_.reference_path:
+                self.reference_paths.pop(import_.reference_path, None)
 
     def remap_modules(self, import_overrides: Mapping[str, str]) -> None:
         """Move configured symbols to replacement modules in place."""

@@ -1,0 +1,2 @@
+{"street": "a", "floor": 1}: accepted Office(street='a', floor=1)
+{"street": 1}: rejected ValidationError

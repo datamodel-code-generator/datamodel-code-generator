@@ -1,0 +1,7 @@
+[[change]]
+id = "names-a-class-body-reads-come-first-pass"
+category = "internal"
+title = "The pass that lets a factory write a default hidden by a field runs once for all modules"
+covers = [
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+]

@@ -1,0 +1,3 @@
+{}: accepted {}
+{"teams": [{"members": [{"role": "admin"}]}]}: accepted {'teams': [{'members': [{'role': <Role.admin: 'admin'>}]}]}
+{"role": "owner"}: rejected ValidationError

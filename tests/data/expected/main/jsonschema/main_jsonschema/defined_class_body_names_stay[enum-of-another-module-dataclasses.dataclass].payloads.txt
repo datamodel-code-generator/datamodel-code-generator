@@ -1,0 +1,3 @@
+{}: accepted Invoice(order_status=<Status.open: 'open'>, total=None)
+{"order_status": "closed"}: accepted Invoice(order_status=<Status.closed: 'closed'>, total=None)
+{"order_status": "paid"}: rejected ValidationError

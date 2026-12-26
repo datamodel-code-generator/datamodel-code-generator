@@ -2931,7 +2931,9 @@ def import_models_of_hidden_submodules(parser: ImportsHost[Any], state: _Finaliz
     such as ``collections.Counter`` beside a model ``Counter``, and the shared ones are kept off as for a module named
     like a shared import (``ReferenceImportTarget.reserve_name``); a name that a shared ``__future__`` import binds is
     left out with them, as released, though that keeps no import off it. The use keeps an expression, the class name
-    where the import binds it, as the field render plans froze it written.
+    where the import binds it, as the field render plans froze it written. The name of a collapsed root model, which
+    ``extra_items`` keeps and no module writes, stays with the module import. What a module writes is read from the
+    models it holds, as the subclass that reuse writes in place of a duplicate does not know its module.
     """
     _alias_imports_hidden_by_loaded_submodules(parser, state)
     by_packages = submodules_hidden_by_packages(
@@ -2946,11 +2948,20 @@ def import_models_of_hidden_submodules(parser: ImportsHost[Any], state: _Finaliz
     ):
         return
     ledger, module_names = parser._import_ledger, state.model_path_to_module_name
+    written = {
+        (*written_module_name(ctx.module, treat_dot_as_module=parser.treat_dot_as_module).split("."), model.class_name)
+        for ctx in state.contexts
+        for model in ctx.models
+    }
     for ctx in state.contexts:
         if not (modules := hidden.get(ctx.module)):
             continue
         imports = ctx.imports
-        users = [user[:4] for user in _module_import_users(ctx, module_names) if user[4] in modules]
+        users = [
+            user[:4]
+            for user in _module_import_users(ctx, module_names)
+            if user[4] in modules and (*user[4], user[2].short_name) in written
+        ]
         if not users:
             continue
         for model, *_, stale in users:
@@ -3007,8 +3018,9 @@ def write_collapsed_extra_items(
 
     The layout and imports of the modules are final, so the type is written only where the class statement can evaluate
     it with the classes and imports of its module, and where no written or overridden class has its name. It takes the
-    null of the name and the one that collapse keeps for a field (``keep_root_null``). Every ``extra_items`` then names
-    its classes, as the pass that aliases the builtins a submodule hides reads the text.
+    null of the name and the one that collapse keeps for a field (``keep_root_null``). Each name it replaces drops its
+    use of the root model's import, as in a field (``collapse_root_models``). Every ``extra_items`` then names its
+    classes, as the pass that aliases the builtins a submodule hides reads the text.
     """
     keeps_null = host.config.keep_reference_null_on_collapsed_root_models
     taken = {model.class_name for ctx in state.contexts for model in ctx.models}.union(host.config.type_overrides or ())
@@ -3039,6 +3051,10 @@ def write_collapsed_extra_items(
             binds = binds and all(type_.type_hint and (type_.import_ or not type_.alias) for type_ in nested)
             if binds and _binds_named_classes(model, typed, positions):
                 builder.replace_additional_properties_type(model, typed)
+                producer = ImportProducer("collapse-root-models", model)
+                for type_ in extras.all_data_types:
+                    if id(type_) in types and (reference := type_.reference):
+                        host._import_ledger.remove_referenced_imports(ctx.imports, reference.path, producer)
     name_final_classes_of_additional_properties(state)
 
 
@@ -3165,9 +3181,8 @@ def decide_config_items(state: _FinalizeState[Any]) -> None:
 def remap_import_overrides(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
     """Route the shared and module imports through the modules ``--import-overrides`` names."""
     overrides = cast("Mapping[str, str]", parser._import_overrides)
-    _remap_imports(parser._import_ledger, parser.imports, overrides)
-    for ctx in state.contexts:
-        _remap_imports(parser._import_ledger, ctx.imports, overrides)
+    for imports in (parser.imports, *(ctx.imports for ctx in state.contexts)):
+        _remap_imports(parser._import_ledger, imports, overrides)
 
 
 def record_generated_class_names(parser: FinishHost, run: FinishRun[Any, ModuleContextView, Any]) -> None:

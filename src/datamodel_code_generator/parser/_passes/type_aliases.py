@@ -181,7 +181,6 @@ def disable_union_operator_for_forward_ref(
 
 def field_forward_references(
     field: DataModelFieldBase,
-    model: DataModel,
     positions: _ModelPositions,
     index: int,
     hidden_names: Collection[str | None] = (),
@@ -194,7 +193,7 @@ def field_forward_references(
         for data_type in field.data_type.all_data_types
         if (
             name := positions.forward_name(
-                data_type, model, index, hidden_names, quotes_type_statements=quotes_type_statements
+                data_type, index, hidden_names, quotes_type_statements=quotes_type_statements
             )
         )
         is not None
@@ -267,7 +266,7 @@ def deferrable_alias_cycles(models: Sequence[DataModel], positions: _ModelPositi
         if (cycle := cycles.get(id(model))) is None or cycle in unresolvable:
             continue
         for field in model.fields:
-            forward = {id(data_type) for data_type, _ in field_forward_references(field, model, positions, index)}
+            forward = {id(data_type) for data_type, _ in field_forward_references(field, positions, index)}
             for container, _, kinds in _iter_cycle_containers(field.data_type, cycle, cycles, forward):
                 if len(kinds) <= 1:
                     continue
@@ -313,11 +312,11 @@ def defer_recursive_containers(
     """
     if (cycle := alias_cycles.get(id(model))) is None:
         return
-    forward = {id(data_type) for data_type, _ in field_forward_references(field, model, positions, index)}
+    forward = {id(data_type) for data_type, _ in field_forward_references(field, positions, index)}
     if not any(True in kinds for *_, kinds in _iter_cycle_containers(field.data_type, cycle, alias_cycles, forward)):
         return
     graph_builder.replace_field_type(field, _copy_data_type(field.data_type))
-    forward = {id(data_type) for data_type, _ in field_forward_references(field, model, positions, index)}
+    forward = {id(data_type) for data_type, _ in field_forward_references(field, positions, index)}
     deferred = [
         (container, wrappers)
         for container, wrappers, kinds in _iter_cycle_containers(field.data_type, cycle, alias_cycles, forward)
@@ -429,7 +428,6 @@ def update_type_aliases(
                 continue
             forward_references = field_forward_references(
                 field,
-                model,
                 positions,
                 i,
                 hidden_names,
@@ -587,9 +585,7 @@ def quote_root_types_beside_type_aliases(parser: RenderPrepHost, state: _Finaliz
                 quote_forward_enum_member_literals(
                     field, positions, index, graph_builder, inlined_holders, use_typing_generics=False
                 )
-                for data_type, name in field_forward_references(
-                    field, model, positions, index, quotes_type_statements=True
-                ):
+                for data_type, name in field_forward_references(field, positions, index, quotes_type_statements=True):
                     graph_builder.name_reference(data_type, f'"{name}"')
                     disable_union_operator_for_forward_ref(data_type, graph_builder, inlined_holders)
 

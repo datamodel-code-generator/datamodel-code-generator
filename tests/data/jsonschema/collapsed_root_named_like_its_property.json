@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "shop.Account": {
+      "type": "object",
+      "properties": {
+        "Currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "BaseCurrency": {
+          "$ref": "#/$defs/Currency"
+        }
+      }
+    },
+    "Currency": {
+      "type": "string",
+      "maxLength": 3
+    }
+  }
+}

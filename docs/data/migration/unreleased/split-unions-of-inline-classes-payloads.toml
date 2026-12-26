@@ -1,0 +1,14 @@
+[[change]]
+id = "split-unions-of-inline-classes-payloads"
+category = "harness"
+title = "Schemas with unions of inline classes and with a module named annotations join the payload tests"
+summary = "The payload tests generate each new test schema into one file, which the package writes the same as before."
+refs = ["#8527"]
+covers = [
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_module_na~a1f957ec.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_module_na~b8219ad5.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_split_unions_of_inline_classes.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_module_named_annotations_files_shop.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_module_named_~5502410b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_split_unions_of_inline_classes.json].errors.txt",
+]

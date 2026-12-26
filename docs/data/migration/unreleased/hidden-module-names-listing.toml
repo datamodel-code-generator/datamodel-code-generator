@@ -1,0 +1,7 @@
+[[change]]
+id = "hidden-module-names-listing"
+category = "internal"
+title = "scripts/where.py counts one more use of treat_dot_as_module in imports.py"
+covers = [
+    "where_script/where_grammar[undocumented-option].txt",
+]

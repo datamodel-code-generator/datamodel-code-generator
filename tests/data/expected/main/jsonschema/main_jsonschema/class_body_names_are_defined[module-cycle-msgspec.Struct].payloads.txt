@@ -1,0 +1,3 @@
+{}: accepted User(role=<Role.member: 'member'>, teams=UNSET)
+{"teams": [{"members": [{"role": "admin"}]}]}: accepted User(role=<Role.member: 'member'>, teams=[Team(members=[User(role=<Role.admin: 'admin'>, teams=UNSET)])])
+{"role": "owner"}: rejected ValidationError

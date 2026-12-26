@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "web.Office": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/shop.Address"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "floor": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "web.Cart": {
+      "type": "object",
+      "properties": {
+        "ship_to": {
+          "$ref": "#/$defs/shop.Address"
+        }
+      }
+    },
+    "shop.Address": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string"
+        }
+      }
+    },
+    "shop.Customer": {
+      "type": "object",
+      "properties": {
+        "Address": {
+          "$ref": "#/$defs/shop.Address"
+        }
+      }
+    }
+  }
+}

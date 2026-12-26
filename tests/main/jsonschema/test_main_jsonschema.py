@@ -3797,6 +3797,20 @@ class a later rename moves off its name keeps its name.""",
             [("pkg.api", "Order", _ITEM_PAYLOADS)],
             id="empty-package",
         ),
+        pytest.param(
+            "module_named_annotations_files",
+            "pydantic_v2.BaseModel",
+            "3.13",
+            ["--reuse-model"],
+            [
+                (
+                    "shop.order",
+                    "Order",
+                    ['{"ship_to": {"city": "a"}, "bill_to": {"city": "b"}}', '{"ship_to": {"city": 1}}'],
+                )
+            ],
+            id="future-reused-model",
+        ),
         *(
             pytest.param(
                 "module_named_like_package_import.json",
@@ -4050,7 +4064,8 @@ def test_main_jsonschema_submodule_hidden_by_package(
     ``from __future__ import annotations``, the shared import or on Python 3.14 its own, and ``from . import Warn`` the
     class ``Warn`` that ``pkg/__init__.py`` defines (#6009). The ``__init__.py`` keeps its own import of ``pkg.Warn``,
     which runs before the class is defined and keeps the class bound once ``pkg.api`` imports the submodule, and a
-    package whose ``__init__.py`` writes no model binds no such name. An enum member literal names its enum through the
+    package whose ``__init__.py`` writes no model binds no such name. The class that --reuse-model writes for the second
+    of two equal schemas is imported like the first. An enum member literal names its enum through the
     new import too (``Literal[Kind.book]``, not ``Literal[annotations.Kind.book]``, #6069), a const beside the enum and
     a tag of ``--use-enum-values-in-discriminator`` alike, without the module import the type it replaced counted;
     msgspec writes such tags as values and imports nothing for them. Under ``--all-exports-scope`` the export imports of
@@ -20367,6 +20382,153 @@ def test_main_jsonschema_reused_model_moved_into_internal(output_dir: Path, outp
     )
     decoded = [("blog", "Post", ['{"labels": [{"name": "a"}]}', '{"labels": [{"name": 1}]}'])]
     assert_output(_decoded_package_verdicts(output_dir, output_model_type, decoded), name="payloads")
+
+
+_ORDER_PAYLOADS = ("order", "Order", ['{"payment": {"iban": "DE02"}, "ship_to": 3}', '{"payment": {}}'])
+_DOCUMENT_PAYLOADS = (
+    "",
+    "Document",
+    ['{"sections": [{"title": "a", "author": {"name": "b"}}]}', '{"sections": [{"author": {"name": 1}}]}'],
+)
+_ACCOUNT_PAYLOADS = ("shop", "Account", ['{"Currency": "EUR", "BaseCurrency": "USD"}', '{"BaseCurrency": "EURO"}'])
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "split_unions_of_inline_classes.json", ("--module-split-mode", "single"), _ORDER_PAYLOADS, id="split"
+        ),
+        pytest.param(
+            "split_unions_of_inline_classes.json",
+            ("--module-split-mode", "single", "--output-model-type", "dataclasses.dataclass"),
+            _ORDER_PAYLOADS,
+            id="split-dataclass",
+        ),
+        pytest.param(
+            "reused_model_in_module_cycle.json",
+            ("--reuse-model", "--disable-future-imports", "--target-python-version", "3.11"),
+            _DOCUMENT_PAYLOADS,
+            id="reuse",
+        ),
+        pytest.param(
+            "renamed_type_as_base_and_field.json",
+            ("--field-type-collision-strategy", "rename-type"),
+            ("web", "Office", ['{"street": "a", "floor": 1}', '{"street": 1}']),
+            id="rename-type",
+        ),
+        pytest.param(
+            "collapsed_root_named_like_its_property.json",
+            ("--preset", "standard-py311-20261222"),
+            _ACCOUNT_PAYLOADS,
+            id="collapse",
+        ),
+        pytest.param(
+            "collapsed_root_named_like_its_property.json",
+            ("--preset", "standard-py311-20261222", "--output-model-type", "msgspec.Struct"),
+            _ACCOUNT_PAYLOADS,
+            id="collapse-msgspec",
+        ),
+    ],
+)
+def test_main_jsonschema_moved_model_named_by_its_place(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: tuple[str, str, list[str]]
+) -> None:
+    """Import and name a model where a pass left it: split, reused, renamed or collapsed.
+
+    Each package failed at import or as soon as it validated a value: a class named like the root of another module
+    was read as that root (#8483), a reuse subclass kept the module it was made for (#8491), a base class kept its old
+    name beside a field of the same class (#8489), and an import used twice was forgotten with its first use (#8485).
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    backend = options[options.index("--output-model-type") + 1] if "--output-model-type" in options else ""
+    assert_output(_decoded_package_verdicts(output_dir, backend, [decoded]), name="payloads")
+
+
+_DEFAULT_ROLE_PAYLOADS = [
+    ("team", "Account", ["{}", '{"role": "admin"}', '{"role": "owner"}']),
+    ("crew", "Crew", ["{}", '{"roles": ["guide"]}', '{"roles": ["owner"]}']),
+]
+_DEFAULT_USER_PAYLOADS = [("", "User", ["{}", '{"teams": [{"members": [{"role": "admin"}]}]}', '{"role": "owner"}'])]
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "reused_root_as_type_alias.json",
+            ("--output-model-type", "pydantic_v2.BaseModel", "--reuse-model", "--use-root-model-type-alias"),
+            [("shop", "Item", ['{"sku": "a", "code": "b"}', '{"code": "abcdef"}'])],
+            id="reused-root-alias",
+        ),
+        *(
+            pytest.param(
+                schema,
+                ("--output-model-type", output_model_type, "--set-default-enum-member", *options),
+                payloads,
+                id=f"{case}-{output_model_type}",
+            )
+            for case, schema, options, payloads in (
+                ("keep-order", "enum_default_above_its_enum.json", ("--keep-model-order",), _DEFAULT_ROLE_PAYLOADS),
+                ("module-cycle", "enum_default_in_module_cycle.json", (), _DEFAULT_USER_PAYLOADS),
+            )
+            for output_model_type in ("pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct")
+        ),
+    ],
+)
+def test_main_jsonschema_class_body_names_are_defined(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: list[tuple[str, str, list[str]]]
+) -> None:
+    """Define each name that a class body reads before the class.
+
+    Each package had a module that could not be imported: the second of two equal roots was written as ``RootModel[]``
+    (#8488), and an enum default stood above its enum (#8484). The default of a required field is not written, so the
+    module ``invite`` keeps its order, and so does ``crew`` where a factory returns the list of members.
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    assert_output(_decoded_package_verdicts(output_dir, options[1], decoded), name="payloads")
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "enum_default_named_like_its_enum.json",
+            ("--output-model-type", "dataclasses.dataclass"),
+            ("", "User", ["{}", '{"Teams": [{"Members": [{"Role": "admin"}]}]}', '{"Role": "owner"}']),
+            id="factory-default",
+        ),
+        pytest.param(
+            "enum_default_in_module_cycle.json",
+            (
+                *("--output-model-type", "typing.TypedDict", "--set-default-enum-member"),
+                *("--enum-field-as-literal", "none"),
+            ),
+            ("", "User", ["{}", '{"teams": [{"members": [{"role": "admin"}]}]}', '{"role": "owner"}']),
+            id="unwritten-default",
+            marks=needs("typed-dict-validation"),
+        ),
+        *(
+            pytest.param(
+                "enum_default_beside_same_named_enum.json",
+                ("--output-model-type", output_model_type, "--set-default-enum-member", "--keep-model-order"),
+                ("billing", "Invoice", ["{}", '{"order_status": "closed"}', '{"order_status": "paid"}']),
+                id=f"enum-of-another-module-{output_model_type}",
+            )
+            for output_model_type in ("pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct")
+        ),
+    ],
+)
+def test_main_jsonschema_defined_class_body_names_stay(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: tuple[str, str, list[str]]
+) -> None:
+    """Keep the class order of modules whose class bodies find each name they read.
+
+    A factory returns the default of a field named like its enum, a TypedDict writes no default, and a default that
+    names ``orders.Status`` does not wait for ``billing.Status``.
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    assert_output(_decoded_package_verdicts(output_dir, options[1], [decoded]), name="payloads")
 
 
 def test_main_jsonschema_reuse_scope_tree_enum(output_dir: Path) -> None:

@@ -107,7 +107,8 @@ ImportPass: TypeAlias = Literal[
 * ``change-from-import``: ``change_from_import`` (L5 prepare), the imports of each model and the models of other
   modules that it references.
 * ``collapse-root-models``: ``collapse_root_models_in_scope`` and ``reimport_module_references`` (L5), the
-  imports of inlined root types and of the inner models that holders are redirected to, without those of the roots.
+  imports of inlined root types and of the inner models that holders are redirected to, without those of the roots;
+  ``write_collapsed_extra_items`` drops those of the roots that ``extra_items`` named.
 * ``discriminator``: ``apply_discriminator_type`` (L5), the imports of tag fields.
 * ``const-narrowed-values``: ``__type_const_narrowed_values`` (L5), the imports of the types a const gives its values.
 * ``type-dict-keys-by-root-types``: ``__type_dict_keys_by_root_types`` (L5), the imports of the root types that

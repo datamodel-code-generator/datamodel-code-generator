@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stock",
+  "type": "object",
+  "properties": {
+    "total": {
+      "$ref": "counts.json#/$defs/Count"
+    },
+    "shelf": {
+      "$ref": "#/$defs/Shelf"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "counts.json#/$defs/Count"
+  },
+  "$defs": {
+    "Shelf": {
+      "type": "object",
+      "properties": {
+        "bin": {
+          "$ref": "counts.json#/$defs/Bin"
+        }
+      }
+    }
+  }
+}

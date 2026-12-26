@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "payment": {
+      "$ref": "#/$defs/Payment"
+    },
+    "ship_to": {
+      "$ref": "#/$defs/Address"
+    }
+  },
+  "$defs": {
+    "Payment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "card_number": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "card_number"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "iban": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iban"
+          ]
+        }
+      ]
+    },
+    "Address": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "street": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "street"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  }
+}

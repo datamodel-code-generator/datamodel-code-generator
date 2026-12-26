@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "team.Account": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/team.Role",
+          "default": "member"
+        }
+      }
+    },
+    "team.Role": {
+      "type": "string",
+      "enum": [
+        "member",
+        "admin"
+      ]
+    },
+    "invite.Invitation": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/invite.Level",
+          "default": "guest"
+        }
+      },
+      "required": [
+        "level"
+      ]
+    },
+    "invite.Level": {
+      "type": "string",
+      "enum": [
+        "guest",
+        "host"
+      ]
+    },
+    "crew.Crew": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crew.Role"
+          },
+          "default": [
+            "pilot"
+          ]
+        }
+      }
+    },
+    "crew.Role": {
+      "type": "string",
+      "enum": [
+        "pilot",
+        "guide"
+      ]
+    }
+  }
+}

@@ -4418,6 +4418,23 @@ def test_class_keyed_options_name_renamed_class_in_module(output_dir: Path) -> N
     )
 
 
+def test_class_keyed_options_name_root_class_beside_shared_class(output_dir: Path) -> None:
+    """Apply a key to the class of the root module, not to the equal classes of that name that move to shared.py."""
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "root_class_beside_shared_class.json",
+        "jsonschema",
+        [
+            *PYDANTIC_V2_ARGS,
+            "--reuse-model",
+            "--reuse-scope",
+            "tree",
+            *_class_keyed_options("Item"),
+            *NO_TS_BUILTIN_ARGS,
+        ],
+    )
+
+
 def test_class_keyed_options_name_renamed_class_payload(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Validate payloads with the class a field-type collision renames, configured by keys of its output name.
 

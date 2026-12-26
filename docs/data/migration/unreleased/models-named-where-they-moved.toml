@@ -1,0 +1,41 @@
+[[change]]
+id = "models-named-where-they-moved"
+category = "crash-fix"
+title = "Modules find a model that was split off, reused, renamed or collapsed"
+summary = "A model can leave the place it was made for: --module-split-mode single writes one file per model, --reuse-model writes the second of two equal models as a subclass of the first, --field-type-collision-strategy rename-type renames a class, and --collapse-root-models, which the dated presets set, removes a root model. The other modules sometimes still wrote the old place. With --module-split-mode single, a union of inline classes named itself (`class Payment(RootModel[\"Payment\"])`); the module could be imported and failed on the first value. The other modules failed at import: with rename-type a base class kept its name from before the rename; with --collapse-root-models an import that two fields use was removed with the first of them; and with --reuse-model and --disable-future-imports a class defined later was named without quotes, which fails on Python 3.13 and earlier. They import and validate now. With msgspec output, --target-python-version 3.14 writes that class in quotes too, as it does for other classes defined later; the type stays the same. In Pydantic output the quoted name also occurs in the annotation of `__pydantic_extra__`. Where a package or another import hides a module by its name, as `from __future__ import annotations` hides a module `annotations`, a module with collapsed root models no longer keeps an unused `from . import annotations`, and the `extra_items` of a TypedDict no longer makes it import a collapsed root model, which is in no module and failed at import. Without one of these options nothing changes. What changes in modules that already imported with --module-split-mode single has its own entries."
+refs = ["#8527", "#8483", "#8485", "#8489", "#8491", "#8484", "#8488"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec]/",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse]/",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type]/",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse]/",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass]/",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split].payloads.txt",
+    "main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split]/",
+    "main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model].payloads.txt",
+    "main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model]/",
+    "main/main_general/class_keyed_options_name_root_class_beside_shared_class/",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/collapsed_root_named_like_its_property.json"]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/renamed_type_as_base_and_field.json"]
+backends = ["dataclasses.dataclass"]
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/renamed_type_as_base_and_field.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [["--field-type-collision-strategy", "rename-type"]]

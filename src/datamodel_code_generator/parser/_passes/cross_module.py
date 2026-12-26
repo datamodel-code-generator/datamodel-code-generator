@@ -317,7 +317,8 @@ def _stale_renamed_import(imports: Imports, data_type: DataType, renamed_types: 
             if (import_ := imports.reference_paths.get(renamed_type.import_path)) is not None
             and (
                 import_.import_ == renamed_type.class_name
-                or (data_type.alias or "").endswith(f".{renamed_type.class_name}")
+                or data_type.alias is None
+                or data_type.alias.endswith(f".{renamed_type.class_name}")
             )
         ),
         None,

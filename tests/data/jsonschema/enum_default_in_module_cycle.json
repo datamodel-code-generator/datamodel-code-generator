@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "User": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/team.Role",
+          "default": "member"
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/team.Team"
+          }
+        }
+      }
+    },
+    "team.Role": {
+      "type": "string",
+      "enum": [
+        "member",
+        "admin"
+      ]
+    },
+    "team.Team": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/User"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{}: accepted Account(role=<Role.member: 'member'>)
+{"role": "admin"}: accepted Account(role=<Role.admin: 'admin'>)
+{"role": "owner"}: rejected ValidationError
+{}: accepted Crew(roles=[<Role.pilot: 'pilot'>])
+{"roles": ["guide"]}: accepted Crew(roles=[<Role.guide: 'guide'>])
+{"roles": ["owner"]}: rejected ValidationError

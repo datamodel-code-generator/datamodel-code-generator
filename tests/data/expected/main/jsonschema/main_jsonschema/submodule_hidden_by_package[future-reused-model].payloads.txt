@@ -1,0 +1,2 @@
+{"ship_to": {"city": "a"}, "bill_to": {"city": "b"}}: accepted Order(ship_to=Shipping(city='a'), bill_to=Billing(city='b'))
+{"ship_to": {"city": 1}}: rejected ValidationError

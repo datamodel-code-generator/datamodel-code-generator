@@ -101,8 +101,8 @@ class RenderPrepHost(
         """Decide the declaration order and the reference cycles that the nested models' default factories read."""
 
 
-def unbind_hidden_type_fields(parser: RenderPrepHost, state: _PreparedModule[Any]) -> None:
-    for model in state.model_list:
+def unbind_hidden_type_fields(parser: RenderPrepHost, models: Iterable[DataModel]) -> None:
+    for model in models:
         if (names := _hidden_type_names(model)) and model.unbind_fields(names):
             parser._graph_builder.note_changed_models(model)
 

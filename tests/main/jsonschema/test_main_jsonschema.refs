@@ -6783,6 +6783,21 @@ submodule-msgspec.Struct	main/jsonschema/main_jsonschema/builtin_type_override_b
 submodule-msgspec.Struct	main/jsonschema/main_jsonschema/builtin_type_override_beside_module[submodule-msgspec.Struct]/
 submodule-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/builtin_type_override_beside_module[submodule-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/builtin_type_override_beside_module[module-dataclasses.dataclass].payloads.txt
 submodule-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/builtin_type_override_beside_module[submodule-pydantic_v2.BaseModel]/
+[test_main_jsonschema_class_body_names_are_defined]
+keep-order-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-dataclasses.dataclass].payloads.txt
+keep-order-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-dataclasses.dataclass]/
+keep-order-msgspec.Struct	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-msgspec.Struct].payloads.txt	= main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-dataclasses.dataclass].payloads.txt
+keep-order-msgspec.Struct	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-msgspec.Struct]/
+keep-order-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-dataclasses.dataclass].payloads.txt
+keep-order-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/class_body_names_are_defined[keep-order-pydantic_v2.BaseModel]/
+module-cycle-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-dataclasses.dataclass].payloads.txt
+module-cycle-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-dataclasses.dataclass]/
+module-cycle-msgspec.Struct	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-msgspec.Struct].payloads.txt
+module-cycle-msgspec.Struct	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-msgspec.Struct]/
+module-cycle-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-dataclasses.dataclass].payloads.txt
+module-cycle-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/class_body_names_are_defined[module-cycle-pydantic_v2.BaseModel]/
+reused-root-alias	main/jsonschema/main_jsonschema/class_body_names_are_defined[reused-root-alias].payloads.txt
+reused-root-alias	main/jsonschema/main_jsonschema/class_body_names_are_defined[reused-root-alias]/
 [test_main_jsonschema_class_named_like_builtin_beside_submodule]
 3.10-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_named_like_builtin_beside_submodule[3.10-dataclasses.dataclass].payloads.txt
 3.10-dataclasses.dataclass	main/jsonschema/main_jsonschema/class_named_like_builtin_beside_submodule[3.10-dataclasses.dataclass]/
@@ -6997,6 +7012,17 @@ custom_template_root_docstring_escaping.json-pydantic_v2.BaseModel-templates_doc
 	main/jsonschema/main_jsonschema/default_values_override.py
 [test_main_jsonschema_default_values_override_inline_json]
 	main/jsonschema/main_jsonschema/default_values_override_inline_json.py	= main/jsonschema/main_jsonschema/default_values_override.py
+[test_main_jsonschema_defined_class_body_names_stay]
+enum-of-another-module-dataclasses.dataclass	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-dataclasses.dataclass].payloads.txt
+enum-of-another-module-dataclasses.dataclass	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-dataclasses.dataclass]/
+enum-of-another-module-msgspec.Struct	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-msgspec.Struct].payloads.txt
+enum-of-another-module-msgspec.Struct	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-msgspec.Struct]/
+enum-of-another-module-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-dataclasses.dataclass].payloads.txt
+enum-of-another-module-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/defined_class_body_names_stay[enum-of-another-module-pydantic_v2.BaseModel]/
+factory-default	main/jsonschema/main_jsonschema/defined_class_body_names_stay[factory-default].payloads.txt
+factory-default	main/jsonschema/main_jsonschema/defined_class_body_names_stay[factory-default]/
+unwritten-default	main/jsonschema/main_jsonschema/defined_class_body_names_stay[unwritten-default].payloads.txt
+unwritten-default	main/jsonschema/main_jsonschema/defined_class_body_names_stay[unwritten-default]/
 [test_main_jsonschema_definitions_namespace]
 	main/jsonschema/main_jsonschema/definitions_namespace.py
 [test_main_jsonschema_diamond_inherited_field_override]
@@ -7912,6 +7938,19 @@ pydantic-v2-schema-validators	main/jsonschema/main_jsonschema/module_import_name
 	main/jsonschema/main_jsonschema/module_import_named_like_builtin_package_keeps_local_names/
 [test_main_jsonschema_module_import_named_like_builtin_type_alias]
 	main/jsonschema/main_jsonschema/module_import_named_like_builtin_type_alias/
+[test_main_jsonschema_moved_model_named_by_its_place]
+collapse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse].payloads.txt
+collapse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse]/
+collapse-msgspec	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec].payloads.txt	= main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse].payloads.txt
+collapse-msgspec	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec]/
+rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type].payloads.txt
+rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type]/
+reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse].payloads.txt
+reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse]/
+split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split].payloads.txt
+split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split]/
+split-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass].payloads.txt
+split-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass]/
 [test_main_jsonschema_msgspec_enum_value_base_kept]
 	main/jsonschema/main_jsonschema/msgspec_enum_value_base_kept.decoded.txt
 	main/jsonschema/main_jsonschema/msgspec_enum_value_base_kept.py
@@ -8627,6 +8666,8 @@ future-of-module-msgspec.Struct	main/jsonschema/main_jsonschema/submodule_hidden
 future-of-module-msgspec.Struct	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-of-module-msgspec.Struct]/
 future-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-dataclasses.dataclass].payloads.txt
 future-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-pydantic_v2.BaseModel]/
+future-reused-model	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model].payloads.txt
+future-reused-model	main/jsonschema/main_jsonschema/submodule_hidden_by_package[future-reused-model]/
 import-dataclasses.dataclass	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass].payloads.txt
 import-dataclasses.dataclass	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass]/
 import-dataclasses.dataclass-all-exports	main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass-all-exports].payloads.txt	= main/jsonschema/main_jsonschema/submodule_hidden_by_package[import-dataclasses.dataclass].payloads.txt

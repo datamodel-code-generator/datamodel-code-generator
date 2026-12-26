@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "shop.Sku": {
+      "type": "string",
+      "maxLength": 5
+    },
+    "shop.Code": {
+      "type": "string",
+      "maxLength": 5
+    },
+    "shop.Item": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "$ref": "#/$defs/shop.Sku"
+        },
+        "code": {
+          "$ref": "#/$defs/shop.Code"
+        }
+      }
+    }
+  }
+}
