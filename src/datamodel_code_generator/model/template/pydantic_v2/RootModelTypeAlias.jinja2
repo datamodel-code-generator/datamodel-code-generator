@@ -1,10 +1,8 @@
 {%- macro get_type_hint(_fields, use_base_type) -%}
-{%- if _fields -%}
 {%- if use_base_type -%}
 {{- _fields[0].base_type_hint}}
 {%- else -%}
 {{- _fields[0].type_hint}}
-{%- endif -%}
 {%- endif -%}
 {%- endmacro -%}
 
