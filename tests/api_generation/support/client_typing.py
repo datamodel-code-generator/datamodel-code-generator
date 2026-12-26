@@ -16,7 +16,7 @@ from datamodel_code_generator.format import Formatter
 from tests.api_generation.support.backends import backend_settings
 from tests.api_generation.support.client_generation import SOURCE, client_options, copy_references, generator_warnings
 from tests.api_generation.support.client_publication import PACKAGE
-from tests.api_generation.support.strict_typing import checked, marked_lines, negative
+from tests.api_generation.support.strict_typing import checked
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -65,10 +65,8 @@ def client_typing_report(
             shutil.copyfile(SAMPLES / name, root / name)
     positives = [f"{sample}.py" for sample in samples]
     targets = [*package_targets, *positives]
-    lines = [*generator_warnings(caught), *checked(root, targets, " and ".join(targets))]
-    for sample in samples:
-        marked = marked_lines(root / (name := f"{sample}_negative.py"))
-        lines.extend((f"{name} {len(marked)} marked lines", *negative(root, name, marked)))
+    negatives = [f"{sample}_negative.py" for sample in samples]
+    lines = [*generator_warnings(caught), *checked(root, targets, " and ".join(targets), negatives=negatives)]
     return "\n".join(lines).replace(root.resolve().as_posix(), "<root>") + "\n"
 
 

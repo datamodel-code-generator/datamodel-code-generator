@@ -15,7 +15,10 @@ import tempfile
 from collections import Counter
 from functools import cache
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 PYTHON_VERSION = "3.11"
 MYPY: Final = ("uvx", "--quiet", "mypy@2.4.0")
@@ -80,6 +83,7 @@ TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)
 _TY = re.compile(r"^(\S+?):(\d+):\d+: error\[([\w-]+)\]", re.MULTILINE)
+_STATED = re.compile(r"^Found (\d+) (?:errors?|diagnostics?)\b", re.MULTILINE)
 
 Found = list[tuple[str, int, str]]
 
@@ -91,6 +95,15 @@ def _run(command: list[str | Path], root: Path) -> subprocess.CompletedProcess[s
         msg = f"{command[0]} exited with {completed.returncode}:\n{completed.stdout}{completed.stderr}"
         raise RuntimeError(msg)
     return completed
+
+
+def _matched(completed: subprocess.CompletedProcess[str], error: re.Pattern[str]) -> Found:
+    """Read the errors a checker printed one per line, refusing a line that its own total counts and `error` misses."""
+    found = [(match[1], int(match[2]), match[3]) for match in error.finditer(completed.stdout)]
+    if (stated := sum(int(total) for total in _STATED.findall(completed.stdout))) != len(found):
+        msg = f"The checker counts {stated} errors, {len(found)} were read:\n{completed.stdout}{completed.stderr}"
+        raise RuntimeError(msg)
+    return _diagnostics(completed, found)
 
 
 def _diagnostics(completed: subprocess.CompletedProcess[str], found: Found) -> Found:
@@ -147,7 +160,7 @@ def _mypy(root: Path, targets: list[str], python: str | Path = sys.executable) -
         )
     finally:
         _forget_checked_modules(cache_dir, root)
-    return _diagnostics(completed, [(match[1], int(match[2]), match[3]) for match in _MYPY.finditer(completed.stdout)])
+    return _matched(completed, _MYPY)
 
 
 def _packages(root: Path, targets: list[str]) -> list[str]:
@@ -222,7 +235,7 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
         ],
         root,
     )
-    return _diagnostics(completed, [(match[1], int(match[2]), match[3]) for match in _TY.finditer(completed.stdout)])
+    return _matched(completed, _TY)
 
 
 def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable) -> Found:
@@ -264,13 +277,26 @@ def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable
 CHECKERS = (("mypy", _mypy), ("pyright", _pyright), ("ty", _ty), ("pyrefly", _pyrefly))
 
 
-def checked(root: Path, targets: list[str], label: str, python: str | Path = sys.executable) -> list[str]:
-    """Report each checker's errors over the targets, or that it found none, resolving imports with an interpreter."""
+def checked(
+    root: Path, targets: list[str], label: str, python: str | Path = sys.executable, negatives: Sequence[str] = ()
+) -> list[str]:
+    """Report each checker's errors over the targets, or that it found none, resolving imports with an interpreter.
+
+    Negative samples are checked in the same runs, since starting a checker costs more than checking a sample, and
+    their errors are reported after the targets', line by line. Every other error is reported with the targets.
+    """
+    named = [*targets, *negatives]
+    reports = [(name, check(root, named, python)) for name, check in CHECKERS]
     lines: list[str] = []
-    for name, check in CHECKERS:
-        found = check(root, targets, python)
-        lines.append(f"{name} {label}: {'clean' if not found else ''}".rstrip())
-        lines.extend(f"  {file}:{line} {rule}" for file, line, rule in sorted(found))
+    for name, found in reports:
+        errors = sorted(item for item in found if item[0] not in negatives)
+        lines.append(f"{name} {label}: {'' if errors else 'clean'}".rstrip())
+        lines.extend(f"  {file}:{line} {rule}" for file, line, rule in errors)
+    for sample in negatives:
+        marked = marked_lines(root / sample)
+        lines.append(f"{sample} {len(marked)} marked lines")
+        for name, found in reports:
+            lines.extend(_sample_lines(name, sample, marked, found, named))
     return lines
 
 
@@ -283,14 +309,20 @@ def marked_lines(path: Path) -> set[int]:
 
 def negative(root: Path, sample: str, marked: set[int]) -> list[str]:
     """Report, for each checker, how many marked lines of a sample hold exactly one error, and every error it found."""
-    lines: list[str] = []
-    for name, check in CHECKERS:
-        found = check(root, [sample])
-        counts = Counter(line for file, line, _ in found if file == sample)
-        lines.append(
-            f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
-            f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
-            f" {len([item for item in found if item[0] != sample])} in other files"
-        )
-        lines.extend(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)
-    return lines
+    return [
+        line
+        for name, check in CHECKERS
+        for line in _sample_lines(name, sample, marked, check(root, [sample]), [sample])
+    ]
+
+
+def _sample_lines(name: str, sample: str, marked: set[int], found: Found, named: list[str]) -> list[str]:
+    """Report a checker's errors in a sample, counting as in other files those in files its run did not name."""
+    counts = Counter(line for file, line, _ in found if file == sample)
+    others = [file for file, _, _ in found if not any(Path(file).is_relative_to(target) for target in named)]
+    summary = (
+        f"{name} {sample}: {sum(counts[line] == 1 for line in marked)}/{len(marked)} marked lines"
+        f" with one error, {sum(count for line, count in counts.items() if line not in marked)} elsewhere,"
+        f" {len(others)} in other files"
+    )
+    return [summary, *(f"  {line} {rule}" for file, line, rule in sorted(found) if file == sample)]
