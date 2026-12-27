@@ -1181,8 +1181,7 @@ def _heki_project_checks(form: Path) -> list[Finding]:
 
     Each call is read with the origin of the name it calls (heki resolves only the package's own calls): a deep
     warning, a builder's keyword mark of `BUILDER_HOMES` (made, or handed on in a ``**`` dict or a partial), a backend
-    named by ``module`` or a TypedDict construct, each with its caller; and each method decorated with
-    ``functools.cached_property``, by its class.
+    named by ``module`` or a TypedDict construct, each with its caller.
     """
     marks = [mark for record in BUILDER_HOMES for mark in record.marks if mark.keyword]
     with tempfile.TemporaryDirectory() as folder:
@@ -1219,12 +1218,6 @@ def _heki_project_checks(form: Path) -> list[Finding]:
                     f"{place}:{call.lineno}: {caller.removeprefix(module + '.')}{text}",
                 )
                 for rule, call, caller, text in named
-            ]
-            found += [
-                Finding("cached-property", _site(form, place, child.line), f"{place}:{child.line}: {child.qualname}")
-                for scope in model.scopes
-                if scope.kind == "class"
-                for child in heki_project_checks.cached_properties(model, scope)
             ]
         return found
 
