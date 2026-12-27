@@ -604,5 +604,5 @@ def decide_nested_model_default_factories(parser: RenderPrepHost, state: _Finali
     )
     cast("RenderReady", RENDER_READY.get()).nested_factories = parser._nested_model_default_factory_decision(
         [leaving.written(ctx.models) for ctx in state.contexts],
-        parser._recursion_facts["require_update"],
+        state.config,
     )

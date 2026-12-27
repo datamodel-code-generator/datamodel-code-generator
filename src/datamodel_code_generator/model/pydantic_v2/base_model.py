@@ -989,7 +989,7 @@ class DataModelField(_PydanticBaseDataModelField):
             and "_uses_missing_sentinel" not in self.__dict__
         ):
             return False
-        return self._uses_missing_sentinel(factory_present=False) and not self.has_default_factory_in_field
+        return self._uses_missing_sentinel(factory_present=False) and self._get_effective_default_factory() is None
 
     @override
     def _uses_missing_sentinel(self, *, factory_present: bool) -> bool:
@@ -1003,6 +1003,8 @@ class DataModelField(_PydanticBaseDataModelField):
     @override
     def represented_default(self) -> str:
         """Get the rendered default value for the field."""
+        if self.use_annotated and (call := self._render_plan().call) and (factory := call.assigned_factory):
+            return self._render_field_call((f"default_factory={factory}",))
         if (plan := frozen_render_plan(self)) is not None:
             default = plan.default
         else:
