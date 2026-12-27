@@ -587,26 +587,31 @@ def quote_joined_alias_ends(parser: RenderPrepHost, state: _FinalizeState[Module
     builder, inlined_holders = parser.generation_store.builder(), parser.generation_store.index.inlined_holders_of
     bound = shared_import_bindings(parser.imports) | target_builtin_names(version)
     for ctx in state.contexts:
+        ends = [
+            (index, field, end)
+            for index, model in enumerate(ctx.models)
+            for field in definition_reads(model, evaluates_annotations=evaluates_annotations) or ()
+            if (end := _joined_alias_end(field)) is not None
+        ]
+        if not ends:
+            continue
         positions = _ModelPositions(ctx.models, "joined alias ends")
-        for index, model in enumerate(ctx.models):
-            for field in definition_reads(model, evaluates_annotations=evaluates_annotations) or ():
-                if (end := _joined_alias_end(field)) is None:
-                    continue
-                own = _copy_data_type(end, register_references=False)
-                later = [
-                    (nested, name)
-                    for nested in own.all_data_types
-                    if (name := positions.forward_name(nested, index, quotes_type_statements=True)) is not None
-                ]
-                if all(nested.is_quoted_text or name in bound for nested, name in later):
-                    continue
-                for nested, name in later:
-                    builder.name_reference(nested, f'"{name}"')
-                    disable_union_operator_for_forward_ref(
-                        nested, builder, inlined_holders, use_typing_generics=use_typing_generics
-                    )
-                aliases = (named.reference for named in field.data_type.all_data_types)
-                builder.record_hint_alias_values(field, {id(alias): own for alias in aliases if alias})
+        for index, field, end in ends:
+            own = _copy_data_type(end, register_references=False)
+            later = [
+                (nested, name)
+                for nested in own.all_data_types
+                if (name := positions.forward_name(nested, index, quotes_type_statements=True)) is not None
+            ]
+            if all(nested.is_quoted_text or name in bound for nested, name in later):
+                continue
+            for nested, name in later:
+                builder.name_reference(nested, f'"{name}"')
+                disable_union_operator_for_forward_ref(
+                    nested, builder, inlined_holders, use_typing_generics=use_typing_generics
+                )
+            aliases = (named.reference for named in field.data_type.all_data_types)
+            builder.record_hint_alias_values(field, {id(alias): own for alias in aliases if alias})
 
 
 def quote_root_types_beside_type_aliases(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
