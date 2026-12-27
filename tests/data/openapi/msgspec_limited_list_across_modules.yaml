@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Teams
+  version: '1'
+paths: {}
+components:
+  schemas:
+    team.ActiveMembers:
+      allOf:
+        - $ref: '#/components/schemas/team.MemberList'
+      maxItems: 2
+    team.Member:
+      type: object
+      properties:
+        name:
+          type: string
+        office:
+          $ref: '#/components/schemas/office.Room'
+        reports:
+          $ref: '#/components/schemas/team.ActiveMembers'
+    team.MemberList:
+      type: array
+      maxItems: 100
+      items:
+        anyOf:
+          - $ref: '#/components/schemas/team.Member'
+          - $ref: '#/components/schemas/office.Room'
+    office.Room:
+      type: string
+      enum:
+        - lobby
+        - studio

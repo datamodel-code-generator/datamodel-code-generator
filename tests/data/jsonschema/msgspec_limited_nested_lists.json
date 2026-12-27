@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layer",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "filter": {
+      "$ref": "#/$defs/Expression"
+    }
+  },
+  "$defs": {
+    "Expression": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ExpressionTerms"
+        }
+      ],
+      "maxItems": 4
+    },
+    "ExpressionTerms": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "$ref": "#/$defs/Expression"
+          }
+        ]
+      },
+      "maxItems": 100
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  }
+}

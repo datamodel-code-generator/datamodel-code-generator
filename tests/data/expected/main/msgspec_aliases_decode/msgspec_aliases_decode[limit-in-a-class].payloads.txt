@@ -1,0 +1,4 @@
+.Post valid: Post(title=UNSET, pinned=Comment(text='a', replies=[Comment(text='b', replies=None), Comment(text='c', replies=UNSET)]))
+.Post invalid: rejected, Expected `array` of length <= 2 - at `$.pinned.replies`
+.Comment valid: Comment(text='a', replies=[Comment(text='b', replies=None), Comment(text='c', replies=UNSET)])
+.Comment invalid: rejected, Object missing required field `text` - at `$.replies[0]`

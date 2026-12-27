@@ -673,6 +673,14 @@ quote = "array-like members list[int], list[str]"
 reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_msgspec_recursive_aliases.py::test_msgspec_recursive_alias_with_a_limit"
+kind = "on-purpose"
+objects = ["model:Expression", "model:ExpressionTerms", "model:Layer"]
+errors = ["TypeError"]
+quote = "msgspec still refuses the recursion, and decodes the Structs beside it."
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_msgspec_recursive_aliases.py::test_msgspec_recursive_aliases"
 params = "3.10"
 kind = "on-purpose"
@@ -1214,6 +1222,15 @@ objects = ["use_type_checking_imports_for_multi_module_pydantic_ruff._internal:R
 errors = ["PydanticUndefinedAnnotation"]
 quote = "Allow Ruff to move typing-only imports into TYPE_CHECKING blocks. The `--use-type-checking-imports` flag explicitly re-enables Ruff's TYPE_CHECKING import moves"
 reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/test_msgspec_aliases_decode.py::test_msgspec_aliases_decode"
+params = "limited-bound-names"
+kind = "on-purpose"
+objects = ["model:Decimal"]
+errors = ["NameBoundTwice"]
+quote = "Where an additional import or a builtin binds each such name by then"
+reason = "the test pins the text of a module whose additional import has the name of a class: the module imports, as before"
 
 [[exempt]]
 test = "tests/main/test_preset_opt_in_options.py::test_preset_option_turned_off"

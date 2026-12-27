@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Post",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "pinned": {
+      "$ref": "#/$defs/Comment"
+    }
+  },
+  "$defs": {
+    "ActiveReplies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommentList"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "maxItems": 2
+    },
+    "Comment": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "replies": {
+          "$ref": "#/$defs/ActiveReplies"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "CommentList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Comment"
+      },
+      "maxItems": 100
+    }
+  }
+}

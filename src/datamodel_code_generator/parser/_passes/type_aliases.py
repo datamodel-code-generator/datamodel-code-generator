@@ -9,10 +9,16 @@ from typing import TYPE_CHECKING, Any, cast
 from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS
 from datamodel_code_generator._graph import reach, reaching, stable_toposort
 from datamodel_code_generator._graph_links import type_children
+from datamodel_code_generator._python_target_names import target_builtin_names
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
 from datamodel_code_generator.model._decisions.union_assembly import FLATTENED, MemberFacts, assemble_union
-from datamodel_code_generator.model.base import DataModel, _class_evaluates_root_type, _model_key_of_model
+from datamodel_code_generator.model.base import (
+    DataModel,
+    _class_evaluates_root_type,
+    _joined_alias_end,
+    _model_key_of_model,
+)
 from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._import_binding import shared_import_bindings
@@ -562,6 +568,45 @@ def write_quoted_aliases_after_their_models(parser: RenderPrepHost, state: _Fina
                 builder.name_reference(nested, None)
         order = stable_toposort(list(users), users, key=lambda index: index)
         builder.set_module_models(ctx.models, [ctx.models[index] for index in order])
+
+
+def quote_joined_alias_ends(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
+    """Quote the later models in the end of an alias chain that a hint writes in place of the chain, in its own copy.
+
+    The field's own type names the first alias of the chain, which ``update_type_aliases`` quotes; the end has the
+    quotes of the place of the last alias (``_joined_alias_end``), so a statement before a model it names fails as the
+    module runs. It runs once the None of each field, which decides the end, the place of each alias
+    (``write_quoted_aliases_after_their_models``) and the names of the copied types are final. An end whose later
+    names an import, a builtin or a quote each covers does not fail and is kept.
+    """
+    version = parser.target_python_version.version_key
+    evaluates_annotations = not (
+        state.config.use_deferred_annotations or python_target_meets("python.deferred_annotations", version)
+    )
+    use_typing_generics = not python_target_meets("python.builtin_generic_strings", version)
+    builder, inlined_holders = parser.generation_store.builder(), parser.generation_store.index.inlined_holders_of
+    bound = shared_import_bindings(parser.imports) | target_builtin_names(version)
+    for ctx in state.contexts:
+        positions = _ModelPositions(ctx.models, "joined alias ends")
+        for index, model in enumerate(ctx.models):
+            for field in definition_reads(model, evaluates_annotations=evaluates_annotations) or ():
+                if (end := _joined_alias_end(field)) is None:
+                    continue
+                own = _copy_data_type(end, register_references=False)
+                later = [
+                    (nested, name)
+                    for nested in own.all_data_types
+                    if (name := positions.forward_name(nested, index, quotes_type_statements=True)) is not None
+                ]
+                if all(nested.is_quoted_text or name in bound for nested, name in later):
+                    continue
+                for nested, name in later:
+                    builder.name_reference(nested, f'"{name}"')
+                    disable_union_operator_for_forward_ref(
+                        nested, builder, inlined_holders, use_typing_generics=use_typing_generics
+                    )
+                aliases = (named.reference for named in field.data_type.all_data_types)
+                builder.record_hint_alias_values(field, {id(alias): own for alias in aliases if alias})
 
 
 def quote_root_types_beside_type_aliases(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:

@@ -1,0 +1,4 @@
+team.Member valid: Member(name='a', office=UNSET, reports=[Member(name='b', office=UNSET, reports=UNSET), <Room.lobby: 'lobby'>])
+team.Member invalid: rejected, Invalid enum value 'attic' - at `$.reports[0]`
+team.Member valid: Member(name=UNSET, office=UNSET, reports=[Member(name='a', office=UNSET, reports=[Member(name='b', office=UNSET, reports=UNSET), <Room.lobby: 'lobby'>])])
+team.Member invalid: rejected, Expected `array` of length <= 2 - at `$.reports`

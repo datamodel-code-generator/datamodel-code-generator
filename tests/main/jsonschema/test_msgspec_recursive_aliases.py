@@ -66,6 +66,25 @@ def test_msgspec_recursive_aliases(
     assert_output("".join(lines), name="payloads")
 
 
+def test_msgspec_recursive_alias_with_a_limit(output_file: Path) -> None:
+    """Quote an alias in its own value where it writes the list it limits in place of the list's name (#8492).
+
+    The module failed to import. msgspec still refuses the recursion, and decodes the Structs beside it.
+    """
+    with pytest.warns(UserWarning, match="msgspec cannot decode the type aliases Expression, ExpressionTerms"):
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_limited_nested_lists.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", "--target-python-version", "3.10"],
+        )
+    lines = []
+    for name, document in (("Layer", {"filter": ["a"]}), ("Source", {"url": "a"}), ("Source", {})):
+        with _generated_model(output_file, "msgspec_limited_nested_lists_model", name) as model:
+            lines.append(f"{name} {json.dumps(document)}: {_verdict(model, document)}\n")
+    assert_output("".join(lines), name="payloads")
+
+
 def _verdict(model: Any, document: object) -> str:
     """Return whether the generated model decodes a JSON document, or that msgspec refuses the model's type."""
     try:

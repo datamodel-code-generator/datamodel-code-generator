@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Site",
+  "type": "object",
+  "properties": {
+    "home": {
+      "$ref": "#/$defs/Page"
+    },
+    "owner": {
+      "$ref": "#/$defs/Person"
+    }
+  },
+  "$defs": {
+    "ChildPages": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PageList"
+        }
+      ],
+      "maxItems": 3
+    },
+    "FeaturedPages": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PagePreview"
+        }
+      ],
+      "maxItems": 2
+    },
+    "MainAuthors": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PageAuthors"
+        }
+      ],
+      "maxItems": 2
+    },
+    "MainLinks": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PageLinks"
+        }
+      ],
+      "maxItems": 3
+    },
+    "MainNotes": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WikiNotes"
+        }
+      ],
+      "maxItems": 2
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "authors": {
+          "$ref": "#/$defs/MainAuthors"
+        },
+        "children": {
+          "$ref": "#/$defs/ChildPages"
+        },
+        "featured": {
+          "$ref": "#/$defs/FeaturedPages"
+        },
+        "links": {
+          "$ref": "#/$defs/MainLinks"
+        },
+        "notes": {
+          "$ref": "#/$defs/MainNotes"
+        }
+      }
+    },
+    "PageAuthors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Person"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "PageLinks": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Page"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxItems": 50
+    },
+    "PageList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "maxItems": 100
+    },
+    "PagePreview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PageList"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "pages": {
+          "$ref": "#/$defs/ChildPages"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Warning": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "WikiNotes": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Page"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Warning"
+            }
+          }
+        ]
+      },
+      "maxItems": 50
+    }
+  }
+}

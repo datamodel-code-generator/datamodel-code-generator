@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Status",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "integer"
+    },
+    "details": {
+      "$ref": "#/$defs/ActiveDetails"
+    }
+  },
+  "$defs": {
+    "ActiveDetails": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/DetailList"
+        }
+      ],
+      "maxItems": 2
+    },
+    "Any": {
+      "type": "object",
+      "properties": {
+        "typeUrl": {
+          "type": "string"
+        },
+        "causes": {
+          "$ref": "#/$defs/ActiveDetails"
+        }
+      }
+    },
+    "DetailList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Any"
+      },
+      "maxItems": 100
+    }
+  }
+}
