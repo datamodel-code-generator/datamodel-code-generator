@@ -1761,8 +1761,8 @@ def test_every_dict_key_the_package_writes_on_a_row_owner_has_a_row() -> None:
             owners = {name.rpartition(".")[2] for name in classes.lineage(write["class"]) if name in classes.bases}
             named = {attribute for owner, attribute in rows if owner in owners}
             initializes = method in INITIALIZERS and classes.derives(holder, write["class"])
-            if named and write["attr"] not in named and not initializes:
-                found.append(f"{scope['fqn']} writes {write['class']}.__dict__[{write['attr']!r}]")
+            unnamed = {write["attr"]} - named if named and not initializes else ()
+            found += [f"{scope['fqn']} writes {write['class']}.__dict__[{attribute!r}]" for attribute in unnamed]
         found += [
             f"{scope['fqn']} writes {access['name']} on an object of unknown class"
             for access in scope["unresolved"]
