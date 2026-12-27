@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Archive",
+  "type": "object",
+  "required": [
+    "unset"
+  ],
+  "properties": {
+    "unset": {
+      "$ref": "#/$defs/UnsetType"
+    }
+  },
+  "$defs": {
+    "UnsetType": {
+      "type": "string",
+      "enum": [
+        "null",
+        "omit"
+      ]
+    }
+  }
+}

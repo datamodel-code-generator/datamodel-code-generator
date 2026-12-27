@@ -1,0 +1,2 @@
+office.Office valid: Office(union=Union(name='a'))
+office.Office invalid: rejected, Object missing required field `name` - at `$.union`

@@ -1,0 +1,4 @@
+export.Export valid: Export(filter=Filter(labels=['a'], UnsetType=UNSET))
+export.Export invalid: rejected, Expected `array` of length <= 5 - at `$.filter.labels`
+archive.Archive valid: Archive(unset=<UnsetType.omit: 'omit'>)
+archive.Archive invalid: rejected, Invalid enum value 'skip' - at `$.unset`

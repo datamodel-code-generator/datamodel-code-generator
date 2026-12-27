@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Employee",
+  "type": "object",
+  "properties": {
+    "skills": {
+      "$ref": "#/$defs/Skills"
+    },
+    "Union": {
+      "type": "string",
+      "description": "The labour union of the employee."
+    }
+  },
+  "$defs": {
+    "Skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "default": []
+    }
+  }
+}

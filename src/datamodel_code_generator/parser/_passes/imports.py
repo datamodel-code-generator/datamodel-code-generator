@@ -51,6 +51,7 @@ from datamodel_code_generator.imports import (
     IMPORT_ANNOTATIONS,
     IMPORT_LITERAL,
     IMPORT_TYPE_ALIAS_TYPE,
+    IMPORT_UNION,
     Import,
     _aliased_name,
     _import_bindings,
@@ -83,6 +84,7 @@ from datamodel_code_generator.model.base import (
     _read_by_msgspec,
 )
 from datamodel_code_generator.model.enum import Enum, Member, get_raw_enum_member_value
+from datamodel_code_generator.model.imports import IMPORT_MSGSPEC_UNSETTYPE
 from datamodel_code_generator.model.output import (
     _inherited_field_name_collisions,
     _model_field_name_collisions,
@@ -262,7 +264,7 @@ class RunContextView(Protocol):
 
     @property
     def header_may_bind_annotated(self) -> bool:
-        """Whether the custom file header, which every module writes, may bind ``Annotated``."""
+        """Whether the custom file header, which every module writes, may bind a name only the written types hold."""
 
     @property
     def preserve_circular_root_models(self) -> bool:
@@ -2323,17 +2325,18 @@ def remove_unused_models(parser: ImportsHost[Any], state: _FinalizeState[Any]) -
     writes; the list the module structure recorded may be an earlier one. A model that stays written keeps its imports;
     ``remove_unused_imports`` takes those no written model names.
     """
+    builder = parser._graph_builder
     with cast("RenderReady", RENDER_READY.get()).import_view():
         for unused_model, module, models, written in unused_model_lists(parser, state):
             if unused_model in models:  # pragma: no branch
-                parser._graph_builder.set_module_models(models, [m for m in models if m is not unused_model])
+                builder.set_module_models(models, [m for m in models if m is not unused_model])
                 if written:
                     parser._import_ledger.remove(
                         state.module_to_import[module],
                         state.model_imports.get(unused_model, unused_model.imports),
                         ImportProducer("unused-models", unused_model),
                     )
-                    parser._graph_builder.retire_model(unused_model)
+                    builder.retire_model(unused_model)
 
 
 def validate_explicit_field_aliases(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
@@ -2345,14 +2348,24 @@ def validate_explicit_field_aliases(parser: ImportsHost[Any], state: _FinalizeSt
 
 
 def remove_unused_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Drop the imports no model uses, then import the ``Annotated`` that only the types of dataclass fields write.
+    """Drop the imports no model uses, then import the names that only the written types hold.
 
-    Such a field leaves it out where it assigns its metadata. Pydantic reads no class variable or ``init_var`` field. A
-    class that a custom template writes is left as it is: the template may write the import itself.
+    A dataclass field leaves the ``Annotated`` of its type out where it assigns its metadata; Pydantic reads no class
+    variable or ``init_var`` field. The model of a msgspec alias takes the ``UnsetType`` and ``Union`` it writes around
+    its type only here: classes named like an import of a model take other names, and a released class keeps its name.
+    A name that a class, the header or a shared import binds is left as it is, and so is a class or alias that a custom
+    template writes: the template may write the import itself.
     """
     ledger = parser._import_ledger
     name = IMPORT_ANNOTATED.import_
-    bound = parser.run_context.header_may_bind_annotated or name in shared_import_bindings(parser.imports)
+    shared = shared_import_bindings(parser.imports)
+    header_binds = parser.run_context.header_may_bind_annotated
+    bound = header_binds or name in shared
+    alias_imports = [
+        import_
+        for import_ in (IMPORT_UNION, IMPORT_MSGSPEC_UNSETTYPE)
+        if not header_binds and _read_by_msgspec(parser.data_model_type) and import_.import_ not in shared
+    ]
     for ctx in state.contexts:
         used_names = parser._collect_used_names_from_models(ctx.models, state.model_imports)
         ledger.remove_unused(ctx.imports, used_names, _REMOVE_UNUSED)
@@ -2375,6 +2388,22 @@ def remove_unused_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) 
             )
         ):
             ledger.append(ctx.imports, IMPORT_ANNOTATED, _REMOVE_UNUSED)
+        if not alias_imports:
+            continue
+        taken = {binding: key for key, binding in _import_bindings(ctx.imports)}
+        taken |= dict.fromkeys(model.class_name for model in ctx.models)
+        free = {i.import_: i for i in alias_imports if taken.get(i.import_, _import_key(i)) == _import_key(i)}
+        for model in ctx.models:
+            if model.IS_ALIAS and model.template_file_path.as_posix() == model.TEMPLATE_FILE_PATH:
+                loads = {
+                    name
+                    for field in model.fields
+                    if (text := field.annotated) and any(name in text for name in free)
+                    for name in _bare_loads_of(text, free)
+                }
+                for name in sorted(loads):
+                    parser._graph_builder.add_model_import(model, free[name])
+                    ledger.append(ctx.imports, free[name], _REMOVE_UNUSED)
 
 
 def resolve_module_import_conflicts(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Site",
+  "type": "object",
+  "required": [
+    "worker"
+  ],
+  "properties": {
+    "worker": {
+      "$ref": "#/$defs/Worker"
+    }
+  },
+  "$defs": {
+    "Skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "default": []
+    },
+    "Union": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Worker": {
+      "type": "object",
+      "properties": {
+        "skills": {
+          "$ref": "#/$defs/Skills"
+        },
+        "Union": {
+          "$ref": "#/$defs/Union"
+        }
+      }
+    }
+  }
+}

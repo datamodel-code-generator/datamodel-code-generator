@@ -1,0 +1,4 @@
+export.export.Export valid: Export(labels=['a'], unset=<UnsetType.omit: 'omit'>)
+export.export.Export invalid: rejected, Invalid enum value 'skip' - at `$.unset`
+query.query.Query valid: Query(labels=[], unset=<UnsetType.null: 'null'>, table='a')
+query.query.Query invalid: rejected, Expected `array` of length <= 5 - at `$.labels`

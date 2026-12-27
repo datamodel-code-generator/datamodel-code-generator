@@ -1,0 +1,4 @@
+build.Build valid: Build(labels=['a'], owners=None)
+build.Build invalid: rejected, Expected `array` of length <= 5 - at `$.labels`
+deploy.Deploy valid: Deploy(labels=UNSET, owners=['a'], stage='b')
+deploy.Deploy invalid: rejected, Expected `array` of length <= 2 - at `$.owners`

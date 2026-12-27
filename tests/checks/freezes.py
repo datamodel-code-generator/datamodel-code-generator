@@ -75,8 +75,9 @@ FREEZES: Final[dict[str, Freeze]] = {
     # Defaults and keyword arguments that name an import follow its alias; render preparation validates, converts and
     # builds the defaults.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _DEFAULTS), "DataType.kwargs", "DataModelFieldBase.default"),
-    # The imports a model adds follow the decided aliases; the backend adds those its hints and interfaces name.
-    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _BACKEND_CONFIG), "DataModel._additional_imports"),
+    # The imports a model adds follow the decided aliases; the backend adds those its hints and interfaces name, and
+    # import collection those that only the text of a msgspec alias holds, once the classes have their names.
+    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _BACKEND_CONFIG, _IMPORTS), "DataModel._additional_imports"),
     # The alias a type is written under: decided aliases, type alias bodies and the import collection's renames.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _TYPE_ALIASES, _IMPORTS), "DataType.alias"),
     # Import collection names enum member classes, builtins that a submodule hides and classes named like builtins.

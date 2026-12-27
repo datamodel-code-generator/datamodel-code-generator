@@ -1294,13 +1294,16 @@ def _read_custom_file_header(
         raise Error(msg) from e
 
 
-def _header_may_bind_annotated(header: str | None) -> bool:
+def _header_may_bind_annotated(config: GenerateConfig) -> bool:
     """Return whether the text of a custom file header holds the word ``Annotated`` or a star import.
 
     The text is not parsed, so a header that only mentions the word, as in a comment, counts too: its modules keep the
-    imports they had.
+    imports they had. For msgspec output the words are those its aliases write, and comments do not count.
     """
-    return header is not None and re.search(r"\bAnnotated\b|\bimport\s*\*", header) is not None
+    header, words = config.custom_file_header or "", "Annotated"
+    if config.output_model_type is DataModelType.MsgspecStruct:
+        header, words = re.sub(r"#.*", "", header), "UnsetType|Union"
+    return re.search(rf"\b({words})\b|\bimport\s*\*", header) is not None
 
 
 def _emit_results(
@@ -2086,7 +2089,7 @@ def _parse_generation_run(  # noqa: PLR0912, PLR0914, PLR0915
         formatter_cwd=None if run.use_output_cwd else run.output_context_path,
         model_name_keys=model_name_keys,
         records_model_names=records_model_names,
-        header_may_bind_annotated=_header_may_bind_annotated(run.config.custom_file_header),
+        header_may_bind_annotated=_header_may_bind_annotated(run.config),
     )
     # Phase 3: build before chdir so initial reference resolution keeps the caller's cwd.
     parser = _build_generation_parser(run, run_context)

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query",
+  "type": "object",
+  "required": [
+    "labels",
+    "unset",
+    "table"
+  ],
+  "properties": {
+    "labels": {
+      "$ref": "#/$defs/Labels"
+    },
+    "unset": {
+      "$ref": "#/$defs/UnsetType"
+    },
+    "table": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "default": []
+    },
+    "UnsetType": {
+      "type": "string",
+      "enum": [
+        "null",
+        "omit"
+      ]
+    }
+  }
+}

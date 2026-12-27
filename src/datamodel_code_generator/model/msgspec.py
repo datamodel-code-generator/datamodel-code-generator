@@ -1432,7 +1432,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
     def _imports_data_type(self, plan: FieldRenderPlan) -> DataType:
         """Return the type imports collect from: the one the annotation of ``plan`` writes, else that of the hint.
 
-        The ``Annotated`` type of a field neither required, nullable nor in a struct is not.
+        The ``Annotated`` type of a field neither required, nullable nor in a struct is not: the pass
+        ``remove_unused_imports`` imports the names that only it writes.
         """
         if plan.annotated_call is not None and not (self.required or self.nullable or self._not_required):
             return self._hint_data_type()

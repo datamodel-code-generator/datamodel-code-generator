@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Export",
+  "type": "object",
+  "required": [
+    "filter"
+  ],
+  "properties": {
+    "filter": {
+      "$ref": "#/$defs/Filter"
+    }
+  },
+  "$defs": {
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "default": []
+    },
+    "UnsetType": {
+      "type": "string",
+      "enum": [
+        "null",
+        "omit"
+      ]
+    },
+    "Filter": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "$ref": "#/$defs/Labels"
+        },
+        "UnsetType": {
+          "$ref": "#/$defs/UnsetType"
+        }
+      }
+    }
+  }
+}
