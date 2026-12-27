@@ -1,0 +1,18 @@
+[[change]]
+id = "anchors-below-the-self-of-a-text-document"
+category = "crash-fix"
+title = "Generation ends for a $ref to an $anchor through the $self of a document read as text"
+summary = "An OpenAPI 3.2 document whose `$ref` names an `$anchor` through the document's own `$self` (`https://example.com/api/openapi.yaml#owner`) never finished generating when it came from stdin, was passed to `generate()` as a string, or was read without `--input-file-type`. The relative form `openapi.yaml#owner` did the same, but for a file of that very name. Under `--read-escaped-ref-pointers`, which the preset `standard-py314-20261225` sets, it stopped with `IndexError: list index out of range`. It now generates the same classes as the file does with `--input-file-type openapi`. Without `--read-refs-in-their-resources` that is still an `Any` model and a `DanglingRefWarning`; with the option the reference names the schema that declares the anchor. An AsyncAPI document that names itself by its `id` had the same problem."
+refs = ["#8552"]
+kind = "default-output"
+action = "none"
+affects = { input_file_types = ["asyncapi", "openapi"] }
+source = "release-note"
+covers = [
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-default].py",
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-pointers].py",
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-resources].py",
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-default].py",
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-pointers].py",
+    "main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-resources].py",
+]

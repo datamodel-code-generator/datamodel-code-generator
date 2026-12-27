@@ -13442,6 +13442,63 @@ def test_main_openapi_anchor_of_component_by_document_url(document: str, option:
         )
 
 
+@pytest.mark.timeout(30)
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param((), id="default"),
+        pytest.param(("--read-escaped-ref-pointers",), id="pointers"),
+        pytest.param(("--read-refs-in-their-resources",), id="resources"),
+    ],
+)
+@pytest.mark.parametrize("given", ["stdin", "inferred"])
+def test_main_openapi_anchor_by_own_url_of_text_input(
+    given: str, options: tuple[str, ...], output_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Name an `$anchor` by the `$self` of an input that is read as text: from stdin, or to infer its type.
+
+    Such a document has no path, so its own URL gives a local key. One left with the name of the anchor was never
+    loaded, so the generation never ended; under --read-escaped-ref-pointers it stopped with an `IndexError`.
+    """
+    document = OPEN_API_DATA_PATH / "self_anchor_ref.yaml"
+    typed = "--read-refs-in-their-resources" in options
+    with contextlib.nullcontext() if typed else pytest.warns(DanglingRefWarning):
+        run_main_and_assert(
+            input_path=document if given == "inferred" else None,
+            stdin_path=document if given == "stdin" else None,
+            monkeypatch=monkeypatch,
+            input_file_type="openapi" if given == "stdin" else None,
+            output_path=output_file,
+            extra_args=[*_PYDANTIC_V2, *_BUILTIN, *options],
+        )
+
+
+@pytest.mark.timeout(30)
+@pytest.mark.parametrize("given", ["stdin", "file"])
+def test_main_openapi_one_member_all_of_an_anchor_by_own_url(
+    given: str, output_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Make a component whose allOf holds one `$anchor` named by the `$self` a subclass of the schema it names.
+
+    Given as text, the document has no path, and the component was a root model of `Any`; the file wrote the subclass.
+    """
+    document = OPEN_API_DATA_PATH / "self_anchor_one_member.yaml"
+    run_main_and_assert(
+        input_path=document if given == "file" else None,
+        stdin_path=document if given == "stdin" else None,
+        monkeypatch=monkeypatch,
+        input_file_type="openapi",
+        output_path=output_file,
+        extra_args=[
+            *_PYDANTIC_V2,
+            *_BUILTIN,
+            "--disable-timestamp",
+            "--read-refs-in-their-resources",
+            "--read-one-member-combinators-as-their-member",
+        ],
+    )
+
+
 def test_main_openapi_anchor_refs(output_file: Path) -> None:
     _run_openapi(output_file, "anchor_refs.yaml", "--openapi-scopes", "schemas", "paths", *_PYDANTIC_V2)
     assert_generated_model_json_validation(

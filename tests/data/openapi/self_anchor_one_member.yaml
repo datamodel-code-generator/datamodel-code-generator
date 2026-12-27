@@ -1,0 +1,17 @@
+openapi: 3.2.0
+$self: https://example.com/api/openapi.yaml
+info:
+  title: One member
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Pet:
+      allOf:
+        - $ref: https://example.com/api/openapi.yaml#owner
+    Owner:
+      $anchor: owner
+      type: object
+      properties:
+        name:
+          type: string
