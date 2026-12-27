@@ -84,6 +84,7 @@ from datamodel_code_generator.util import camel_to_snake, last_camel_word
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
+    from contextlib import AbstractContextManager
     from typing import Literal, TypeAlias
 
     from datamodel_code_generator._singular_noun import SingularNoun
@@ -1173,6 +1174,14 @@ def unmatched_model_name_keys_unreported() -> Generator[None, None, None]:
         yield
 
 
+_URL_ABOVE_INPUT: ContextVar[str] = ContextVar("url_above_input", default="relative-path")
+
+
+def _refuse_urls_above() -> AbstractContextManager[None]:
+    """Raise a ValueError inside for a URL that names a file above the input, as released, for readers that go on."""
+    return context_values({_URL_ABOVE_INPUT: "legacy-refuse-url-above-input"})
+
+
 class ModelResolver:  # noqa: PLR0904
     """Manages model references, class names, and field name resolution.
 
@@ -2000,7 +2009,10 @@ class ModelResolver:  # noqa: PLR0904
                     / target_url_path.name
                 )
                 if target_path.exists():
-                    return f"{target_path.resolve().relative_to(self._resolved_base_path())}#{path_part}"
+                    base, file = self._resolved_base_path(), target_path.resolve()
+                    if _URL_ABOVE_INPUT.get() == "legacy-refuse-url-above-input" or file.is_relative_to(base):
+                        return f"{file.relative_to(base)}#{path_part}"
+                    return f"{get_relative_path(base, file).as_posix()}#{path_part}"
 
         return ref
 

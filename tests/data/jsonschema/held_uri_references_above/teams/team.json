@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/directory/teams/team.json",
+  "title": "Team",
+  "type": "object",
+  "properties": {
+    "lead": {
+      "$ref": "https://example.com/directory/person.json"
+    }
+  }
+}

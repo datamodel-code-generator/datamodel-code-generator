@@ -2166,6 +2166,21 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
+        "legacy-refuse-url-above-input",
+        (
+            "the check for a `$ref` cycle (`parser/_schema_refs.py:has_ref_cycle`) and the read of a reference of a "
+            "link or a security scheme (`_target_binding.py:TargetApiOpenAPIParser.referenced_document`) do not read "
+            "a URL as the file above the folder of the input that it names (`reference.py:_refuse_urls_above`), where "
+            "the other readers read that file: unless another reader resolved the reference before, the check asks for "
+            "the URL, so a `$ref` with siblings to a schema that holds such a reference keeps them unmerged where the "
+            "URL does not answer, and the link or the security scheme names no document"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/held_uri_references_above/accounts/account.json --input-file-type "
+            "jsonschema --no-allow-remote-refs --formatters builtin"
+        ),
+    ),
+    LegacyRow(
         "legacy-read-document-every-key",
         (
             "the read of a whole document (`parser/_schema_reading.py:_document_child_entries`, under "

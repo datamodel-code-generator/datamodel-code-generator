@@ -1,0 +1,6 @@
+openapi: 3.2.0
+$self: https://example.com/apis/links.yaml
+info: {title: Links, version: "1.0"}
+components:
+  links:
+    NextPage: {operationId: listOrders, description: The next page of the orders.}
