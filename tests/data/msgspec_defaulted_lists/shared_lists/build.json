@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Build",
+  "type": "object",
+  "properties": {
+    "labels": {
+      "$ref": "#/$defs/Labels"
+    },
+    "owners": {
+      "$ref": "#/$defs/Owners"
+    }
+  },
+  "$defs": {
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "default": []
+    },
+    "Owners": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2,
+      "default": null
+    }
+  }
+}

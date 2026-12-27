@@ -1,0 +1,2 @@
+.Release valid: Release(reviewers=['a'])
+.Release invalid: rejected, Expected `array` of length >= 1 - at `$.reviewers`

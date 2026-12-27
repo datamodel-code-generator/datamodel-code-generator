@@ -1,0 +1,4 @@
+.Employee valid: Employee(skills=['a'], Union='b')
+.Employee invalid: rejected, Expected `array` of length <= 5 - at `$.skills`
+.Employee valid: Employee(skills=UNSET, Union=UNSET)
+.Employee invalid: rejected, Expected `str`, got `int` - at `$.Union`

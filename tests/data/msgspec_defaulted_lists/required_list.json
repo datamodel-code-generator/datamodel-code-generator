@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Release",
+  "type": "object",
+  "required": [
+    "reviewers"
+  ],
+  "properties": {
+    "reviewers": {
+      "$ref": "#/$defs/Reviewers"
+    }
+  },
+  "$defs": {
+    "Reviewers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "default": [
+        "release-team"
+      ]
+    }
+  }
+}

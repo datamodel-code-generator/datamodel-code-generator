@@ -134,7 +134,7 @@ ImportPass: TypeAlias = Literal[
 * ``unused-models``: ``_finalize_modules``, drops the imports of the models that collapse left unused.
 * ``schema-validators``, ``runtime-expressions``: ``_sync_schema_runtime_validation_module_imports`` and
   ``_merge_runtime_expression_imports``, imports that module code and runtime default expressions add.
-* ``remove-unused``: ``_finalize_modules``, drops the imports no model uses and adds a missing ``Annotated``.
+* ``remove-unused``: ``_finalize_modules``, drops the imports no model uses and adds those only the written types need.
 * ``import-conflicts``: the output model's ``resolve_module_import_conflicts``, recorded through ``external``.
 * ``builtin-module-bindings``: ``alias_builtin_shadowing_module_imports``, aliases of module imports named like a
   builtin that their module also writes bare.

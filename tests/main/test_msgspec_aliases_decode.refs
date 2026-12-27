@@ -25,6 +25,10 @@ limits-in-model-order	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-
 limits-in-model-order	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].py
 limits-without-future-imports	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].payloads.txt
 limits-without-future-imports	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].py
+list-beside-a-field-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[list-beside-a-field-of-the-name].payloads.txt
+list-beside-a-field-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[list-beside-a-field-of-the-name].py
+lists-of-each-file	main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+lists-of-each-file	main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file]/
 module-cycle	main/msgspec_aliases_decode/msgspec_aliases_decode[module-cycle].payloads.txt
 module-cycle	main/msgspec_aliases_decode/msgspec_aliases_decode[module-cycle]/
 named-any	main/msgspec_aliases_decode/msgspec_aliases_decode[named-any].payloads.txt
@@ -33,3 +37,25 @@ narrowed	main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed].payloads.t
 narrowed	main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed]/
 narrowed-in-split-files	main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed-in-split-files].payloads.txt
 narrowed-in-split-files	main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed-in-split-files]/
+required-list	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list].payloads.txt
+required-list	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list].py
+required-list-in-a-template-without-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list-in-a-template-without-the-name].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[required-list].payloads.txt
+required-list-in-a-template-without-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list-in-a-template-without-the-name].py
+required-list-under-a-header-that-mentions-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list-under-a-header-that-mentions-the-name].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[required-list].payloads.txt
+required-list-under-a-header-that-mentions-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[required-list-under-a-header-that-mentions-the-name].py
+shared-lists	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+shared-lists	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists]/
+shared-lists-beside-a-class-and-a-field-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-beside-a-class-and-a-field-of-the-name].payloads.txt
+shared-lists-beside-a-class-and-a-field-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-beside-a-class-and-a-field-of-the-name]/
+shared-lists-beside-a-class-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-beside-a-class-of-the-name].payloads.txt
+shared-lists-beside-a-class-of-the-name	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-beside-a-class-of-the-name]/
+shared-lists-in-a-typing-union	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-in-a-typing-union].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+shared-lists-in-a-typing-union	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-in-a-typing-union]/
+shared-lists-in-type-statements	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-in-type-statements].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+shared-lists-in-type-statements	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-in-type-statements]/
+shared-lists-with-the-import	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-with-the-import].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+shared-lists-with-the-import	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-with-the-import]/	= main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists]/
+shared-lists-with-the-import-in-the-header	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-with-the-import-in-the-header].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[lists-of-each-file].payloads.txt
+shared-lists-with-the-import-in-the-header	main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists-with-the-import-in-the-header]/
+[test_msgspec_class_named_union_keeps_its_name]
+	main/msgspec_aliases_decode/msgspec_class_named_union_keeps_its_name.payloads.txt

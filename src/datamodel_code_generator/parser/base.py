@@ -485,7 +485,7 @@ class ParserRunContext:
     """The name and duplicate name of every reference that a naming plan gave in an earlier parse, by path."""
     """What an earlier attempt of the run found to fail as the output is imported, which this one lays out otherwise."""
     header_may_bind_annotated: bool = False
-    """Whether the custom file header, which every module writes, may bind ``Annotated``."""
+    """Whether the custom file header, which every module writes, may bind a name only the written types hold."""
 
 
 _DEFAULT_PARSER_RUN_CONTEXT = ParserRunContext()
