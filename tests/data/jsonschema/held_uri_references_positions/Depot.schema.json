@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/network/depot",
+  "title": "Depot",
+  "type": "object",
+  "properties": {
+    "city": {
+      "type": "string"
+    }
+  }
+}

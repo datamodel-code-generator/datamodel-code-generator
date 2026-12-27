@@ -12,7 +12,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs
+from tests.conftest import (
+    MockHttpxResponse,
+    assert_httpx_get_kwargs,
+    assert_warnings_contain,
+    assert_warnings_do_not_contain,
+    capture_warnings,
+)
 from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
@@ -135,3 +141,57 @@ def test_held_uri_references_outside(option: str, output_dir: Path) -> None:
         [*BUILTIN_NO_TS_ARGS, option],
         force_exec_validation=True,
     )
+
+
+@pytest.mark.parametrize("option", ["default", "tuple"])
+def test_held_uri_references_positions(option: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read the input that declares the URI of a position of `prefixItems`, as a reference under `items` does (#8495).
+
+    The positions name a URL, a relative and a path-absolute reference and a URN. Only the positions of two classes are
+    warned about, and not where --use-tuple-for-closed-arrays writes them as a tuple.
+    """
+    httpx_get_mock = mock_httpx_get()
+    with capture_warnings(UserWarning) as warned:
+        run_main_case(
+            output_dir,
+            JSON_SCHEMA_DATA_PATH / "held_uri_references_positions",
+            "jsonschema",
+            [
+                *BUILTIN_NO_TS_ARGS,
+                "--no-allow-remote-refs",
+                *(["--use-tuple-for-closed-arrays"] if option == "tuple" else []),
+            ],
+            force_exec_validation=True,
+            runtime_validation_module="Line_schema",
+            runtime_validation_model_name="Line",
+            runtime_validation_data={
+                "ends": [{"name": "Harbour"}],
+                "stop_and_depot": [{"platform": 2}, {"city": "Oslo"}],
+            },
+        )
+    unchecked = "the positions of prefixItems are not checked"
+    if option == "default":
+        assert_warnings_contain(warned, f"Line.schema.json#/properties/stop_and_depot: {unchecked}")
+    for name in ("ends", "depots", "zones", "from_and_to", *(["stop_and_depot"] if option == "tuple" else [])):
+        assert_warnings_do_not_contain(warned, f"/{name}: {unchecked}")
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
+def test_held_uri_references_positions_published(mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read a position from its URL, as before, where the URL answers, so the tuple of 0.117.0 stays.
+
+    The copy at the URL is that of the input, whose own reference is read below the URL there.
+    """
+    freight = JSON_SCHEMA_DATA_PATH / "held_uri_references_positions_published"
+    urls = {"https://example.com/freight/port": "Port.json", "https://example.com/freight/Berth.json": "Berth.json"}
+    httpx_get_mock = mock_httpx_get(
+        *(MockHttpxResponse(url, (freight / name).read_text(encoding="utf-8")) for url, name in urls.items())
+    )
+    run_main_case(
+        output_dir,
+        freight,
+        "jsonschema",
+        [*BUILTIN_NO_TS_ARGS, "--allow-remote-refs", "--use-tuple-for-closed-arrays"],
+        force_exec_validation=True,
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, call_count=2)
