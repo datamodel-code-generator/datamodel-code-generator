@@ -30,7 +30,7 @@ import warnings
 from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, TypedDict
 
 import pytest
 import tomllib
@@ -387,10 +387,10 @@ def _write_seeded_files(path: Path, files: dict[str, str]) -> None:
     (path / "scripts").mkdir()
 
 
-def _written(item: dict[str, Any]) -> str:
+def _written(target: str, message: str) -> str:
     """Return the target of a report, or the attribute it writes where the target takes whole classes."""
-    written = re.search(r" writes `([^`]+)`", item["message"]) if 'attributes = "*"' in item["target"] else None
-    return written[1] if written else item["target"]
+    written = re.search(r" writes `([^`]+)`", message) if 'attributes = "*"' in target else None
+    return written[1] if written else target
 
 
 def _reports(result: subprocess.CompletedProcess[str]) -> str:
@@ -406,7 +406,7 @@ def _reports(result: subprocess.CompletedProcess[str]) -> str:
             item["line"],
             item["rule_code"],
             item["qualname"],
-            _written(item),
+            _written(item["target"], item["message"]),
             item.get("sites"),
         )
         for item in (document if isinstance(document, list) else [])
@@ -1265,7 +1265,14 @@ def _store_table(kind: str, name: str) -> dict[str, list]:
     return table
 
 
-def _named(entries: Iterable[dict[str, Any]]) -> set[tuple[str, str]]:
+class _Members(TypedDict):
+    """A target table that names attributes of one class."""
+
+    classes: str
+    attributes: list[str]
+
+
+def _named(entries: Iterable[_Members]) -> set[tuple[str, str]]:
     """Return the class name and attribute of each member the target tables ``entries`` name."""
     return {(entry["classes"].rpartition(".")[2], attribute) for entry in entries for attribute in entry["attributes"]}
 
