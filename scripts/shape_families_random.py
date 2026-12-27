@@ -92,8 +92,7 @@ from scripts.behaviour_diff import (
     plan_surface_problems,
     repository,
 )
-from tests.capabilities import missing
-from tests.conftest import expected_environment_facts
+from tests.capabilities import holds
 from tests.main.payload_validation.neighbours import value_neighbours
 from tests.main.shape_families.compose import COMPOSED, COMPOSITION, backends, compose, covering, describe, levels
 from tests.main.shape_families.families import FAMILY_BACKENDS, TYPED_DICT
@@ -182,7 +181,7 @@ def judged_backends(chain: tuple[Level, ...], available: tuple[str, ...]) -> tup
     TypedDict needs the test suite's capability ``typed-dict-validation`` (Pydantic validates ``typing.TypedDict`` from
     Python 3.12 on).
     """
-    lacking = bool(missing(("typed-dict-validation",), expected_environment_facts()))
+    lacking = not holds("typed-dict-validation")
     return tuple(
         backend for backend in backends(chain) if backend in available and not (lacking and backend == TYPED_DICT)
     )

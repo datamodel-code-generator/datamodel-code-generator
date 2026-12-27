@@ -48,6 +48,7 @@ import subprocess
 import sys
 import sysconfig
 from dataclasses import dataclass, field
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -106,6 +107,20 @@ def _alternatives(names: Iterable[str]) -> str:
     return "|".join(map(re.escape, names))
 
 
+def _matches_python_files(path: Path, patterns: tuple[str, ...]) -> bool:
+    name = path.name
+    posix = path.as_posix()
+    anchored = posix if posix.startswith("/") else f"/{posix}"
+    for raw in patterns:
+        pattern = raw.replace("\\", "/")
+        if "/" not in pattern:
+            if fnmatch(name, pattern):
+                return True
+        elif fnmatch(anchored, pattern if pattern.startswith("/") else f"*/{pattern}"):
+            return True
+    return False
+
+
 @dataclass
 class Selection:
     """The tests one selection file keeps, read from a repository root."""
@@ -122,14 +137,17 @@ class Selection:
     """The test modules Windows and macOS never run."""
     functions: frozenset[str] = field(init=False)
     """The test functions the file names one by one."""
+    _function_modules: frozenset[str] = field(init=False, repr=False)
     _named: frozenset[str] = field(init=False, repr=False)
     _texts: tuple[re.Pattern[str], ...] = field(init=False, repr=False)
     _keys: re.Pattern[str] | None = field(init=False, repr=False)
     _whole: dict[str, bool] = field(init=False, repr=False, default_factory=dict)
+    _directories: dict[tuple[str, tuple[str, ...]], bool] = field(init=False, repr=False, default_factory=dict)
 
     def __post_init__(self) -> None:
         self.excluded = _glob(self.root, (*self.scripts, *self.ubuntu_only))
         self.functions = frozenset((*self.tests, *self.cover))
+        self._function_modules = frozenset(_module_of(name) for name in self.functions) - self.excluded
         self._named = _glob(self.root, self.modules)
         names = _alternatives(reading(self.facts))
         marks = (re.compile(rf'(?:needs\(|varies_with=\()[^)]*"(?:{names})"'),) if names else ()
@@ -187,9 +205,47 @@ class Selection:
         return whole
 
     def may_hold(self, module: str) -> bool:
-        return self.keeps_whole(module) or (
-            module not in self.excluded and any(_module_of(name) == module for name in self.functions)
-        )
+        return self.keeps_whole(module) or module in self._function_modules
+
+    def _directory_may_hold(self, directory: Path, relative: str, patterns: tuple[str, ...]) -> bool:
+        if (
+            (relative != "." and (directory.name == "__pycache__" or directory.name.startswith(".")))
+            or relative == "tests/data"
+            or relative.startswith("tests/data/")
+        ):
+            return False
+        key = (relative, patterns)
+        if (cached := self._directories.get(key)) is not None:
+            return cached
+        prefix = "" if relative == "." else f"{relative}/"
+        with os.scandir(directory) as scan:
+            entries = list(scan)
+        names = {entry.name for entry in entries}
+        subdirs: list[tuple[Path, str]] = []
+        for entry in entries:
+            entry_path = Path(entry.path)
+            if entry.is_file():
+                is_orphan_refs = entry.name.endswith(".refs") and f"{entry.name.removesuffix('.refs')}.py" not in names
+                if (is_orphan_refs or _matches_python_files(entry_path, patterns)) and self.may_hold(
+                    f"{prefix}{entry.name}"
+                ):
+                    self._directories[key] = True
+                    return True
+            elif entry.is_dir(follow_symlinks=False):
+                subdirs.append((entry_path, f"{prefix}{entry.name}"))
+        held = any(self._directory_may_hold(subdir, subrel, patterns) for subdir, subrel in subdirs)
+        self._directories[key] = held
+        return held
+
+    def allows_collect(self, path: Path, python_files: Iterable[str]) -> bool:
+        """Return whether pytest should collect ``path`` under ``--os-selection``."""
+        if not path.is_relative_to(self.root):
+            return True
+        patterns = tuple(python_files)
+        relative = path.relative_to(self.root).as_posix()
+        if path.is_dir():
+            return self._directory_may_hold(path, relative, patterns)
+        return not _matches_python_files(path, patterns) or self.may_hold(relative)
 
     def selects(self, nodeid: str) -> bool:
         module = _module_of(nodeid)

@@ -332,6 +332,13 @@ def test_executed_exclusions(
     assert_output(capsys.readouterr().out)
 
 
+@pytest.mark.allow_direct_assert("Inline global regex flags must fall back to per-pattern compilation.")
+def test_compile_exclusions_handles_inline_flags() -> None:
+    patterns = coverage_exclusions._compile_exclusions(["(?i)pragma: no cover", "^\\s*raise$"])
+    assert any(pattern.search("x = 1  # PRAGMA: NO COVER\n") for pattern in patterns)
+    assert any(pattern.search("def f():\n    raise\n") for pattern in patterns)
+
+
 LATE_FILES = {
     "combined": {"late-tracker": ("-1", "1"), "late-forkserver": ("1", "1")},
     "no-leftovers": {},

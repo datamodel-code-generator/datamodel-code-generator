@@ -92,3 +92,11 @@ def test_needs_skips_where_the_running_environment_lacks_a_capability() -> None:
     lacking = capabilities.missing(names, expected_environment_facts())
     agrees = mark.args == (bool(lacking),) and mark.kwargs["reason"] == ("; ".join(lacking) or "every capability holds")
     assert_output(f"mark: {mark.name}; agrees with missing: {agrees}\n")
+
+
+@pytest.mark.allow_direct_assert("Installed and absent distribution version lookups depend on the active environment.")
+def test_installed_version_returns_empty_for_absent_distribution() -> None:
+    assert (
+        capabilities._installed_version("pydantic"),
+        capabilities._installed_version("datamodel-code-generator-absent-package"),
+    ) == (expected_environment_facts()["pydantic"], "")

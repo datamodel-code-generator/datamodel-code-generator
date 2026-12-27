@@ -898,6 +898,7 @@ def _os_selection_project(ledger: LedgerProject) -> None:
     ledger.write(
         "test_plain.py", 'from tests.capabilities import needs\n\n\n@needs("heki")\ndef test_plain():\n    pass\n'
     )
+    ledger.write("plain_dir/test_unselected.py", "def test_unselected():\n    pass\n")
     ledger.write("os_selection.toml", OS_SELECTION)
 
 

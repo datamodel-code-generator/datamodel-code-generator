@@ -21,6 +21,7 @@ from __future__ import annotations
 import os
 import sys
 from functools import cache
+from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING
 
 import pytest
@@ -157,19 +158,25 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
 """Every capability a test may need or its output may vary with: its clauses over the facts and why."""
 
 
+def _installed_version(name: str) -> str:
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return ""
+
+
 def expected_environment_facts() -> dict[str, str]:
     """Return the facts of this environment (`tests.units.FACTS`) that clauses test (``black<24``)."""
-    from importlib.metadata import distributions
-
     builtin = os.environ.get(TEST_DEFAULT_FORMATTER_ENV) == BUILTIN_FORMATTER_VALUE
     return {
         "python": f"{sys.version_info[0]}.{sys.version_info[1]}",
         "formatter": BUILTIN_FORMATTER_VALUE if builtin else "external",
-        **{tool: next((found.version for found in distributions(name=tool)), "") for tool in ("black", "isort")},
+        "black": _installed_version("black"),
+        "isort": _installed_version("isort"),
         "platform": next((name for name in _PLATFORMS if sys.platform.startswith(name)), sys.platform),
-        "pydantic": next((found.version for found in distributions(name="pydantic")), ""),
-        "heki": next((found.version for found in distributions(name="heki")), ""),
-        "httpx2": next((found.version for found in distributions(name="httpx2")), ""),
+        "pydantic": _installed_version("pydantic"),
+        "heki": _installed_version("heki"),
+        "httpx2": _installed_version("httpx2"),
     }
 
 

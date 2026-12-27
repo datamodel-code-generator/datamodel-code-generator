@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from bisect import bisect_left, bisect_right
 from pathlib import Path
@@ -51,6 +52,8 @@ def _executed_regions(parser: PythonParser, executed: set[int]) -> Iterator[tupl
     (decorators, the `def` or `class` line, a clause line such as `if` or `except`), which run without entering the
     suite: a marked simple statement is its own body, a one-line clause has none apart from its header.
     """
+    if not parser.raw_excluded:
+        return
     statements = sorted(parser.first_lines(parser.raw_statements - parser.raw_docstrings) - parser.raw_docstrings)
 
     def between(start: int, end: int) -> set[int]:
@@ -75,6 +78,13 @@ def _executed_regions(parser: PythonParser, executed: set[int]) -> Iterator[tupl
             yield mark, len(ran)
 
 
+def _compile_exclusions(patterns: list[str]) -> tuple[re.Pattern[str], ...]:
+    try:
+        return (re.compile("|".join(f"(?:{pattern})" for pattern in patterns), re.MULTILINE),)
+    except re.error:
+        return tuple(re.compile(pattern, re.MULTILINE) for pattern in patterns)
+
+
 def executed_exclusions(data_file: Path) -> list[tuple[str, int, int, str]]:
     """List `(file, line, executed statements, source)` of each excluded region that ran, by file and line.
 
@@ -84,19 +94,28 @@ def executed_exclusions(data_file: Path) -> list[tuple[str, int, int, str]]:
     """
     session = Coverage(data_file=str(data_file))
     session.load()
+    patterns = session.get_exclude_list()
+    if not patterns:
+        return []
+    exclusions = _compile_exclusions(patterns)
     data = session.get_data()
     found = []
     for file in data.measured_files():
+        if not (raw_lines := data.lines(file)):
+            continue
         reporter = PythonFileReporter(file, session)
         try:
+            source = reporter.source()
+            if not any(pattern.search(source) for pattern in exclusions):
+                continue
             parser = reporter.parser
-        except CoverageException:
+        except (CoverageException, OSError):
             continue
         name = Path(reporter.relative_filename()).as_posix()
         lines = parser.text.splitlines()
         found.extend(
             (name, mark, ran, lines[mark - 1].strip())
-            for mark, ran in _executed_regions(parser, reporter.translate_lines(data.lines(file) or ()))
+            for mark, ran in _executed_regions(parser, reporter.translate_lines(raw_lines))
         )
     return sorted(found)
 
