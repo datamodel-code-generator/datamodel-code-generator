@@ -636,6 +636,8 @@ EXCLUDED_CASES: dict[str, str] = {
             "openapi/variant_tag_values/integer_values_mapped.yaml::components.schemas.Pet",
             "openapi/variant_tag_values/several_values_mapped.yaml::components.schemas.Pet",
             "openapi/variant_tag_values/several_values_mapped_twice.yaml::components.schemas.Pet",
+            "openapi/discriminator_several_values_in_two_unions.yaml::components.schemas.Trip",
+            "openapi/discriminator_several_values_in_three_unions.yaml::components.schemas.Motel",
             "jsonschema/discriminator_mapping_key_after_union.json",
             *(
                 f"openapi/variant_tag_values/{kind}_key_{order}_union.yaml::components.schemas.{union}"

@@ -196,7 +196,6 @@ from datamodel_code_generator.parser._tag_plan import (
     TagReading,
     UnionSite,
     UnionTagDecision,
-    UnionView,
     VariantTagField,
     _site_reading,
     appended_takes_struct_tag,
@@ -213,12 +212,12 @@ from datamodel_code_generator.parser._tag_plan import (
     nested_variant_tags,
     settle_site,
     shared_site_names,
-    site_tag_values,
     site_validity,
     tag_msgspec_unions,
     tag_satisfies_pattern,
     taggable_variant,
     union_site,
+    union_view,
 )
 from datamodel_code_generator.parser._type_overrides import (
     TypeOverridesHost,
@@ -2266,19 +2265,7 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
         if site_reading.writes_argument:
             decision.names = names = shared_site_names(names, field.data_type.data_types, namer)
             discriminator["propertyName"] = names.field_name
-        view = UnionView(
-            names,
-            mapping,
-            site_reading.view_mode,
-            reading,
-            site_tag_values(
-                field.data_type.data_types,
-                names.field_name,
-                site_reading.view_mode,
-                property_name=names.property_name,
-                reading=reading,
-            ),
-        )
+        view = union_view(names, mapping, site_reading.view_mode, reading, field.data_type.data_types)
         field_name = names.field_name
 
         tags: list[DiscriminatorTag] = []

@@ -1,0 +1,1 @@
+Car is a variant of discriminated unions that map 'kind' to different tags: it keeps 'car' from Trip.item, so these unions cannot decode it: Rental.item ('car', 'van').

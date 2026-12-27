@@ -1,0 +1,1 @@
+Room is a variant of discriminated unions that map 'kind' to different tags: it keeps 'single' from Motel.item, so these unions cannot decode it: Hostel.item ('single', 'double'), Hotel.item ('single', 'double').

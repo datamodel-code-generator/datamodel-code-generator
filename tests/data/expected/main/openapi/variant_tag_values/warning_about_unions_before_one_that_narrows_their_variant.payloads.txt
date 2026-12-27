@@ -1,0 +1,9 @@
+Hotel {"item": {"kind": "single"}}: schema accepts, model accepts
+Hotel {"item": {"kind": "double"}}: schema accepts, model rejects
+Hotel {"item": {"kind": "suite"}}: schema accepts, model accepts
+Hostel {"item": {"kind": "single"}}: schema accepts, model accepts
+Hostel {"item": {"kind": "double"}}: schema accepts, model rejects
+Hostel {"item": {"kind": "suite"}}: schema accepts, model accepts
+Motel {"item": {"kind": "single"}}: schema accepts, model accepts
+Motel {"item": {"kind": "double"}}: schema accepts, model rejects
+Motel {"item": {"kind": "suite"}}: schema accepts, model accepts
