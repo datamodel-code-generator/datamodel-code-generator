@@ -545,12 +545,12 @@ def lenient_ref(parser: SchemaResourcesHost, ref: str) -> str:
     """
     if isinstance(ref, ResolvedRef):
         return ref
-    record = parser._graph.known(document := current_document(parser))
+    record = (graph := parser._graph).known(document := current_document(parser))
     if not (record.implicit if _is_plain_name_fragment(ref) else record.lenient is not None):
         return ref
     return keep_resolved_ref(
         ref,
-        resolve_lenient_resource_ref(parser, ref, parser._schema_resource_registry.root_bases[document], document),
+        resolve_lenient_resource_ref(parser, ref, graph.registry.root_bases[document], document),
     )
 
 
@@ -957,9 +957,9 @@ def reference_uri(registry: ResourceRegistry, base: str, reference: str) -> str:
 def resolve_schema_resource_ref(
     parser: SchemaResourcesHost, reference: str, base: str, document: str, *, nested_scope: bool
 ) -> str:
-    if parser._graph.known(document).lenient is not None:
+    if (graph := parser._graph).known(document).lenient is not None:
         return resolve_lenient_resource_ref(parser, reference, base, document)
-    registry = parser._schema_resource_registry
+    registry = graph.registry
     absolute = reference_uri(registry, base, reference)
     resource, fragment = split_reference(absolute)
     if (location := declared_location(parser, absolute, document)) is not None:

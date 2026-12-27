@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/network/line",
+  "title": "Line",
+  "type": "object",
+  "properties": {
+    "ends": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "https://example.com/network/stop"
+        },
+        {
+          "$ref": "https://example.com/network/stop"
+        }
+      ],
+      "items": false
+    },
+    "depots": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "depot"
+        },
+        {
+          "$ref": "/network/depot"
+        }
+      ],
+      "items": false
+    },
+    "stop_and_depot": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "https://example.com/network/stop"
+        },
+        {
+          "$ref": "https://example.com/network/depot"
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "zones": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "urn:example:network:zone"
+        }
+      ],
+      "items": {
+        "$ref": "urn:example:network:zone"
+      }
+    }
+  }
+}

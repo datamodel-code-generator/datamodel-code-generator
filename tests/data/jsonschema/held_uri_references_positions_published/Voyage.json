@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/freight/voyage",
+  "title": "Voyage",
+  "type": "object",
+  "properties": {
+    "ports": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "Port.json"
+        },
+        {
+          "$ref": "https://example.com/freight/port"
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    }
+  }
+}

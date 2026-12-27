@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/freight/port",
+  "title": "Port",
+  "type": "object",
+  "properties": {
+    "berth": {
+      "$ref": "Berth.json"
+    }
+  }
+}

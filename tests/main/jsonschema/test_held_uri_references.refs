@@ -27,6 +27,11 @@ urn_bundle	main/jsonschema/held_uri_references/beside_others[urn_bundle]/
 [test_held_uri_references_outside]
 --allow-remote-refs	main/jsonschema/held_uri_references/outside[--allow-remote-refs]/
 --untrusted-input	main/jsonschema/held_uri_references/outside[--untrusted-input]/
+[test_held_uri_references_positions]
+default	main/jsonschema/held_uri_references/positions[default]/
+tuple	main/jsonschema/held_uri_references/positions[tuple]/
+[test_held_uri_references_positions_published]
+	main/jsonschema/held_uri_references/positions_published/
 [test_held_uri_references_published]
 default	main/jsonschema/held_uri_references/published[default]/
 option	main/jsonschema/held_uri_references/published[option]/	= main/jsonschema/held_uri_references/published[default]/

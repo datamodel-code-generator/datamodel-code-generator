@@ -1,0 +1,24 @@
+[[change]]
+id = "read-positions-by-the-id-of-an-input"
+category = "crash-fix"
+title = "A position of prefixItems finds the input whose $id its $ref names"
+summary = "In a folder of JSON Schema files that name each other by their `$id`, a `$ref` under `items` or `properties` found the file that declares the `$id`, but one that is a position of `prefixItems` was requested as a URL or read as a path. Unless the URL answered, the run stopped, for example with `Fetching remote $ref is disabled` or, for a URN, `$ref file not found`. The position is now read from the input that declares the `$id`. What was read before is still read first, a document at the URL or a file at the path, so a run that succeeded keeps its output."
+refs = ["#8544", "#8495"]
+kind = "default-output"
+action = "none"
+affects = { input_file_types = ["jsonschema"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/held_uri_references/positions[default]/",
+    "main/jsonschema/held_uri_references/positions[tuple]/",
+    "main/jsonschema/held_uri_references/positions_published/",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/held_uri_references_positions",
+    "tests/data/jsonschema/held_uri_references_positions_published",
+    "tests/data/jsonschema/held_uri_references_positions_published/Voyage.json",
+]
+backends = "*"
+options = "*"

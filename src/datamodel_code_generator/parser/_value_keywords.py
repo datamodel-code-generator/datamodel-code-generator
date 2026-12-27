@@ -1167,14 +1167,15 @@ def get_position_validation_keywords(
     while (
         isinstance(keywords, dict)
         and keywords.keys() == {"$ref"}
+        and isinstance(schema, JsonSchemaObject)
         and (ref := keywords["$ref"]) not in followed
         and parser._resolve_external_ref_mapping(ref) is None
-        and _schema_refs.ref_schema_exists(parser, ref)
+        and _schema_refs.ref_schema_exists(parser, read := _schema_refs.readable_ref(parser, ref, schema.ref or ref))
     ):
         followed.add(ref)
-        target = parser._load_inherited_schema_object(ref)
+        schema = parser._load_inherited_schema_object(read)
         keywords = _validation_keywords(
-            False if target.is_boolean_schema_false else _schema_dump(target),
+            False if schema.is_boolean_schema_false else _schema_dump(schema),
             partial(_schema_refs.ref_path, parser),
         )
     return keywords
