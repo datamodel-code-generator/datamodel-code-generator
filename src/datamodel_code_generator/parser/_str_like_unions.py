@@ -26,7 +26,14 @@ from typing import TYPE_CHECKING, Final, TypeAlias
 
 from datamodel_code_generator._container_kinds import CONTAINERS
 from datamodel_code_generator.model._decisions.enum_kind import literal_value_kind
-from datamodel_code_generator.model._decisions.msgspec_str_like import STR, msgspec_str_like_leaf
+from datamodel_code_generator.model._decisions.msgspec_str_like import (
+    ANY_COUNT,
+    STR,
+    STR_COUNT,
+    StrLikeCount,
+    msgspec_refuses_str_like,
+    msgspec_str_like_leaf,
+)
 from datamodel_code_generator.parser._passes._shared import rewrite_written_members, union_root_members, union_roots
 from datamodel_code_generator.parser._passes.imports import _msgspec_enum_kinds
 from datamodel_code_generator.parser._phases import DecisionPass, live_model_of
@@ -43,7 +50,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.types import DataType
 
 
-_Slot: TypeAlias = "tuple[DataType, str | None]"
+_Slot: TypeAlias = "tuple[DataType, StrLikeCount | None]"
 """A written member of a union and the str-like member msgspec counts it as, or None."""
 
 
@@ -52,6 +59,7 @@ class _UnmergeableError(Exception):
 
 
 _NONE: Final = "None"
+_UNCOUNTED: Final = frozenset({None, ANY_COUNT})
 
 
 class _Classifier:
@@ -62,7 +70,7 @@ class _Classifier:
     def __init__(self, model_of: Callable[[Reference], DataModel | None]) -> None:
         self._model_of = model_of
 
-    def slot(self, member: DataType, seen: frozenset[int] = frozenset()) -> str | None:
+    def slot(self, member: DataType, seen: frozenset[int] = frozenset()) -> StrLikeCount | None:
         """Return the str-like member ``member`` counts as, or None; raise ``_UnmergeableError`` where it cannot merge.
 
         A type alias or root model of one type counts as that type, and one of a union whose members are all
@@ -91,11 +99,10 @@ class _Classifier:
                     return None
                 if not union_root_members(value):
                     return self.slot(value, seen | {id(reference)})
-                slots = self._slots(value, seen | {id(reference)})
-                if all(counted is not None for _, counted in slots):
-                    return STR
-                if any(counted is not None for _, counted in slots):
+                counts = {counted for _, counted in self._slots(value, seen | {id(reference)})}
+                if (uncounted := counts & _UNCOUNTED) and counts != uncounted:
                     raise _UnmergeableError
+                return (ANY_COUNT if ANY_COUNT in counts else None) if uncounted else STR_COUNT
         return None
 
     def _slots(self, union: DataType, seen: frozenset[int] = frozenset()) -> list[_Slot]:
@@ -112,9 +119,9 @@ class _Classifier:
             slots = self._slots(union)
         except _UnmergeableError:
             return ()
-        if len({counted for _, counted in slots if counted is not None}) <= 1:
+        if not msgspec_refuses_str_like(counted for _, counted in slots):
             return ()
-        return [member for member, counted in slots if counted is not None]
+        return [member for member, counted in slots if counted not in _UNCOUNTED]
 
 
 def _other_literals(leaf: DataType) -> tuple[bool | int | str, ...]:

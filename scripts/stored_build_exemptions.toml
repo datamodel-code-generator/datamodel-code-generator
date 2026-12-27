@@ -699,6 +699,24 @@ quote = "warning: msgspec cannot decode the union Model.at: it holds the str-lik
 reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_members_named_as_fields"
+params = "merge"
+kind = "on-purpose"
+objects = ["model:Stay"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Stay.room: it holds the str-like members UUID_aliased, Room"
+reason = "msgspec refuses a union of two str-like members; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_members_named_as_fields"
+params = "released"
+kind = "on-purpose"
+objects = ["model:Booking", "model:Stay"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Booking.until: it holds the str-like members datetime_aliased, Until"
+reason = "msgspec refuses a union of two str-like members; the output warns and the test pins it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_number_members"
 kind = "on-purpose"
 objects = ["model:Base", "model:Child", "model:Model"]

@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema import ValidationError as SchemaValidationError
 
 from datamodel_code_generator.__main__ import main
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
@@ -230,3 +230,74 @@ def test_msgspec_str_like_date_time_members(output_file: Path, option_set: str) 
         )
     messages = sorted(str(warning.message) for warning in warned if "union" in str(warning.message))
     assert_output("".join(f"warning: {message}\n" for message in messages), name="warnings")
+
+
+NAMED_ARGS = (*ARGS, "--target-python-version", "3.10", "--output-datetime-class", "datetime")
+BOOKINGS = (
+    {"until": "2026-01-02T03:04:05Z", "price": "1.5", "fees": ["1.5"], "length": "P1D", "notice": "P2D"},
+    {"until": "later", "reminder": None, "price": "free", "fees": ["from 1"], "length": 3, "extra": {"seats": 2}},
+    {"until": 1},
+    {"length": "a day"},
+)
+ORDERS = (
+    {
+        "reference": {"high": 1, "low": 2},
+        "price": {"units": 1, "nanos": 5},
+        "due": {"units": 1},
+        "refund": {"nanos": 2},
+    },
+    {"reference": "A-17", "price": "free", "due": "2026-01-02T03:04:05Z", "refund": "2026-01-02T03:04:05Z"},
+    {"reference": "A-1700"},
+    {"due": "later"},
+)
+
+
+def _generate_and_decode(
+    output_file: Path, stem: str, name: str, options: tuple[str, ...], documents: tuple[object, ...]
+) -> None:
+    """Generate a schema and compare the module, its warnings and whether the model ``name`` decodes each document."""
+    with capture_warnings(UserWarning) as recorded:
+        run_main_case(output_file, JSON_SCHEMA_DATA_PATH / f"{stem}.json", "jsonschema", [*NAMED_ARGS, *options])
+    assert_output("".join(f"{record.message}\n" for record in recorded), name="warnings")
+    with _generated_model(output_file, stem, name) as model:
+        verdicts = "".join(f"{json.dumps(document)}: {_verdict(model, document)}\n" for document in documents)
+    assert_output(verdicts, name="payloads")
+
+
+@pytest.mark.parametrize("option_set", ["released", "merge"])
+def test_msgspec_str_like_members_named_as_fields(output_file: Path, option_set: str) -> None:
+    """Count a class that a field of its name makes the module import under another name.
+
+    ``Booking`` has fields named ``datetime``, ``Decimal`` and ``timedelta``, so its unions write
+    ``datetime_aliased`` and so on; ``notice`` holds a definition that --type-overrides types as ``timedelta``. The
+    unions with a second str-like member were neither named by a warning nor merged by
+    --merge-msgspec-str-like-union-members, which now lets ``Booking`` decode. ``length`` holds one such member, and
+    msgspec reads ``extra`` and ``note``, by its alias ``Anything``, as ``typing.Any``, so all three stay. ``Stay``
+    holds what the option does not merge: classes that ``x-python-type`` names, and a third member beside two Enums,
+    where writing the Enums as ``Literal`` helps, and is advised, only beside the ``str`` of ``stopover`` and
+    ``layover``.
+    """
+    _generate_and_decode(
+        output_file,
+        "msgspec_str_like_members_named_as_fields",
+        "Booking",
+        ("--type-overrides", '{"Notice": "datetime.timedelta"}', *OPTION_SETS[option_set]),
+        BOOKINGS,
+    )
+
+
+@pytest.mark.parametrize("option_set", ["released", "merge"])
+def test_msgspec_user_classes_named_as_standard_ones(output_file: Path, option_set: str) -> None:
+    """Leave the unions of a user's class named like one msgspec decodes, which msgspec tells from it.
+
+    The ``UUID`` and ``Decimal`` of ``Order`` are dataclasses that ``customTypePath``, --type-overrides and
+    ``x-python-type`` name; a field renames ``UUID``, and ``due`` and ``refund`` hold ``Decimal`` beside a ``datetime``
+    that another field renames. msgspec decodes every union, so none is warned about or merged.
+    """
+    _generate_and_decode(
+        output_file,
+        "msgspec_user_classes_named_as_standard_ones",
+        "Order",
+        ("--type-overrides", '{"Amount": "tests.data.python.x_python_type_symbols.Decimal"}', *OPTION_SETS[option_set]),
+        ORDERS,
+    )

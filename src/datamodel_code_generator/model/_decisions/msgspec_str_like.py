@@ -10,12 +10,13 @@ member through ``msgspec_str_like_leaf``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, NamedTuple
 
 from datamodel_code_generator.model._decisions.enum_kind import literal_value_kind
+from datamodel_code_generator.types import _leaf_type_path
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Iterable, Sequence
 
     from datamodel_code_generator.types import DataType
 
@@ -50,16 +51,50 @@ STR: Final = "str"
 """The builtin str, which the str values of a ``Literal`` count as."""
 
 
-def msgspec_str_like_leaf(leaf: DataType) -> str | None:
+class StrLikeCount(NamedTuple):
+    """What a type counts as among the str-like members of a union: by the name it writes and by the class it imports.
+
+    Only the class tells a type written under another name (``datetime_aliased`` beside a field ``datetime``), and only
+    the name a class of the user's called like one msgspec decodes.
+    """
+
+    written: Hashable
+    imported: Hashable
+
+
+_COUNTED_NAMES: Final = frozenset({STR, *MSGSPEC_STR_LIKE_TYPES})
+STR_COUNT: Final = StrLikeCount(STR, STR)
+ANY_COUNT: Final = StrLikeCount(None, None)
+"""What ``typing.Any`` counts as: no str-like member, but msgspec reads no member after it and refuses none."""
+
+
+def msgspec_str_like_count(written: str | None, path: str) -> StrLikeCount | None:
+    """Return what a type counts as by its written name and its import path, or None when it counts as none."""
+    imported = path.rpartition(".")[2] if path in MSGSPEC_DECODED_STANDARD_CLASSES else path.removeprefix("builtins.")
+    count = StrLikeCount(*(name if name in _COUNTED_NAMES else None for name in (written, imported)))
+    return None if count == ANY_COUNT and path != "typing.Any" else count
+
+
+def msgspec_refuses_str_like(counts: Iterable[object]) -> bool:
+    """Return whether two str-like members of a union differ by their written names, or two by their classes.
+
+    The names count apart from the classes, so a user's class never clashes with a type that only its class tells.
+    """
+    counted = {count for count in counts if isinstance(count, StrLikeCount)}
+    written, imported = ({count[index] for count in counted} - {None} for index in (0, 1))
+    return len(written) > 1 or (len(imported) > 1 and ANY_COUNT not in counted)
+
+
+def msgspec_str_like_leaf(leaf: DataType) -> StrLikeCount | None:
     """Return the str-like member msgspec counts a type that names no model as, or None when it counts as none.
 
-    ``str`` and a ``Literal`` holding a str value count as ``str``; every other str-like type counts as its own name.
-    A type with members, or one that writes enum member literals, is no leaf.
+    ``str`` and a ``Literal`` holding a str value count as ``str``. A type with members, or one that writes enum member
+    literals, is no leaf.
     """
     if leaf.literals:
-        counted = STR if any(literal_value_kind(literal) == STR for literal in leaf.literals) else None
+        counted = STR_COUNT if any(literal_value_kind(literal) == STR for literal in leaf.literals) else None
     else:
-        counted = leaf.type if leaf.type == STR or leaf.type in MSGSPEC_STR_LIKE_TYPES else None
+        counted = msgspec_str_like_count(leaf.type, _leaf_type_path(leaf))
     return None if leaf.data_types or leaf.enum_member_literals else counted
 
 

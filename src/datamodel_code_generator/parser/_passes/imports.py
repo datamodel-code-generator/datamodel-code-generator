@@ -61,9 +61,12 @@ from datamodel_code_generator.imports import (
 from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.enum_kind import enum_member_kinds, literal_value_kind
 from datamodel_code_generator.model._decisions.msgspec_str_like import (
-    MSGSPEC_STR_LIKE_TYPES,
+    STR,
+    StrLikeCount,
     merged_str_like_union_message,
     msgspec_custom_class,
+    msgspec_refuses_str_like,
+    msgspec_str_like_count,
     msgspec_str_like_leaf,
 )
 from datamodel_code_generator.model._decisions.tag_value import struct_union_refusal
@@ -1016,7 +1019,7 @@ def _msgspec_enum_clashes(
     others: set[str] = set()
     refused: set[str] = set()
     read, reads_any = _msgspec_read_union(data_types, target_version, known_imports)
-    for member, leaf, _ in read:
+    for member, leaf, slots in read:
         if isinstance(source := leaf.reference.source if leaf.reference else None, Enum):
             if (kinds := _msgspec_enum_kinds(source)) in ({"str"}, {"int"}):
                 enums[kind := next(iter(kinds))].add(key := model_key_of(source.reference))
@@ -1024,7 +1027,7 @@ def _msgspec_enum_clashes(
                 if key not in literal_enum_ids:
                     classes[kind].add(key)
         elif source is None and not leaf.data_types and not leaf.enum_member_literals and not reads_any:
-            if leaf.type in MSGSPEC_STR_LIKE_TYPES:
+            if any(isinstance(count, StrLikeCount) and count.imported != STR for _, count in slots):
                 refused.add("str")
             for kind in (
                 {literal_value_kind(literal) for literal in leaf.literals} or {leaf.type or ""}
@@ -1173,15 +1176,11 @@ _TYPING_ANY_PATH: Final = "typing.Any"
 
 
 _MSGSPEC_ANNOTATION_KINDS: Final[Mapping[str, str]] = {
-    **{
-        name: "dict" if slot in MAPPINGS.slots else "array"
-        for slot, written in SLOT_CLASSES.items()
-        for name in (written.name, written.typing_name)
-    },
-    **dict.fromkeys(("str", *MSGSPEC_STR_LIKE_TYPES), "str"),
+    name: "dict" if slot in MAPPINGS.slots else "array"
+    for slot, written in SLOT_CLASSES.items()
+    for name in (written.name, written.typing_name)
 }
-"""The kind that msgspec counts of each class a Python type annotation writes, by its name: the container classes
-(``SLOT_CLASSES``), str and the other str-like types."""
+"""The kind that msgspec counts of each container class (``SLOT_CLASSES``) a Python type annotation writes, by name."""
 
 
 def _msgspec_path_kind(
@@ -1207,8 +1206,8 @@ def _msgspec_annotation_slots(
     """Yield the kind msgspec counts of each member a Python type annotation writes, and the member it counts as.
 
     The items of a union annotation are members of their own; ``typing.Any`` counts as ``any`` and a class msgspec has
-    no decoder for as ``custom`` (``_msgspec_path_kind``), another class by its name
-    (``_MSGSPEC_ANNOTATION_KINDS``), a container as its written type and a str-like type as its name.
+    no decoder for as ``custom`` (``_msgspec_path_kind``), a container (``_MSGSPEC_ANNOTATION_KINDS``) as its written
+    type and a str-like type as ``msgspec_str_like_count`` says.
     """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
         is_union_python_type_expr,
@@ -1220,10 +1219,12 @@ def _msgspec_annotation_slots(
     if is_union_python_type_expr(expression):
         for item in python_type_expr_arguments(expression):
             yield from _msgspec_annotation_slots(item, target_version, known_imports)
-    elif kind := _msgspec_path_kind(_qualified_type_path(expression, target_version), target_version, known_imports):
+        return
+    path, name = _qualified_type_path(expression, target_version), python_type_expr_base_name(expression)
+    if kind := _msgspec_path_kind(path, target_version, known_imports) or _MSGSPEC_ANNOTATION_KINDS.get(name):
         yield kind, render_python_type_expr(expression)
-    elif (kind := _MSGSPEC_ANNOTATION_KINDS.get(name := python_type_expr_base_name(expression))) is not None:
-        yield kind, name if kind == "str" else render_python_type_expr(expression)
+    elif (counted := msgspec_str_like_count(name, path)) is not None:
+        yield "str", counted
 
 
 def _msgspec_member_slots(
@@ -1250,7 +1251,7 @@ def _msgspec_member_slots(
     elif (source := leaf.reference.source if leaf.reference else None) is not None:
         if isinstance(source, Enum):
             if _msgspec_enum_kinds(source) == {"str"}:
-                slot = "str", model_key_of(source.reference)
+                slot = "str", StrLikeCount(key := model_key_of(source.reference), key)
         elif isinstance(source, DataModel) and source.REQUIRES_TAGGED_UNION_DISCRIMINATOR:
             slot = "dict", None
     elif leaf in MAPPINGS:
@@ -1348,10 +1349,13 @@ def _msgspec_kind_clashes(
         for kind, counted_as in leaf_slots:
             if not reads_any or (kind in _MSGSPEC_READ_REFUSED_KINDS and counted_as is not None):
                 slots[kind][counted_as] = None
-                names[kind][str(counted_as) if _annotation_union(member) else member.type_hint] = None
+                name = counted_as.written or counted_as.imported if isinstance(counted_as, StrLikeCount) else counted_as
+                names[kind][str(name) if _annotation_union(member) else member.type_hint] = None
     covered = {clash[0] for clash in enum_clashes}
     if "int" in slots["number"]:
         covered.add("number")
+    if not msgspec_refuses_str_like(slots["str"]):
+        covered.add("str")
     return tuple(
         (kind, (*names[kind],))
         for kind, counted in slots.items()

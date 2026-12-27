@@ -1,0 +1,4 @@
+{"reference": {"high": 1, "low": 2}, "price": {"units": 1, "nanos": 5}, "due": {"units": 1}, "refund": {"nanos": 2}}: accepted
+{"reference": "A-17", "price": "free", "due": "2026-01-02T03:04:05Z", "refund": "2026-01-02T03:04:05Z"}: accepted
+{"reference": "A-1700"}: rejected
+{"due": "later"}: rejected

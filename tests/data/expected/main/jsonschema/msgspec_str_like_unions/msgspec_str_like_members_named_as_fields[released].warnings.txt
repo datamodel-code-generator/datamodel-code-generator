@@ -1,0 +1,11 @@
+msgspec cannot decode the union Booking.until: it holds the str-like members datetime_aliased, Until, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Booking.reminder: it holds the str-like members datetime_aliased, str, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Booking.price: it holds the str-like members Decimal_aliased, Price, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Booking.fees: it holds the str-like members Decimal_aliased, Fees, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Booking.notice: it holds the str-like members timedelta_aliased, Notice1, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Stay.room: it holds the str-like members UUID_aliased, Room, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Stay.guest: it holds the str-like members UUID, str, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Stay.arrival: it holds the str-like members Day, Meal, datetime_aliased, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Stay.departure: it holds the str-like members Day, Meal, UUID_aliased, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union Stay.stopover: its str-like members Day, Meal include an Enum, while a msgspec union holds an Enum only as its one str-like member. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes beside str and other Literal values.
+msgspec cannot decode the union Stay.layover: its str-like members Day, Meal, str include an Enum, while a msgspec union holds an Enum only as its one str-like member. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes beside str and other Literal values.
