@@ -25,7 +25,9 @@ select = [
 extend-select = ["DATA101", "OPT101", "OPT102", "OPT113"]
 heuristic = true
 # heuristic rules whose reports on dcg are false positives; reported to heki
-ignore = ["DATA102", "DATA103", "EFF114", "EFF121", "EFF124", "MUT101", "MUT111", "MUT112", "MUT115"]
+ignore = [
+  "DATA102", "DATA103", "EFF114", "EFF121", "EFF124", "MUT101", "MUT111", "MUT112", "MUT115", "OPT111", "OPT112",
+]
 # IMP101 reports a cycle as a warning; the contracts fail through `fail = true` of their defaults tables.
 fail = [
   "IMP101", "DATA101", "DATA104", "EFF101", "EFF102", "EFF103", "EFF106", "EFF107", "EFF109", "EFF110", "EFF112",
