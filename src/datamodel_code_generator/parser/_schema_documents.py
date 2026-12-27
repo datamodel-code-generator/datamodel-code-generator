@@ -561,15 +561,14 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
     reference is resolved again from there. A name several schemas of the document declare names the first of them under
     --read-dynamic-anchors-in-document-order, as a local reference to it does (``duplicate_name_location``). A name
     another document of the run declares where its URL is not read (``held_resource_location``) is left as written,
-    without reading the URL, for the key to name that schema.
+    without reading the URL, for the key to name that schema. A document without a path, an input given as text, has a
+    local key for its own URL; the name is looked up in its prepared tree. A key left with the plain name is never
+    loaded, as the model of its target is added at a pointer.
     """
     if get_ref_type(ref := lenient_ref(parser, ref)) == JSONReference.LOCAL:
         return ref
 
     resolved_ref = parser.model_resolver.resolve_ref(ref)
-    if get_ref_type(resolved_ref) == JSONReference.LOCAL:
-        return ref
-
     relative_path, separator, object_path = partition_reference(resolved_ref)
     if (
         not separator
@@ -579,8 +578,8 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
     ):
         return ref
 
-    ref_body = parser._get_ref_body(relative_path)
-    document = schema_resource_document(parser, [relative_path])
+    graph, document = parser._graph, schema_resource_document(parser, [relative_path])
+    ref_body = parser._get_ref_body(relative_path) if relative_path else graph.known(document).tree or {}
     file_part = document_part(ref)
     registry = parser._schema_resource_registry
     uri = registry.plain_name_uri(document, "", f"#{object_path}")
@@ -593,8 +592,7 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
         return keep_resolved_ref(ref, f"{file_part}#{fragment_text(location)}")
     if (
         legacy is not None
-        and (anchor_pointer := legacy_external_anchor_search(parser._graph.known(document), ref_body, object_path))
-        is not None
+        and (anchor_pointer := legacy_external_anchor_search(graph.known(document), ref_body, object_path)) is not None
     ):
         return keep_resolved_ref(ref, f"{file_part}#{anchor_pointer}")
     return keep_resolved_ref(ref, f"{file_part}#/{object_path}")

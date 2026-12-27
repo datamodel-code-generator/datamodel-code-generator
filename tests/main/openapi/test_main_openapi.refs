@@ -733,6 +733,13 @@ msgspec	main/openapi/main_openapi/allof_with_anyof_ref_inferred_tags[msgspec].py
 	main/openapi/main_openapi/allof_with_required_inherited_fields_force_optional.py
 [test_main_openapi_allof_with_required_inherited_nested_object]
 	main/openapi/main_openapi/allof_with_required_inherited_nested_object.py
+[test_main_openapi_anchor_by_own_url_of_text_input]
+inferred-default	main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-default].py
+inferred-pointers	main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-pointers].py	= main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-default].py
+inferred-resources	main/openapi/main_openapi/anchor_by_own_url_of_text_input[inferred-resources].py	= main/openapi/main_openapi/anchor_of_component_by_document_url[self_anchor_ref.yaml-option].py
+stdin-default	main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-default].py
+stdin-pointers	main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-pointers].py	= main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-default].py
+stdin-resources	main/openapi/main_openapi/anchor_by_own_url_of_text_input[stdin-resources].py
 [test_main_openapi_anchor_of_component_by_document_url]
 external_anchor_component/api.yaml-default	main/openapi/main_openapi/anchor_of_component_by_document_url[external_anchor_component_api.yaml-default].py
 external_anchor_component/api.yaml-option	main/openapi/main_openapi/anchor_of_component_by_document_url[external_anchor_component_api.yaml-option].py
@@ -1941,6 +1948,9 @@ strict-refs	main/openapi/main_openapi/object_documents_loaded_by_pointer_parse_a
 strict-refs	main/openapi/main_openapi/object_documents_loaded_by_pointer_parse_again[strict-refs].txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 two-documents	main/openapi/main_openapi/object_documents_loaded_by_pointer_parse_again[two-documents].py
 two-documents	main/openapi/main_openapi/object_documents_loaded_by_pointer_parse_again[two-documents].txt
+[test_main_openapi_one_member_all_of_an_anchor_by_own_url]
+file	main/openapi/main_openapi/one_member_all_of_an_anchor_by_own_url[file].py
+stdin	main/openapi/main_openapi/one_member_all_of_an_anchor_by_own_url[stdin].py
 [test_main_openapi_one_of_body_without_member_types_beside_properties]
 	main/openapi/main_openapi/one_of_body_without_member_types_beside_properties.txt
 [test_main_openapi_operation_schema_resources]

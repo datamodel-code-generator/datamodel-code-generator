@@ -1,0 +1,12 @@
+[[change]]
+id = "anchors-below-the-self-of-a-text-document-harness"
+category = "harness"
+title = "Store the output of a component that only names an $anchor through the $self, read as a file"
+summary = "The BaseModel output of tests/data/openapi/self_anchor_one_member.yaml as a file with `--input-file-type openapi`, and its load by the fast YAML constructor. The generator writes the models as before. Also the payload checks of its schema `Owner`, which report no error."
+refs = ["#8552"]
+covers = [
+    "main/openapi/main_openapi/one_member_all_of_an_anchor_by_own_url[file].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_self_anchor_~3adaa2a0.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_self_anchor_one_~e45591d5.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_self_anchor_one_member.yaml].txt",
+]
