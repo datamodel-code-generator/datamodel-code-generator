@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from builtins import str
 from datetime import datetime as datetime_aliased
 from datetime import timedelta as timedelta_aliased
 from decimal import Decimal as Decimal_aliased
@@ -64,3 +65,4 @@ class Stay(Struct):
     arrival: Day | Meal | datetime_aliased | UnsetType = UNSET
     departure: Day | Meal | UUID_aliased | UnsetType = UNSET
     stopover: Day | Meal | Annotated[str, 1] | None | UnsetType = UNSET
+    layover: Day | Meal | str | UnsetType = UNSET

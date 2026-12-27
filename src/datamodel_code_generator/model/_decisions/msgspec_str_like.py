@@ -70,7 +70,7 @@ ANY_COUNT: Final = StrLikeCount(None, None)
 
 def msgspec_str_like_count(written: str | None, path: str) -> StrLikeCount | None:
     """Return what a type counts as by its written name and its import path, or None when it counts as none."""
-    imported = path.rpartition(".")[2] if path in MSGSPEC_DECODED_STANDARD_CLASSES else path
+    imported = path.rpartition(".")[2] if path in MSGSPEC_DECODED_STANDARD_CLASSES else path.removeprefix("builtins.")
     count = StrLikeCount(*(name if name in _COUNTED_NAMES else None for name in (written, imported)))
     return None if count == ANY_COUNT and path != "typing.Any" else count
 

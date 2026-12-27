@@ -274,7 +274,8 @@ def test_msgspec_str_like_members_named_as_fields(output_file: Path, option_set:
     --merge-msgspec-str-like-union-members, which now lets ``Booking`` decode. ``length`` holds one such member, and
     msgspec reads ``extra`` and ``note``, by its alias ``Anything``, as ``typing.Any``, so all three stay. ``Stay``
     holds what the option does not merge: classes that ``x-python-type`` names, and a third member beside two Enums,
-    where writing the Enums as ``Literal`` helps, and is advised, only beside the ``str`` of ``stopover``.
+    where writing the Enums as ``Literal`` helps, and is advised, only beside the ``str`` of ``stopover`` and
+    ``layover``.
     """
     _generate_and_decode(
         output_file,

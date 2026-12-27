@@ -35,6 +35,9 @@
           "anyOf": [
             {"$ref": "#/$defs/Day"}, {"$ref": "#/$defs/Meal"}, {"type": "string", "x-python-type": "Annotated[str, 1] | None"}
           ]
+        },
+        "layover": {
+          "anyOf": [{"$ref": "#/$defs/Day"}, {"$ref": "#/$defs/Meal"}, {"type": "string", "customTypePath": "builtins.str"}]
         }
       }
     },
