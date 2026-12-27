@@ -3210,9 +3210,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return
         typed: dict[PythonTypeExpr, JsonSchemaObject] = {}
         refs: list[str] = []
-        pending: list[JsonSchemaObject] = [obj]
+        pending: deque[JsonSchemaObject] = deque([obj])
         while pending:
-            schema = pending.pop(0)
+            schema = pending.popleft()
             if schema.type == "object" and (python_type := self._held_python_type(schema)) is not None:
                 typed.setdefault(python_type, schema)
             members = [

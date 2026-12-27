@@ -1157,11 +1157,11 @@ def join_base_rules(parser: SchemaValidatorsHost, modules: Sequence[Sequence[Dat
             unions = [row for row in rows if isinstance(row, ContainsRule) and row.has_unions]
             for key in (key for key in keys[1:] if unions and table in own[key]):
                 taught[key][table] = [*taught[key][table], *unions]
-            validator = _CORE_TABLES.get(table[0])
-            last = {helpers[key]: key for key in keys if validator and known.get((helpers.get(key, -1), validator))}
-            reader = min(last.values(), key=keys.index, default=keys[-1])
+            validator = _CORE_TABLES.get(table[0], "")
+            last = {helpers[key]: at for at, key in enumerate(keys) if known.get((helpers.get(key, -1), validator))}
+            reader = keys[at := min(last.values(), default=len(keys) - 1)]
             tables = known[helpers[reader], validator] if validator else {table}
-            before = ChainMap(*(written[key] for key in keys[: keys.index(reader) + 1]))
+            before = ChainMap(*(written[key] for key in keys[: at + 1]))
             if (keys[0] in kept and table not in own[keys[0]]) or (table in tables and rows == before.get(table)):
                 continue
             written[keys[0]][table] = rows
