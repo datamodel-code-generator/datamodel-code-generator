@@ -15,7 +15,6 @@ from __future__ import annotations
 from contextvars import ContextVar
 from dataclasses import replace
 from functools import wraps
-from inspect import getclosurevars
 from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, Any, Final
 
@@ -107,7 +106,8 @@ def _code_module(run: FunctionType, parser: object) -> str:
     That is the module whose function ``late`` looks up (the only closure of the tables), the module of a function,
     and for a lambda of the tables the first package module, function or parser method it names.
     """
-    module = getclosurevars(run).nonlocals.get("module", run.__module__) if run.__closure__ else run.__module__
+    cells = dict(zip(run.__code__.co_freevars, run.__closure__ or (), strict=True))
+    module = cells["module"].cell_contents if "module" in cells else run.__module__
     if run.__name__ == "<lambda>":
         named = (run.__globals__.get(name) or getattr(type(parser), name, None) for name in run.__code__.co_names)
         found = (
