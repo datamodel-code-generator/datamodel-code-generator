@@ -24,3 +24,8 @@ covers = [
     "main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists].payloads.txt",
     "main/msgspec_aliases_decode/msgspec_aliases_decode[shared-lists]/",
 ]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/external_anchor"]
+backends = ["msgspec.Struct"]
+options = "*"
