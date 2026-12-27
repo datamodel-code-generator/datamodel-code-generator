@@ -78,6 +78,9 @@ if TYPE_CHECKING:
         def own_values(self) -> Sequence[TagValue]:
             """Return every value the variant's tag field admits where it admits two or more, else none."""
 
+        def schema_values(self) -> Sequence[TagValue]:
+            """Return ``own_values`` as the schema declares them, whatever an earlier union wrote (``union``)."""
+
         def mapping_keys(self) -> tuple[Sequence[str], Container[str]]:
             """Return the mapping keys naming the variant or its bases (``mapped_tags``), and every mapping key."""
 
@@ -194,11 +197,11 @@ VariantTagRule: TypeAlias = Literal[
 * ``mapping``: the mapping keys that name the variant or, failing that, its bases (``mapped_tags``). Row
   ``legacy-mapped-tags-only``: without ``--use-unmapped-variant-tag-values`` they are its tags even where its tag field
   admits other values that nothing else claims, so the union refuses those.
-* ``own-field-values`` (``variant`` and ``nested``): every value the variant's tag field, or else the nearest one it
-  inherits from a schema, admits where it admits two or more (``Cat.kind: enum [cat, kitty]``), as a payload may
-  carry any of them, but those that a mapping key or another variant of the union claims. Without a mapping key
-  naming the variant it applies where it leaves a value and none of the tags of the rows below is one of those
-  values, as a variant tagged by its schema name ``Cat`` otherwise refuses every payload its schema accepts; with
+* ``own-field-values``: every value the variant's tag field, or else the nearest one it inherits from a schema, admits
+  where it admits two or more (``Cat.kind: enum [cat, kitty]``; for ``union`` as the schemas declare them), as a
+  payload may carry any of them, but those that a mapping key or another variant of the union claims. Without a
+  mapping key naming the variant it applies where it leaves a value and none of the tags of the rows below is one of
+  those values, as a variant tagged by its schema name ``Cat`` otherwise refuses every payload its schema accepts; with
   one, under ``--use-unmapped-variant-tag-values``, where one of its mapping keys names one of them, and the variant
   takes its mapping keys (``mapping``) and then those values, so the option only adds tags. A nested variant takes
   them where it has no tag of its own: the union nesting its union reads the tags that union wrote into its tag
@@ -414,7 +417,7 @@ def variant_tags(source: VariantTagSource, facts: VariantTagFacts, /) -> Variant
             return VariantTags((), "none")
     if (inherited := facts.inherited_schema_tag()) is not None:
         return VariantTags((inherited,), "inherited-schema-field")
-    own = facts.own_values() if source == "variant" else ()
+    own = facts.own_values() if source == "variant" else facts.schema_values()
     if mapped := facts.mapped_tags():
         named = facts.mapping_keys()[0]
         if (

@@ -1100,6 +1100,10 @@ class _VariantTagFacts:
             return ()
         return values
 
+    def schema_values(self) -> tuple[DiscriminatorValue, ...]:
+        """Return ``own_values`` from ``declared``, which holds them for ``union`` as the schemas declare them."""
+        return values if len(values := self.declared.get(id(self.model), ())) > 1 else ()
+
     def mapping_keys(self) -> tuple[list[str], dict[str, str]]:
         return _get_mapping_discriminator_values(self.model, self.mapping), self.mapping
 
@@ -1150,6 +1154,8 @@ class UnionView:
     reading: TagReading
     declared: DeclaredTagValues
     """The values the tag fields of its variants admit before it writes any (``site_tag_values``)."""
+    schema_values: DeclaredTagValues
+    """Those values as the schemas of its variants declare them, whichever union wrote the tag fields before."""
 
     def tags(
         self, source: VariantTagSource, variant: DataModel, mapping: dict[str, str] | None = None
@@ -1163,7 +1169,7 @@ class UnionView:
             mode=self.mode,
             property_name=self.names.property_name,
             reading=self.reading,
-            declared=self.declared,
+            declared=self.schema_values if source == "union" else self.declared,
         )
 
     def inherited_enum(self, variant: DataModel) -> Enum | None:
@@ -1178,6 +1184,21 @@ class UnionView:
         return _inherited_tag_enum(variant, self.names.field_name, self.mode, (self.names.property_name, written))
 
 
+def union_view(
+    names: SiteNames,
+    mapping: dict[str, str],
+    mode: TagFieldMatch,
+    reading: TagReading,
+    members: Iterable[DataType],
+) -> UnionView:
+    """Return what the variant tags of the union of ``members`` are read by, before it writes any."""
+    declared, schema_values = (
+        site_tag_values(members, names.field_name, mode, property_name=names.property_name, reading=read)
+        for read in (reading, replace(reading, schema_key_types=True))
+    )
+    return UnionView(names, mapping, mode, reading, declared, schema_values)
+
+
 def declared_variant_tags(
     property_name: str, mapping: dict[str, str], members: Sequence[DataType], namer: FieldNamer, reading: TagReading
 ) -> Iterator[tuple[DataModel, list[DiscriminatorValue]]]:
@@ -1189,13 +1210,7 @@ def declared_variant_tags(
     location of their variants' schemas (``located_mapping``).
     """
     names, mode = site_names(property_name, namer), _SITE_MODES[False][1]
-    view = UnionView(
-        names,
-        located_mapping(mapping, members),
-        mode,
-        reading,
-        site_tag_values(members, names.field_name, mode, property_name=property_name, reading=reading),
-    )
+    view = union_view(names, located_mapping(mapping, members), mode, reading, members)
     for data_type, listed, _ in _iter_discriminator_data_types(members):
         if data_type.reference and isinstance(variant := data_type.reference.source, DataModel):
             yield (
@@ -1898,10 +1913,14 @@ class VariantTags:
     owner: str
     others: dict[str, list[DiscriminatorValue]]
 
+    def holds(self, tags: Sequence[DiscriminatorValue]) -> bool:
+        """Return whether the variant keeps every one of the tags, so a union that maps it to them decodes it."""
+        return same_tags([*self.kept, *tags], self.kept, "legacy-python-equality")
+
     def warning_messages(self) -> Iterator[str]:
-        if self.others:
+        if others := {union: tags for union, tags in self.others.items() if not self.holds(tags)}:
             name = self.variant.class_name
-            unions = ", ".join(f"{union} ({_format_tags(tags)})" for union, tags in self.others.items())
+            unions = ", ".join(f"{union} ({_format_tags(tags)})" for union, tags in others.items())
             yield (
                 f"{name} is a variant of discriminated unions that map {stable_repr(self.property_name)} to different "
                 f"tags: it keeps {_format_tags(self.kept)} from {self.owner}, so these unions cannot decode it: "
@@ -2160,22 +2179,17 @@ class TagPlan:
         """Remember the tags a union maps a variant to, unless the variant declares its own tag.
 
         The values of a later union come from the tag an earlier union wrote, so the tags it maps the variant to are
-        derived again from its mapping or the schema name (row ``legacy-tag-from-earlier-union``). The variant is also
-        one whose tag field a union writes (:attr:`union_written`), recorded with the type its own tag field declares
-        before the union writes it.
+        derived again from its mapping, the values its schema admits or its name (row
+        ``legacy-tag-from-earlier-union``). The variant is also one whose tag field a union writes
+        (:attr:`union_written`), recorded with the type its own tag field declares before the union writes it.
         """
         property_name = view.names.property_name
         if (recorded := self.first_tags.get(key := (id(variant), property_name))) is not None:
             if not same_tags(values, recorded.kept, "legacy-python-equality"):
                 recorded.others.setdefault(recorded.owner, recorded.kept)
                 recorded.kept, recorded.owner = values, union_name
-                recorded.others = {
-                    union: tags
-                    for union, tags in recorded.others.items()
-                    if not same_tags(tags, values, "legacy-python-equality")
-                }
-            elif not same_tags(tags := view.tags("union", variant), values, "legacy-python-equality"):
-                recorded.others.setdefault(union_name, tags)
+            else:
+                recorded.others.setdefault(union_name, view.tags("union", variant))
             return
         own_fields = [*_own_tag_fields(variant, view.names.field_name, view.mode)]
         if _find_discriminator_value(own_fields) is None:
@@ -2202,12 +2216,10 @@ class TagPlan:
         model need not carry. They replace the tags derived from the kept model for that union.
         """
         key = (id(variant), view.names.property_name)
-        if not same_tags(tags := view.tags("variant", removed, mapping), values, "legacy-python-equality"):
-            self.first_tags.setdefault(
-                key, VariantTags(variant, view.names.property_name, values, union_name, {})
-            ).others[union_name] = tags
-        elif (recorded := self.first_tags.get(key)) is not None:
-            recorded.others.pop(union_name, None)
+        tags = view.tags("variant", removed, mapping)
+        recorded = VariantTags(variant, view.names.property_name, values, union_name, {})
+        if key in self.first_tags or not recorded.holds(tags):
+            self.first_tags.setdefault(key, recorded).others[union_name] = tags
 
     def record_settled(self, site: UnionSite, status: SiteStatus) -> None:
         self.unions.setdefault(id(site.field), UnionTagDecision(site, None, status)).status = status

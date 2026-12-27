@@ -1,0 +1,48 @@
+openapi: '3.1.0'
+info: {title: A variant of several values that the last of three unions narrows, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Room:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [single, double]}
+    Suite:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [suite]}
+    Hotel:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Room'
+            - $ref: '#/components/schemas/Suite'
+          discriminator:
+            propertyName: kind
+    Hostel:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Room'
+            - $ref: '#/components/schemas/Suite'
+          discriminator:
+            propertyName: kind
+    Motel:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Room'
+            - $ref: '#/components/schemas/Suite'
+          discriminator:
+            propertyName: kind
+            mapping:
+              single: '#/components/schemas/Room'
+              suite: '#/components/schemas/Suite'

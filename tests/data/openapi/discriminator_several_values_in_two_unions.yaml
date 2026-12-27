@@ -1,0 +1,103 @@
+openapi: '3.1.0'
+info: {title: Variants of several values that two unions share, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [cat, lion]}
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [dog]}
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+    Home:
+      type: object
+      required: [item]
+      properties:
+        item: {$ref: '#/components/schemas/Pet'}
+    Shelter:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          discriminator:
+            propertyName: kind
+    Card:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [credit, debit]}
+    Transfer:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [sepa, debit]}
+    Order:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Card'
+            - $ref: '#/components/schemas/Transfer'
+          discriminator:
+            propertyName: kind
+            mapping:
+              credit: '#/components/schemas/Card'
+              debit: '#/components/schemas/Card'
+              sepa: '#/components/schemas/Transfer'
+    Refund:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Card'
+            - $ref: '#/components/schemas/Transfer'
+          discriminator:
+            propertyName: kind
+    Car:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [car, van]}
+    Bus:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [bus]}
+    Trip:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Car'
+            - $ref: '#/components/schemas/Bus'
+          discriminator:
+            propertyName: kind
+            mapping:
+              car: '#/components/schemas/Car'
+              bus: '#/components/schemas/Bus'
+    Rental:
+      type: object
+      required: [item]
+      properties:
+        item:
+          oneOf:
+            - $ref: '#/components/schemas/Car'
+            - $ref: '#/components/schemas/Bus'
+          discriminator:
+            propertyName: kind

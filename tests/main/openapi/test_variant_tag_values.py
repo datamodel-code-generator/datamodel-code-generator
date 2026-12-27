@@ -19,7 +19,7 @@ import yaml
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, _model_json_validator, run_main_and_assert
 
 if TYPE_CHECKING:
@@ -59,9 +59,10 @@ def _generate_and_decode(
     documents: tuple[dict[str, object], ...],
     *args: str,
     unions: tuple[str, ...] = ("Pet",),
+    data_path: Path = DATA_PATH,
 ) -> None:
     """Generate the models of an input, then record whether its schema and each of ``unions`` accept a document."""
-    input_path = DATA_PATH / f"{input_name}.yaml"
+    input_path = data_path / f"{input_name}.yaml"
     is_msgspec = output_model_type == "msgspec.Struct"
     run_main_and_assert(
         input_path=input_path,
@@ -152,6 +153,60 @@ def test_mapped_variant_of_several_values(option: list[str], output_model_type: 
     no other variant claim. A msgspec Struct keeps one tag either way.
     """
     _generate_and_decode("several_values_mapped", output_model_type, output_file, NAMED, *option)
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "args"),
+    [
+        pytest.param("pydantic_v2.BaseModel", [], id="pydantic_v2.BaseModel"),
+        pytest.param("pydantic_v2.BaseModel", ["--collapse-root-models"], id="pydantic_v2.BaseModel-collapsed"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--collapse-root-models", "--merge-shared-variant-tags", "--use-unmapped-variant-tag-values"],
+            id="pydantic_v2.BaseModel-collapsed-every-tag",
+        ),
+        pytest.param("pydantic_v2.dataclass", ["--collapse-root-models"], id="pydantic_v2.dataclass-collapsed"),
+    ],
+)
+def test_warning_about_unions_of_variants_of_several_values(
+    output_model_type: str, args: list[str], output_file: Path
+) -> None:
+    """Warn about a union only where it refuses a value it maps a shared variant to (#8506).
+
+    ``Home.item`` names ``Pet``, which maps no key to ``Cat``: both read ``cat`` and ``lion``, and the warning said that
+    one of them reads ``Cat``. ``Refund`` alone would read only ``credit`` as ``Card``, as ``Transfer`` admits ``debit``
+    too, and decodes it beside the ``debit`` that ``Order`` maps to ``Card``. ``Trip`` maps ``car`` to ``Car`` and
+    leaves it that tag, so ``Rental`` refuses ``van``, unless each variant takes every tag.
+    """
+    with capture_warnings(UserWarning) as recorded:
+        _generate_and_decode(
+            "discriminator_several_values_in_two_unions",
+            output_model_type,
+            output_file,
+            tuple({"item": {"kind": kind}} for kind in ("cat", "lion", "Cat", "credit", "debit", "sepa", "car", "van")),
+            *args,
+            unions=("Home", "Shelter", "Order", "Refund", "Trip", "Rental"),
+            data_path=OPEN_API_DATA_PATH,
+        )
+    assert_output("".join(f"{warning.message}\n" for warning in recorded), name="warnings")
+
+
+def test_warning_about_unions_before_one_that_narrows_their_variant(output_file: Path) -> None:
+    """Name every union that refuses a value of a shared variant, also one that the union before it agreed with (#8506).
+
+    ``Hotel`` and ``Hostel`` read both values of ``Room``. ``Motel`` maps only ``single`` to it and leaves it that tag,
+    so both of them refuse ``double``.
+    """
+    with capture_warnings(UserWarning) as recorded:
+        _generate_and_decode(
+            "discriminator_several_values_in_three_unions",
+            "pydantic_v2.BaseModel",
+            output_file,
+            tuple({"item": {"kind": kind}} for kind in ("single", "double", "suite")),
+            unions=("Hotel", "Hostel", "Motel"),
+            data_path=OPEN_API_DATA_PATH,
+        )
+    assert_output("".join(f"{warning.message}\n" for warning in recorded), name="warnings")
 
 
 @pytest.mark.parametrize(
