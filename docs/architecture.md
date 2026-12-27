@@ -1216,8 +1216,8 @@ heki checks the writes: the `graph-writes` contract of `scripts/heki_contracts/s
 whole, with every attribute, `__dict__` key and cached property they have or get, and the model lists of the parser run
 state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run for a store
 operation may write them, those methods only the attributes `hook-writes` names. Its `graph-unguarded` group leaves out
-bookkeeping; a test of `tests/test_build_heki_contracts_script.py` fails when it leaves out a name of another row. heki judges each write in the function that makes it (`attribution =
-"lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
+bookkeeping; a test of `tests/test_build_heki_contracts_script.py` fails when it leaves out a name of another row. heki
+judges each write in the function that makes it (`attribution = "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry, and a `cached_property`, whose getter writes its own name
 into `__dict__` (the six of today are named); a write through an
 object or a name it cannot resolve is a finding of its own. Construction writes to the object being built are allowed. `scripts/heki_baseline.toml` records the writes that bypass the store today by
@@ -1225,7 +1225,7 @@ path, function, rule and target, with a count each; it only shrinks, so a change
 removes its entry, and a new write outside the store fails. The methods a store operation runs to write the graph,
 and the bookkeeping of a reference, get contracts of their own in `store.toml` (`store-call`, `store-read`,
 `store-write`): only the store, the method's class and the callers its contract names may call such a method, which
-may write what the store writes, and only the store, `reference.py` and `_graph_links.py` may read or write the
+may write only the attributes `hook-writes` names, and only the store, `reference.py` and `_graph_links.py` may read or write the
 reverse edges and the loading state of a reference.
 
 `scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) imports the table, reads

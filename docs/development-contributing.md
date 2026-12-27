@@ -861,8 +861,8 @@ such as `replace_data_type` and `replace_reference`) and the bookkeeping of a
 reference (`Reference.children`, `loaded`, `source`) are listed in
 `scripts/heki_contracts/store.toml`. Each method gets a `call-owners`
 contract: only the store module, the method's own class and the callers the
-contract names may call it, and it may write what the store module writes
-(`store-writers`). A call of
+contract names may call it, and it may write only the attributes `hook-writes`
+names. A call of
 one from a parser pass is a `MUT204` finding (`MUT207` on a receiver whose class
 heki cannot tell, such as an unannotated parameter or a callback), and a read of
 `Reference.children` outside `reference.py`, `_graph_links.py` and the store a
