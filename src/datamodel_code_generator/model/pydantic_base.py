@@ -739,9 +739,7 @@ class DataModelField(DataModelFieldBase):
         return None
 
     def _get_effective_default_factory(self) -> Any:
-        """Return the current effective factory without depending on a previous render."""
-        if self.is_class_var:
-            return None
+        """Return the effective factory of a field that is no class variable, without depending on a previous render."""
         configured = (
             Kwarg("default_factory", self.extras["default_factory"], _DECLARED_FACTORY, ("extra:default_factory",))
             if self.has_default_factory
