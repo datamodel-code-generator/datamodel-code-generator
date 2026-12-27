@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shipment",
+  "type": "object",
+  "properties": {
+    "label": {"$ref": "#/$defs/Label"},
+    "carrier": {"$ref": "#/$defs/Carrier"},
+    "ship_to": {"$ref": "#/$defs/orders.Destination"},
+    "bill_to": {"$ref": "#/$defs/billing.Destination"}
+  },
+  "$defs": {
+    "Label": {"type": "string", "maxLength": 20},
+    "Carrier": {"type": "string", "maxLength": 20},
+    "orders.Destination": {"$ref": "#/$defs/orders.Address"},
+    "orders.Address": {"type": "object", "properties": {"street": {"type": "string"}}, "required": ["street"]},
+    "billing.Destination": {"$ref": "#/$defs/billing.Address"},
+    "billing.Address": {"type": "object", "properties": {"street": {"type": "string"}}, "required": ["street"]}
+  }
+}

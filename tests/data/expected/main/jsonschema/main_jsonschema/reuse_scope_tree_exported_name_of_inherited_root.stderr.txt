@@ -1,0 +1,4 @@
+Name collision detected with --all-exports-scope:
+  'Label' is defined in: .shared, .label
+
+Use --all-exports-collision-strategy minimal-prefix or full-prefix to prefix the colliding names with their module names.

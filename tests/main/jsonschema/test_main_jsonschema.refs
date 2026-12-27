@@ -8430,6 +8430,25 @@ inherit	main/jsonschema/main_jsonschema/reuse_scope_tree_cross_module_users[inhe
 	main/jsonschema/main_jsonschema/reuse_scope_tree_enum/
 [test_main_jsonschema_reuse_scope_tree_exact_imports]
 	main/jsonschema/main_jsonschema/reuse_scope_tree_exact_imports/
+[test_main_jsonschema_reuse_scope_tree_exported_name_of_inherited_root]
+	main/jsonschema/main_jsonschema/reuse_scope_tree_exported_name_of_inherited_root.stderr.txt
+[test_main_jsonschema_reuse_scope_tree_keeps_inherited_roots]
+base-model	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model].payloads.txt
+base-model	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model]/
+beside-shared-object	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[beside-shared-object].payloads.txt
+beside-shared-object	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[beside-shared-object]/
+dataclass	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[dataclass].payloads.txt
+dataclass	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[dataclass]/
+exports	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[exports].payloads.txt	= main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model].payloads.txt
+exports	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[exports]/
+preset	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[preset].payloads.txt	= main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model].payloads.txt
+preset	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[preset]/
+replaced-by-inner-model	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[replaced-by-inner-model].payloads.txt
+replaced-by-inner-model	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[replaced-by-inner-model]/
+type-alias	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[type-alias].payloads.txt
+type-alias	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[type-alias]/
+unsplit-type-alias	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[unsplit-type-alias].payloads.txt
+unsplit-type-alias	main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[unsplit-type-alias]/
 [test_main_jsonschema_reuse_scope_tree_merged_bases]
 msgspec.Struct	main/jsonschema/main_jsonschema/reuse_scope_tree_merged_bases[msgspec.Struct]/
 pydantic_v2.dataclass	main/jsonschema/main_jsonschema/reuse_scope_tree_merged_bases[pydantic_v2.dataclass]/

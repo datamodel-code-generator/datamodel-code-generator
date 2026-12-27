@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shipment",
+  "type": "object",
+  "properties": {
+    "label": {"$ref": "#/$defs/Label"},
+    "order_label": {"$ref": "#/$defs/orders.Label"}
+  },
+  "$defs": {
+    "Label": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+    "orders.Label": {"type": "string", "maxLength": 20},
+    "billing.Reference": {"type": "string", "maxLength": 20}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shipment",
+  "type": "object",
+  "properties": {"label": {"$ref": "#/$defs/Label"}, "carrier": {"$ref": "#/$defs/Carrier"}},
+  "$defs": {"Label": {"type": "string", "maxLength": 20}, "Carrier": {"type": "string", "maxLength": 20}}
+}
