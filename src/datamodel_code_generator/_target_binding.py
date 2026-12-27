@@ -183,6 +183,7 @@ from datamodel_code_generator.reference import (
     Reference,
     SchemaLocation,
     _is_special_path,
+    _refuse_urls_above,
     _rw_direction,
     _rw_variant_flag,
     _rw_variant_of,
@@ -938,10 +939,10 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         """Return the document a reference in a loaded document names, resolved as the walk resolves them there.
 
         The walk follows no link or security scheme, so their references resolve here; None is a reference that
-        names no document, such as a malformed URL.
+        names no document, such as a malformed URL or, as released, the URL of a file above the input.
         """
         try:
-            with self._home_context(document):
+            with self._home_context(document), _refuse_urls_above():
                 return document_part(self.model_resolver.resolve_ref(f"{document_part(ref)}#"))
         except ValueError:
             return None

@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from datamodel_code_generator.__main__ import Exit
+from tests.capabilities import needs
 from tests.conftest import (
     MockHttpxResponse,
     assert_httpx_get_kwargs,
@@ -19,7 +21,7 @@ from tests.conftest import (
     assert_warnings_do_not_contain,
     capture_warnings,
 )
-from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -195,3 +197,87 @@ def test_held_uri_references_positions_published(mock_httpx_get: HttpxGetMockFac
         force_exec_validation=True,
     )
     assert_httpx_get_kwargs(httpx_get_mock, call_count=2)
+
+
+@needs("absolute-url-paths")
+@pytest.mark.parametrize(
+    ("input_name", "output_name"), [("users/user.json", "user.py"), ("users", "users")], ids=["file", "folder"]
+)
+def test_held_uri_references_above(input_name: str, output_name: str, tmp_path: Path) -> None:
+    """Read a document above the folder of the input by its URL, as by its path `../person.json` (#8494).
+
+    The URLs name the document, a definition in it and a document in a sibling folder, which names the first one. The
+    folder has a document two levels below, whose `$id` ends with an empty fragment.
+    """
+    with pytest.warns(FutureWarning, match=r"Reference: \.\./(person|teams/team)\.json\. Reason: the resolved"):
+        run_main_case(
+            tmp_path / output_name,
+            JSON_SCHEMA_DATA_PATH / "held_uri_references_above" / input_name,
+            "jsonschema",
+            BUILTIN_NO_TS_ARGS,
+            force_exec_validation=True,
+        )
+
+
+@needs("absolute-url-paths")
+def test_held_uri_references_above_refused(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Refuse a document above the folder of the input under --no-allow-remote-refs, as its path is refused."""
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "held_uri_references_above" / "users" / "user.json",
+        "jsonschema",
+        [*BUILTIN_NO_TS_ARGS, "--no-allow-remote-refs"],
+        expected_exit=Exit.ERROR,
+        output_should_not_exist=True,
+        capsys=capsys,
+        expected_stderr_contains="Blocked unsafe local $ref: ../person.json",
+    )
+
+
+@pytest.mark.parametrize("url", ["published", "unpublished", "refused"])
+def test_held_uri_references_above_in_cycle_check(
+    url: str, mock_httpx_get: HttpxGetMockFactory, output_file: Path
+) -> None:
+    """Ask for the URL, as before, where only the check for a `$ref` cycle reads a reference to a document above.
+
+    The reference is under `not` in the definition a `$ref` with a `pattern` names. The pattern is merged with the
+    definition where the URL answers, and left out where it does not or where --no-allow-remote-refs refuses it.
+    """
+    directory, reserved = (
+        JSON_SCHEMA_DATA_PATH / "held_uri_references_above",
+        "https://example.com/directory/reserved.json",
+    )
+    httpx_get_mock = mock_httpx_get(
+        MockHttpxResponse(reserved, directory / "reserved.json")
+        if url == "published"
+        else MockHttpxResponse(reserved, "", 404)
+    )
+    run_main_case(
+        output_file,
+        directory / "accounts" / "account.json",
+        "jsonschema",
+        [*BUILTIN_NO_TS_ARGS, "--no-allow-remote-refs" if url == "refused" else "--allow-remote-refs"],
+        force_exec_validation=True,
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, call_count=int(url != "refused"))
+
+
+@needs("absolute-url-paths")
+def test_held_uri_references_above_in_link(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leave the link of a client operation to a document above the folder of the input unread, as before.
+
+    Reading it would warn about a document outside the input, which fails the test.
+    """
+    monkeypatch.chdir(tmp_path)
+    run_main_case(
+        tmp_path / "models.py",
+        OPEN_API_DATA_PATH / "link_by_url_above_the_input" / "orders" / "openapi.yaml",
+        "openapi",
+        [
+            *BUILTIN_NO_TS_ARGS,
+            *("--openapi-scopes", "schemas", "api", "--target-python-version", "3.11"),
+            *("--generate-client", "httpx2", "--client-output", "client"),
+            *("--client-package", "client", "--client-model-package", "models"),
+        ],
+        force_exec_validation=True,
+    )

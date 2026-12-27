@@ -16,6 +16,15 @@ urn-msgspec.Struct	main/jsonschema/held_uri_references/held_uri_references[urn-m
 urn-pydantic_v2.BaseModel	main/jsonschema/held_uri_references/held_uri_references[urn-pydantic_v2.BaseModel]/
 urn-pydantic_v2.dataclass	main/jsonschema/held_uri_references/held_uri_references[urn-pydantic_v2.dataclass]/
 urn-typing.TypedDict	main/jsonschema/held_uri_references/held_uri_references[urn-typing.TypedDict]/
+[test_held_uri_references_above]
+file	main/jsonschema/held_uri_references/above[file].py
+folder	main/jsonschema/held_uri_references/above[folder]/
+[test_held_uri_references_above_in_cycle_check]
+published	main/jsonschema/held_uri_references/above_in_cycle_check[published].py
+refused	main/jsonschema/held_uri_references/above_in_cycle_check[refused].py
+unpublished	main/jsonschema/held_uri_references/above_in_cycle_check[unpublished].py	= main/jsonschema/held_uri_references/above_in_cycle_check[refused].py
+[test_held_uri_references_above_in_link]
+	main/jsonschema/held_uri_references/above_in_link.py
 [test_held_uri_references_anchor_twice]
 default	main/jsonschema/held_uri_references/anchor_twice[default]/
 document_order	main/jsonschema/held_uri_references/anchor_twice[document_order]/

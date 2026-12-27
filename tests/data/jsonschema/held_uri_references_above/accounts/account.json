@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/directory/accounts/account.json",
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "login": {
+      "$ref": "#/$defs/Login",
+      "pattern": "^[a-z]+$"
+    }
+  },
+  "$defs": {
+    "Login": {
+      "type": "string",
+      "maxLength": 32,
+      "not": {
+        "$ref": "https://example.com/directory/reserved.json"
+      }
+    }
+  }
+}

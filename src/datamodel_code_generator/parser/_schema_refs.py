@@ -84,7 +84,7 @@ from datamodel_code_generator.parser._schema_reading import (
     is_same_site,
 )
 from datamodel_code_generator.parser.base import get_special_path
-from datamodel_code_generator.reference import Reference, SchemaLocation, context_variable, is_url
+from datamodel_code_generator.reference import Reference, SchemaLocation, _refuse_urls_above, context_variable, is_url
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
@@ -1459,7 +1459,8 @@ def has_ref_cycle(parser: SchemaRefsHost, target: str) -> bool:
     edges: dict[str, set[str]] = {}
     frames: list[_RefCycleFrame] = []
     try:
-        circular = walk_ref_cycle(parser, target, edges, frames)
+        with _refuse_urls_above():
+            circular = walk_ref_cycle(parser, target, edges, frames)
     except (Error, NotImplementedError, OSError, ValueError):
         circular = True
     finally:

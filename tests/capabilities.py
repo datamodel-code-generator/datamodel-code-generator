@@ -40,6 +40,10 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
         "the test uses a POSIX facility: fork, signals, resource limits, file modes, dir_fd or named pipes",
     ),
     "symlinks": (("platform!=win32",), "Windows creates symlinks and hard links only with elevated privileges"),
+    "absolute-url-paths": (
+        ("platform!=win32",),
+        "the path of a URL is no absolute path on Windows, so no URL names a file above the folder of the input there",
+    ),
     "linux": (("platform==linux",), "RLIMIT_DATA caps the memory of a run on Linux only"),
     "type-statements": (("python>=3.12",), "type statements and type parameter syntax (PEP 695) need Python 3.12"),
     "lazy-imports": (("python>=3.15",), "lazy imports (PEP 810) need Python 3.15"),

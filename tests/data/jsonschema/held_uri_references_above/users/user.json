@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/directory/users/user.json",
+  "title": "User",
+  "type": "object",
+  "properties": {
+    "person": {
+      "$ref": "https://example.com/directory/person.json"
+    },
+    "billing": {
+      "$ref": "https://example.com/directory/person.json#/$defs/Address"
+    },
+    "team": {
+      "$ref": "https://example.com/directory/teams/team.json"
+    }
+  }
+}
