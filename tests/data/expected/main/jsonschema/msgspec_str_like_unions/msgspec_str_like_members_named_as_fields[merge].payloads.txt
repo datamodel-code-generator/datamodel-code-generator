@@ -1,0 +1,4 @@
+{"until": "2026-01-02T03:04:05Z", "price": "1.5", "fees": ["1.5"], "length": "P1D", "notice": "P2D"}: accepted
+{"until": "later", "reminder": null, "price": "free", "fees": ["from 1"], "length": 3, "extra": {"seats": 2}}: accepted
+{"until": 1}: rejected
+{"length": "a day"}: rejected

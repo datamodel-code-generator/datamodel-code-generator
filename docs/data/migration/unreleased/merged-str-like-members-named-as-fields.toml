@@ -1,0 +1,18 @@
+[[change]]
+id = "merged-str-like-members-named-as-fields"
+category = "crash-fix"
+title = "`--merge-msgspec-str-like-union-members` also merges a union whose class is imported under another name"
+summary = "In msgspec.Struct output, a field called like the date, time, `Decimal` or `UUID` class of its module makes the import take another name (`from datetime import datetime as datetime_aliased`). With `--merge-msgspec-str-like-union-members`, a union of that class and a string, such as `datetime_aliased | str`, stayed as it was, and msgspec refused to decode the model. It is now written as `str`, as without such a field. The same goes for a class that `--type-overrides` names for a definition (`{\"Notice\": \"datetime.timedelta\"}`). Only unions msgspec refuses change: a union that also holds `Any` stays, and so does one of such a class and a class of your own, also when yours is called `Decimal` or `UUID`. Beside `Any`, two such classes and a string are the exception: which of them the union still names can change, and msgspec decodes every value as before."
+refs = ["#7867"]
+kind = "default-output"
+action = "none"
+affects = { options = ["--merge-msgspec-str-like-union-members"], output_model_types = ["msgspec.Struct"] }
+before = "until: datetime_aliased | Until | UnsetType = UNSET"
+after = "until: str | UnsetType = UNSET"
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_str_like_unions/msgspec_str_like_members_named_as_fields[merge].payloads.txt",
+    "main/jsonschema/msgspec_str_like_unions/msgspec_str_like_members_named_as_fields[merge].py",
+    "main/jsonschema/msgspec_str_like_unions/msgspec_str_like_members_named_as_fields[released].payloads.txt",
+    "main/jsonschema/msgspec_str_like_unions/msgspec_str_like_members_named_as_fields[released].py",
+]

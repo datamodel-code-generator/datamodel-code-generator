@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Booking",
+  "type": "object",
+  "properties": {
+    "datetime": {"type": "string", "format": "date-time"},
+    "until": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "string", "maxLength": 5}]},
+    "reminder": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "string"}, {"type": "null"}]},
+    "Decimal": {"type": "string", "format": "decimal"},
+    "price": {"oneOf": [{"type": "string", "format": "decimal"}, {"type": "string", "maxLength": 4}]},
+    "fees": {
+      "type": "array",
+      "items": {"anyOf": [{"type": "string", "format": "decimal"}, {"type": "string", "pattern": "^from "}]}
+    },
+    "timedelta": {"type": "string", "format": "duration"},
+    "length": {"anyOf": [{"type": "string", "format": "duration"}, {"type": "integer"}]},
+    "notice": {"anyOf": [{"$ref": "#/$defs/Notice"}, {"type": "string", "maxLength": 8}]},
+    "extra": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "string", "maxLength": 5}, {}]},
+    "note": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "string"}, {"$ref": "#/$defs/Anything"}]}
+  },
+  "$defs": {
+    "Anything": {"anyOf": [{}, {"type": "null"}]},
+    "Notice": {"type": "object", "properties": {"days": {"type": "integer"}}},
+    "Stay": {
+      "type": "object",
+      "properties": {
+        "UUID": {"type": "string"},
+        "room": {"anyOf": [{"type": "string", "x-python-type": "uuid.UUID"}, {"type": "string", "maxLength": 3}]},
+        "guest": {"type": "string", "x-python-type": "uuid.UUID | str"},
+        "arrival": {"anyOf": [{"$ref": "#/$defs/Day"}, {"$ref": "#/$defs/Meal"}, {"type": "string", "format": "date-time"}]},
+        "departure": {
+          "anyOf": [{"$ref": "#/$defs/Day"}, {"$ref": "#/$defs/Meal"}, {"type": "string", "x-python-type": "uuid.UUID"}]
+        },
+        "stopover": {
+          "anyOf": [
+            {"$ref": "#/$defs/Day"}, {"$ref": "#/$defs/Meal"}, {"type": "string", "x-python-type": "Annotated[str, 1] | None"}
+          ]
+        }
+      }
+    },
+    "Day": {"type": "string", "enum": ["today", "tomorrow"]},
+    "Meal": {"type": "string", "enum": ["breakfast", "dinner"]}
+  }
+}

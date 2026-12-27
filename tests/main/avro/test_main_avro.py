@@ -817,7 +817,12 @@ def test_avro_decimal_defaults(
 ) -> None:
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     builtin = fixture == "decimal_defaults"
-    with localcontext() as context:
+    warned = (
+        pytest.warns(UserWarning, match=r"msgspec cannot decode the union DecimalDefaults\.string_first")
+        if builtin and output_model_type == DataModelType.MsgspecStruct
+        else nullcontext()
+    )
+    with localcontext() as context, warned:
         context.prec = 2
         context.capitals = 0
         context.traps[Inexact] = True
@@ -1035,35 +1040,41 @@ def test_avro_duration_defaults(
 ) -> None:
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     builtin = fixture == "duration_defaults"
-    if entrypoint == "cli":
-        run_main_case(
-            output_file,
-            input_path,
-            "avro",
-            [
-                "--target-python-version",
-                "3.10",
-                "--disable-timestamp",
-                "--output-model-type",
-                output_model_type.value,
-                *(["--formatters", "builtin"] if builtin else []),
-                *(["--deserialize-default-values", "decimal"] if deserialize else []),
-            ],
-            force_exec_validation=True,
-        )
-    else:
-        run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.Avro,
-            output_model_type=output_model_type,
-            target_python_version=PythonVersion.PY_310,
-            disable_timestamp=True,
-            **({"formatters": [Formatter.BUILTIN]} if builtin else {}),
-            deserialize_default_values=[DefaultValueType.Decimal] if deserialize else [],
-            use_annotated=output_model_type == DataModelType.MsgspecStruct,
-            field_constraints=output_model_type == DataModelType.MsgspecStruct,
-        )
+    warned = (
+        pytest.warns(UserWarning, match=r"msgspec cannot decode the union DurationDefaults\.string_first")
+        if builtin and output_model_type == DataModelType.MsgspecStruct
+        else nullcontext()
+    )
+    with warned:
+        if entrypoint == "cli":
+            run_main_case(
+                output_file,
+                input_path,
+                "avro",
+                [
+                    "--target-python-version",
+                    "3.10",
+                    "--disable-timestamp",
+                    "--output-model-type",
+                    output_model_type.value,
+                    *(["--formatters", "builtin"] if builtin else []),
+                    *(["--deserialize-default-values", "decimal"] if deserialize else []),
+                ],
+                force_exec_validation=True,
+            )
+        else:
+            run_generate_file_and_assert(
+                input_path=input_path,
+                output_path=output_file,
+                input_file_type=InputFileType.Avro,
+                output_model_type=output_model_type,
+                target_python_version=PythonVersion.PY_310,
+                disable_timestamp=True,
+                **({"formatters": [Formatter.BUILTIN]} if builtin else {}),
+                deserialize_default_values=[DefaultValueType.Decimal] if deserialize else [],
+                use_annotated=output_model_type == DataModelType.MsgspecStruct,
+                field_constraints=output_model_type == DataModelType.MsgspecStruct,
+            )
     if output_model_type == DataModelType.TypingTypedDict:
         return
     with _generated_model(output_file, f"generated_{fixture}_{backend}_{entrypoint}", "DurationDefaults") as model:
