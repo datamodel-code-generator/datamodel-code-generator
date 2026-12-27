@@ -1,0 +1,5 @@
+{"carrier": "b", "bill_to": {"street": "c"}}: accepted Shipment(label=None, carrier=Carrier(root='b'), ship_to=None, bill_to=Destination(street='c'))
+{"bill_to": {}}: rejected ValidationError
+"b": accepted Carrier(root='b')
+"a carrier of 24 letters.": rejected ValidationError
+1: rejected ValidationError

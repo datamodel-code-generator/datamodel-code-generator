@@ -1,0 +1,4 @@
+{"label": "a", "carrier": "b"}: accepted Shipment(label='a', carrier=Carrier(root='b'))
+"b": accepted Carrier(root='b')
+"a carrier of 24 letters.": rejected ValidationError
+1: rejected ValidationError

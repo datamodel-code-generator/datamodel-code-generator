@@ -1,0 +1,31 @@
+[[change]]
+id = "split-shared-roots-that-classes-inherit"
+category = "crash-fix"
+title = "A package of one file per model keeps the shared root models that its classes inherit"
+summary = "With `--module-split-mode single`, `--reuse-model --reuse-scope tree` and `--collapse-root-models`, one of two equal root models moves to the shared module. The other becomes a class that inherits it, or an alias of it in dataclass output and with `--use-type-alias` or `--use-root-model-type-alias`. The shared module lacked that root model, or was not written at all, where no field named it any more. The file of the class or alias then could not be imported, nor any module that imports it. The shared module has the root model now. With `--all-exports-scope` the packages export it too, which can end with a name collision error where a class they export has the same name; an entry of its own describes that. Only packages with a file that could not be imported change."
+refs = ["#8554"]
+kind = "default-output"
+action = "none"
+affects = { options = ["--module-split-mode"], output_model_types = ["pydantic_v2.BaseModel", "dataclasses.dataclass"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[base-model]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[beside-shared-object].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[beside-shared-object]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[dataclass]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[exports].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[exports]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[preset].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[preset]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[replaced-by-inner-model].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[replaced-by-inner-model]/",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[type-alias].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_scope_tree_keeps_inherited_roots[type-alias]/",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/split_shared_root_models.json", "tests/data/jsonschema/split_shared_object_and_root_models.json"]
+backends = ["pydantic_v2.BaseModel", "dataclasses.dataclass"]
+options = [["--module-split-mode", "single", "--reuse-model", "--reuse-scope", "tree", "--collapse-root-models"]]

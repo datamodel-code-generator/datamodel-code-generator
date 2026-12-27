@@ -20314,6 +20314,112 @@ def test_main_jsonschema_reuse_scope_tree_same_name_references(extra_args: list[
     )
 
 
+_SPLIT_CARRIER_PAYLOADS = ("carrier", "Carrier", ['"b"', '"a carrier of 24 letters."', "1"])
+_SPLIT_LABEL_PAYLOADS = [("shipment", "Shipment", ['{"label": "a", "carrier": "b"}']), _SPLIT_CARRIER_PAYLOADS]
+_SPLIT_ADDRESS_PAYLOADS = [
+    ("shipment", "Shipment", ['{"carrier": "b", "bill_to": {"street": "c"}}', '{"bill_to": {}}']),
+    _SPLIT_CARRIER_PAYLOADS,
+]
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "output_model_type", "decoded"),
+    [
+        *(
+            pytest.param(
+                "split_shared_root_models.json",
+                ("--module-split-mode", "single", *options),
+                output_model_type,
+                _SPLIT_LABEL_PAYLOADS,
+                id=case,
+            )
+            for case, output_model_type, options in (
+                ("base-model", "pydantic_v2.BaseModel", ()),
+                ("dataclass", "dataclasses.dataclass", ()),
+                ("type-alias", "pydantic_v2.BaseModel", ("--use-type-alias",)),
+                ("preset", "pydantic_v2.BaseModel", ("--preset", "standard-py311-20261225")),
+                ("exports", "pydantic_v2.BaseModel", ("--all-exports-scope", "recursive")),
+            )
+        ),
+        pytest.param(
+            "split_shared_object_and_root_models.json",
+            ("--module-split-mode", "single"),
+            "pydantic_v2.BaseModel",
+            _SPLIT_ADDRESS_PAYLOADS,
+            id="beside-shared-object",
+        ),
+        pytest.param(
+            "split_shared_object_and_root_models.json",
+            ("--module-split-mode", "single", "--collapse-root-models-name-strategy", "parent"),
+            "pydantic_v2.BaseModel",
+            _SPLIT_ADDRESS_PAYLOADS,
+            id="replaced-by-inner-model",
+        ),
+        pytest.param(
+            "split_shared_root_models.json",
+            ("--use-type-alias",),
+            "pydantic_v2.BaseModel",
+            [("", "Shipment", ['{"label": "a", "carrier": "b"}', '{"carrier": "a carrier of 24 letters."}'])],
+            id="unsplit-type-alias",
+        ),
+    ],
+)
+def test_main_jsonschema_reuse_scope_tree_keeps_inherited_roots(
+    output_dir: Path,
+    schema: str,
+    options: tuple[str, ...],
+    output_model_type: str,
+    decoded: list[tuple[str, str, list[str]]],
+) -> None:
+    """Write a shared root model that collapsing inlines into every field as long as a class inherits it (#8554).
+
+    With one file per model the shared module lost the root model, or was not written at all, and the module of the
+    class that inherits it could not be imported. A root model that its inner model replaces still leaves: the class
+    inherits the inner model by the same name. Without the split the shared module had the root model before.
+    """
+    _run_jsonschema(
+        output_dir,
+        schema,
+        "--output-model-type",
+        output_model_type,
+        "--reuse-model",
+        "--reuse-scope",
+        "tree",
+        "--collapse-root-models",
+        *options,
+        *_BUILTIN_NO_TS,
+        force_exec_validation=True,
+    )
+    assert_output(_decoded_package_verdicts(output_dir, output_model_type, decoded), name="payloads")
+
+
+def test_main_jsonschema_reuse_scope_tree_exported_name_of_inherited_root(
+    output_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """End with the name collision error where a package exports a class named as an inherited shared root (#8554).
+
+    ``billing.Reference`` inherits the shared ``Label`` and no field names either. Without the shared module only the
+    ``billing`` package could not be imported.
+    """
+    _run_jsonschema(
+        output_dir,
+        "split_shared_root_model_exported_name.json",
+        *_PYDANTIC_V2,
+        "--module-split-mode",
+        "single",
+        "--reuse-model",
+        "--reuse-scope",
+        "tree",
+        "--collapse-root-models",
+        "--all-exports-scope",
+        "children",
+        *_BUILTIN_NO_TS,
+        expected_exit=Exit.ERROR,
+        file_should_not_exist=output_dir / "__init__.py",
+    )
+    assert_output(capsys.readouterr().err, name="stderr")
+
+
 def test_main_jsonschema_reuse_model_same_name_references(output_dir: Path) -> None:
     _run_jsonschema(
         output_dir,

@@ -2910,9 +2910,21 @@ def unused_model_lists(
     """Yield each unused model with the module and the model list it leaves, and whether its module writes that list.
 
     A root model that collapsing replaced leaves the list of the module that writes it now. The list the module
-    structure recorded for another model may be an earlier one than the list its module writes.
+    structure recorded for another model may be an earlier one than the list its module writes. Collapsing finds the
+    users of a root model among the parsed models, which the empty subclass that reuse makes of an equal model is not
+    one of (``subclass_duplicate``). A root model that a written class inherits therefore stays in its list, unless an
+    inner model replaced it: the class then inherits the inner model, which took its name.
     """
+    if not state.unused_models:
+        return
     written_lists = {id(ctx.models) for ctx in state.contexts}
+    inherited = {
+        model_key_of(reference)
+        for ctx in state.contexts
+        for model in ctx.models
+        for base_class in model.base_classes
+        if (reference := base_class.reference) is not None
+    }
     replaced_root_modules = (
         {
             id(model): (ctx.module_key, ctx.models)
@@ -2924,5 +2936,8 @@ def unused_model_lists(
         else {}
     )
     for unused_model in state.unused_models:
-        module, models = replaced_root_modules.pop(id(unused_model), None) or state.model_to_module_models[unused_model]
+        replaced = replaced_root_modules.pop(id(unused_model), None)
+        module, models = replaced or state.model_to_module_models[unused_model]
+        if replaced is None and model_key_of(unused_model.reference) in inherited and unused_model in models:
+            continue
         yield unused_model, module, models, id(models) in written_lists
