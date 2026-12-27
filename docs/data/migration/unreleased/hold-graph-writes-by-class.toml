@@ -1,0 +1,10 @@
+[[change]]
+id = "hold-graph-writes-by-class"
+category = "harness"
+title = "Guard the writes of the model graph by class"
+summary = "The heki contract for writes of the model graph takes its classes whole instead of a list of attributes, so the stored report of the seeded violations words its targets anew and the stored output of the test it replaces is gone. The package writes the same output."
+refs = ["#8564"]
+covers = [
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[fact_writes].txt",
+    "build_heki_contracts_script/the_dict_key_check_finds_every_form_of_the_seeded_package.txt",
+]
