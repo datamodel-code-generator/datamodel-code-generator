@@ -22826,6 +22826,72 @@ def test_main_use_default_factory_for_optional_nested_models_with_dict(output_mo
         )
 
 
+@pytest.mark.parametrize("preset", ["standard-py311-20261222", "standard-py311-20261225"])
+@pytest.mark.parametrize(
+    "output_model",
+    [DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass],
+    ids=["base-model", "pydantic-dataclass"],
+)
+def test_main_nested_model_factories_beside_shared_list_items(
+    output_model: DataModelType, preset: str, output_dir: Path
+) -> None:
+    """A root model in the shared module that every field inlined takes its place in the factories' order (#8493)."""
+    _run_jsonschema(
+        output_dir,
+        "default_factory_shared_list_items.json",
+        "--output-model-type",
+        output_model.value,
+        "--preset",
+        preset,
+        "--reuse-model",
+        "--reuse-scope",
+        "tree",
+        "--use-default-factory-for-optional-nested-models",
+        *_NO_TS_BUILTIN,
+        force_exec_validation=True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("output_model", "options"),
+    [
+        pytest.param(DataModelType.PydanticV2BaseModel, [], id="base-model"),
+        pytest.param(DataModelType.PydanticV2BaseModel, ["--collapse-root-models"], id="base-model-collapse"),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel, ["--preset", "standard-py311-20261225"], id="base-model-preset"
+        ),
+        pytest.param(
+            DataModelType.PydanticV2Dataclass, ["--preset", "standard-py311-20261225"], id="pydantic-dataclass-preset"
+        ),
+        pytest.param(DataModelType.DataclassesDataclass, ["--collapse-root-models"], id="dataclass-collapse"),
+        pytest.param(DataModelType.MsgspecStruct, ["--collapse-root-models"], id="msgspec-collapse"),
+    ],
+)
+def test_main_nested_model_factories_of_shared_models(
+    output_model: DataModelType, options: list[str], output_dir: Path
+) -> None:
+    """Optional fields build the models of the shared module, which refer to each other, beside inlined root models.
+
+    Without ``--collapse-root-models`` no root model is inlined, and the package is as it was before #8493.
+    """
+    _run_jsonschema(
+        output_dir,
+        "default_factory_shared_models",
+        "--output-model-type",
+        output_model.value,
+        "--reuse-model",
+        "--reuse-scope",
+        "tree",
+        "--use-default-factory-for-optional-nested-models",
+        *options,
+        *_NO_TS_BUILTIN,
+        force_exec_validation=True,
+    )
+    with _generated_package_module(output_dir, "project") as project:
+        built = repr(project.Project())
+    assert_output(f"{built}\n", name="defaults")
+
+
 @pytest.mark.benchmark
 def test_main_field_name_shadows_class_name(output_file: Path) -> None:
     _run_jsonschema(output_file, "field_name_shadows_class_name.json", *_PYDANTIC_V2)

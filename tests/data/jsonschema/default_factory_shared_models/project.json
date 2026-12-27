@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project",
+  "type": "object",
+  "properties": {
+    "lead": {
+      "$ref": "#/$defs/Person"
+    },
+    "branch": {
+      "$ref": "#/$defs/Branch"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Label"
+      }
+    },
+    "labels_by_group": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Label"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/Group"
+        }
+      }
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "owner": {
+          "$ref": "#/$defs/Person"
+        }
+      }
+    },
+    "Label": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "Branch": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "main"
+    }
+  }
+}

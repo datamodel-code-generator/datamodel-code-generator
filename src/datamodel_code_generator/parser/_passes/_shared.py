@@ -2897,8 +2897,9 @@ class UnusedModelsHolder(Protocol):
 def run_unused_models(host: ReplacedRootsHost, run: UnusedModelsHolder) -> UnusedModels:
     """Return the models that the passes between the module loop and unused-model removal leave out.
 
-    They leave out exactly the models that removal takes out of a model list a module writes; one that removal leaves
-    written in a merged module (``unused_model_lists``) still takes the passes.
+    They leave out the models whose list a module writes; one that removal leaves written in a merged module
+    (``unused_model_lists``) still takes the passes. One that ``--reuse-scope tree`` moved out of its list into the
+    shared module misses them, although it stays written.
     """
     return UnusedModels(model for model, _, _, written in unused_model_lists(host, run) if written)
 

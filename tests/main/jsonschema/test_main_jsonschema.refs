@@ -9306,6 +9306,24 @@ pydantic_v2.dataclass	main/jsonschema/main_jsonschema/main_nested_model_cycle_fa
 [test_main_nested_model_default_factory_order_in_reference_cycles]
 schema-place	main/jsonschema/main_jsonschema/main_nested_model_default_factory_order_in_reference_cycles[schema-place].py
 written-defaults	main/jsonschema/main_jsonschema/main_nested_model_default_factory_order_in_reference_cycles[written-defaults].py
+[test_main_nested_model_factories_beside_shared_list_items]
+base-model-standard-py311-20261222	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261222]/
+base-model-standard-py311-20261225	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261225]/	= main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261222]/
+pydantic-dataclass-standard-py311-20261222	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261222]/
+pydantic-dataclass-standard-py311-20261225	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261225]/	= main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261222]/
+[test_main_nested_model_factories_of_shared_models]
+base-model	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model].defaults.txt
+base-model	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model]/
+base-model-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-collapse].defaults.txt	= main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model].defaults.txt
+base-model-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-collapse]/
+base-model-preset	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-preset].defaults.txt	= main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model].defaults.txt
+base-model-preset	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-preset]/
+dataclass-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[dataclass-collapse].defaults.txt
+dataclass-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[dataclass-collapse]/
+msgspec-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[msgspec-collapse].defaults.txt
+msgspec-collapse	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[msgspec-collapse]/
+pydantic-dataclass-preset	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[pydantic-dataclass-preset].defaults.txt
+pydantic-dataclass-preset	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[pydantic-dataclass-preset]/
 [test_main_nesting_within_recursion_limit]
 combined-10-270	main/jsonschema/main_jsonschema/main_nesting_within_recursion_limit[combined-10-270].py
 object-45-290	main/jsonschema/main_jsonschema/main_nesting_within_recursion_limit[object-45-290].py

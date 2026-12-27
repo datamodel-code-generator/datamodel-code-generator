@@ -1,0 +1,35 @@
+[[change]]
+id = "nested-factories-beside-inlined-shared-roots"
+category = "crash-fix"
+title = "Nested default factories work beside a shared root model that every field inlines"
+summary = "With `--reuse-model --reuse-scope tree` and `--use-default-factory-for-optional-nested-models`, generation stopped with a `KeyError` when `--collapse-root-models`, which the presets turn on, inlined a root model of the shared module into every field that named it, as for a schema with a list and a map of the same constrained string. It writes the package now. Only runs that stopped change."
+refs = ["#8493"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261222]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261225]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261222]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261225]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-collapse].defaults.txt",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-collapse]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-preset].defaults.txt",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model-preset]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[dataclass-collapse].defaults.txt",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[dataclass-collapse]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[msgspec-collapse].defaults.txt",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[msgspec-collapse]/",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[pydantic-dataclass-preset].defaults.txt",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[pydantic-dataclass-preset]/",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/default_factory_shared_models"]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = [["--reuse-model", "--reuse-scope", "tree", "--collapse-root-models", "--use-default-factory-for-optional-nested-models"]]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/default_factory_shared_list_items.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = [["--preset", "standard-py314-20261222", "--reuse-model", "--reuse-scope", "tree", "--use-default-factory-for-optional-nested-models"]]

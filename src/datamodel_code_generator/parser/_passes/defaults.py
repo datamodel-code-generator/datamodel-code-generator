@@ -40,6 +40,7 @@ from datamodel_code_generator.parser._passes._default_reading import (
 )
 from datamodel_code_generator.parser._passes._import_binding import ModuleImportTarget, import_references
 from datamodel_code_generator.parser._passes._shared import (
+    UnusedModels,
     _named_data_types,
     _unwrap_type_alias,
     has_import_override,
@@ -48,7 +49,7 @@ from datamodel_code_generator.parser._passes._shared import (
     register_runtime_expression,
     required_fields_a_default_lacks,
     resolve_default_value_descriptor,
-    run_unused_models,
+    unused_model_lists,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.parser._type_overrides import written_classes, written_members
@@ -593,7 +594,14 @@ def _names_no_new_module(named: Iterable[DataType], modules: set[str]) -> bool:
 
 
 def decide_nested_model_default_factories(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:
-    leaving = run_unused_models(parser, state)
+    """Decide the order and the reference cycles of the models that stay written after unused-model removal.
+
+    Removal takes an unused model out of the list the module structure recorded for it. One that ``--reuse-scope tree``
+    moved from there into the shared module stays written, so its factories and those that build it need its order.
+    """
+    leaving = UnusedModels(
+        model for model, _, models, written in unused_model_lists(parser, state) if written and model in models
+    )
     cast("RenderReady", RENDER_READY.get()).nested_factories = parser._nested_model_default_factory_decision(
         [leaving.written(ctx.models) for ctx in state.contexts],
         parser._recursion_facts["require_update"],
