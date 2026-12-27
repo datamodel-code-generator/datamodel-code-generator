@@ -44,7 +44,8 @@ targets-call-each-other = "allow"
 [[write-owners]]
 name = "host-private-write"
 targets = ["@host-private-attributes"]
-forbidden-writers = ["@host-concerns"]
+# the record of `--use-unique-items-as-set`, written on types of any class by the one function that owns its key
+forbidden-writers = [{ modules = ["@host-concerns"], exclude = ["datamodel_code_generator.parser._passes._keys.with_unique_items_set"] }]
 own-receiver = "allow"
 allowed-protocols = ["*Host"]
 fresh-objects = "allow"

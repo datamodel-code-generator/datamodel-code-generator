@@ -1,6 +1,6 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
 version = 8
-written-by = "0.37.0"
+written-by = "0.42.0"
 groups = [
   { name = "heki-0.34.0", reason = "recorded by the upgrade from heki 0.33.0 to 0.34.0" },
   { name = "heki-0.36.0", reason = "recorded by the upgrade from heki 0.34.0 to 0.36.0" },
@@ -14,7 +14,6 @@ entries = [
   { rule_code = "IMP201", path = "src/datamodel_code_generator/__main__.py", qualname = "_run_target", target = "datamodel_code_generator._target_cli.run_target", heuristic = 1, contracts = ["target-reverse-import"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_builtin_formatter.py", qualname = "_needs_pep695_type_alias_placeholders", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_builtin_formatter.py", qualname = "_try_apply_builtin_generated_formatter", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
-  { rule_code = "MUT206", path = "src/datamodel_code_generator/_client/codec_plan.py", qualname = "_Planner.discriminator", target = "source", heuristic = 1, contracts = ["built-model-shape-not-read-by-targets"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_debug.py", qualname = "enable_debug_message", target = "import-probes", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_debug.py", qualname = "snooper_to_methods.<locals>.inner", target = "*", heuristic = 1 },
   { rule_code = "IMP201", path = "src/datamodel_code_generator/_facade.py", qualname = "generate", target = "datamodel_code_generator._target_selection.generate_selected_target", heuristic = 1, contracts = ["target-reverse-import"] },
@@ -284,7 +283,7 @@ entries = [
   { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "freeze_field_render_plans", target = "datamodel_code_generator.model._render_plan.PlannedField._render_plan_text", count = 2, heuristic = 2, contracts = ["host-private-call"] },
   { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "freeze_field_render_plans", target = "datamodel_code_generator.model.base.DataModelFieldBase._build_frozen_render_plan", heuristic = 1, contracts = ["host-private-call"] },
   { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "_module_segment_renamed", target = "datamodel_code_generator.model.base.DataModel._treat_dot_as_module", heuristic = 1, contracts = ["host-private-read"] },
-  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "replace_duplicate_name_in_module", target = "_write_pre_render_nullability", heuristic = 1, contracts = ["host-private-call"] },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "replace_duplicate_name_in_module", target = "datamodel_code_generator.model.base.DataModel._write_pre_render_nullability", heuristic = 1, contracts = ["host-private-call"] },
   { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/type_aliases.py", qualname = "_flatten_union_members", target = "datamodel_code_generator.types.DataType._materialize_render_state", count = 2, heuristic = 2, contracts = ["host-private-call"] },
   { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/type_aliases.py", qualname = "_only_groups_members", target = "datamodel_code_generator.types.DataType._is_forward_reference", heuristic = 1, contracts = ["host-private-read"] },
   { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/type_aliases.py", qualname = "_only_groups_members", target = "datamodel_code_generator.types.DataType._is_forward_reference", heuristic = 1, contracts = ["host-private-call"] },
