@@ -1,0 +1,45 @@
+[[change]]
+id = "msgspec-limited-list-aliases-import"
+category = "crash-fix"
+title = "msgspec modules import where an alias narrows the list of an alias and the class of its items stands below"
+summary = "Generated msgspec.Struct modules failed at import with a NameError where two array schemas limit one list: `PageList` sets maxItems, and `ChildPages` names it with $ref and sets maxItems again. The alias of the second writes the list in place of the name of the first, and the class of the items could stand below it, as it does in a reference cycle. The name of the class is now a string there, which msgspec resolves. With `--disable-future-imports` this happened to such an alias in output for Python 3.10 and 3.11, and, in output up to Python 3.13, to a class field that writes the list with its own limit: a property that sets maxItems over the alias of a list, or, with `--collapse-root-models`, one whose nullable array does. Without the option it happened, for Python 3.10 and 3.11, to an alias of a class named `Any` and to aliases that name each other in a circle; msgspec still decodes no such circle, and the generator still warns about it. Modules that already imported keep their text, also one with a class named like a builtin, such as `Warning`, whose alias still names the builtin. One class name is an exception: with `--disable-future-imports`, in output for Python 3.10, the list around the string is `typing.List`, which takes the name of a schema class `List`. Its module imports now, but the class is written as `List1`, and each string with its name, in the list and in other fields, means `typing.List`, as it already did beside a property that is a list of that class. It decodes with `--no-use-standard-collections`, which names the class `ListModel`, and with `--use-generic-container-types`."
+refs = ["#8492"]
+kind = "default-output"
+action = "none"
+affects = { output_model_types = ["msgspec.Struct"] }
+before = "ChildPages: TypeAlias = Annotated[list[Page], Meta(max_length=3)]"
+after = "ChildPages: TypeAlias = Annotated[list[\"Page\"], Meta(max_length=3)]"
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_recursive_aliases/msgspec_recursive_alias_with_a_limit.payloads.txt",
+    "main/jsonschema/msgspec_recursive_aliases/msgspec_recursive_alias_with_a_limit.py",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class-beside-type-statements].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class-beside-type-statements].py",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class].py",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limited-across-modules].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limited-across-modules]/",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limited-named-any].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limited-named-any].py",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].py",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_limits_on_shared_lists.json",
+    "tests/data/openapi/msgspec_limited_child_list.yaml",
+    "tests/data/openapi/msgspec_limited_list_across_modules.yaml",
+]
+backends = ["msgspec.Struct"]
+options = [["--disable-future-imports"]]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_limited_list_of_a_model_named_any.json",
+    "tests/data/jsonschema/msgspec_limited_nested_lists.json",
+]
+backends = ["msgspec.Struct"]
+options = "*"

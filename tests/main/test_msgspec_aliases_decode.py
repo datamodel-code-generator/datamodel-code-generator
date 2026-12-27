@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.main.conftest import (
     BUILTIN_NO_TS_ARGS,
@@ -26,6 +27,9 @@ TAG = {"name": "a", "related": [{"name": "b"}]}
 BOOK = {"author": {"books": [{}]}, "series": [{}, {}]}
 NODE = {"name": "a", "children": [{"children": []}]}
 SHIFT = [{"name": "a", "team": [{}, {}]}, {}]
+PAGE = {"title": "a", "children": [{"links": [{"title": "b"}, "c", None]}], "featured": [{}]}
+COMMENT = {"text": "a", "replies": [{"text": "b", "replies": None}, {"text": "c"}]}
+MEMBER = {"name": "a", "reports": [{"name": "b"}, "lobby"]}
 
 CASES = {
     "msgspec_aliases_of_a_later_model": (
@@ -86,6 +90,29 @@ CASES = {
         ("", "Team", SHIFT, [{}]),
         ("", "Pair", SHIFT, [{}] * 3),
     ),
+    "msgspec_limits_on_shared_lists": (
+        ("", "Site", {"home": PAGE}, {"home": {"children": [PAGE] * 4}}),
+        ("", "Page", {"authors": [{"name": "a", "pages": [PAGE]}]}, {"authors": []}),
+        ("", "Page", PAGE, {"links": [PAGE, 1]}),
+        ("", "Page", {"notes": [PAGE, [{"text": "a"}]]}, {"notes": [[{"page": PAGE}]]}),
+        ("", "Person", {"name": "a", "pages": [PAGE] * 3}, {"name": "a", "pages": [{"featured": [PAGE] * 3}]}),
+    ),
+    "msgspec_limited_nullable_list": (
+        ("", "Post", {"pinned": COMMENT}, {"pinned": {"text": "a", "replies": [COMMENT] * 3}}),
+        ("", "Comment", COMMENT, {"text": "a", "replies": [{}]}),
+    ),
+    "msgspec_limited_list_of_a_model_named_any": (
+        ("", "Status", {"details": [{"causes": [{"typeUrl": "a"}]}]}, {"details": [{"causes": [1]}]}),
+        ("", "Any", {"causes": [{}, {}]}, {"causes": [{}] * 3}),
+    ),
+    "msgspec_limited_list_across_modules": (
+        ("team", "Member", MEMBER, {"reports": ["attic"]}),
+        ("team", "Member", {"reports": [MEMBER]}, {"reports": [MEMBER] * 3}),
+    ),
+    "msgspec_limited_lists_of_bound_names": (
+        ("", "Invoice", {"amounts": ["1.5"]}, {"amounts": [{"units": 1}]}),
+        ("", "Invoice", {"notices": []}, {"notices": [{"text": "a"}] * 3}),
+    ),
 }
 """The classes and aliases of the output of each input, by module, each with a valid and an invalid payload."""
 
@@ -110,6 +137,40 @@ CASES = {
         pytest.param(
             OPEN_API_DATA_PATH / "msgspec_working_alias_before_the_alias_it_narrows.yaml", [], id="kept-in-place"
         ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limits_on_shared_lists.json",
+            ["--disable-future-imports"],
+            id="limits-without-future-imports",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limits_on_shared_lists.json",
+            ["--disable-future-imports", "--keep-model-order", "--target-python-version", "3.11"],
+            id="limits-in-model-order",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limited_nullable_list.json",
+            ["--disable-future-imports", "--collapse-root-models", "--target-python-version", "3.11"],
+            id="limit-in-a-class",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limited_nullable_list.json",
+            ["--disable-future-imports", "--collapse-root-models", "--target-python-version", "3.12"],
+            id="limit-in-a-class-beside-type-statements",
+            marks=needs("type-statements"),
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limited_list_of_a_model_named_any.json", [], id="limited-named-any"
+        ),
+        pytest.param(
+            OPEN_API_DATA_PATH / "msgspec_limited_list_across_modules.yaml",
+            ["--disable-future-imports"],
+            id="limited-across-modules",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "msgspec_limited_lists_of_bound_names.json",
+            ["--disable-future-imports", "--additional-imports", "decimal.Decimal"],
+            id="limited-bound-names",
+        ),
     ],
 )
 def test_msgspec_aliases_decode(tmp_path: Path, input_file: Path, extra_args: list[str]) -> None:
@@ -121,6 +182,12 @@ def test_msgspec_aliases_decode(tmp_path: Path, input_file: Path, extra_args: li
     alias of a recursive schema (``Model``) decodes as its class does. An alias that already names no later model in its
     text (``Team``, written as the value of the later ``Pair``) keeps its place, and so do one of a class named
     ``Any``, which decodes null only while it quotes that name, and the aliases it names (``Items``).
+
+    An alias that narrows a list, or a class field that sets a limit of its own on it, writes the value of the list
+    in its place. Where the statement runs before the class of the items, in a module without the future import or an
+    alias kept in its place, the class is quoted there, and the Structs decode (#8492): the module failed to import.
+    Where an additional import or a builtin binds each such name by then (``Decimal``, ``Warning``), the module imports
+    and keeps its text.
     """
     cases = CASES[input_file.stem]
     package = tmp_path / "model"

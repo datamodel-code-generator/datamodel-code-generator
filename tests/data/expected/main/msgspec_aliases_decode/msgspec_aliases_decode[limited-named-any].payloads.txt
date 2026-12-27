@@ -1,0 +1,4 @@
+.Status valid: Status(code=UNSET, details=[Any(typeUrl=UNSET, causes=[Any(typeUrl='a', causes=UNSET)])])
+.Status invalid: rejected, Expected `object`, got `int` - at `$.details[0].causes[0]`
+.Any valid: Any(typeUrl=UNSET, causes=[Any(typeUrl=UNSET, causes=UNSET), Any(typeUrl=UNSET, causes=UNSET)])
+.Any invalid: rejected, Expected `array` of length <= 2 - at `$.causes`

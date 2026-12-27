@@ -601,6 +601,7 @@ Then, over every model:
 | `quote_root_types_beside_type_aliases` | quotes in place, as `update_type_aliases` does, the later models in the root type of a `RootModel` class of a run whose root models are type aliases, where a base of the class names the root type: known only once the configs are final |
 | `mark_set_item_models_hashable` | identity hash for set item models that keep no builtin hash (`model/_decisions/hashability.py`), the models of the value of a type alias a set names included |
 | `_finalize_structured_imports` | imports |
+| `quote_joined_alias_ends` (msgspec) | quotes, in a copy each field's hint writes, the later models in the end of an alias chain that the hint writes in place of the chain (`Annotated[list["Page"], Meta(max_length=10)]`), once the names of the types are final |
 | `decide_nested_model_default_factories`, `freeze_field_render_plans` | the nested models' default factories (row `legacy.L-NF`), one frozen render plan per field of the built-in output models (B2) |
 | model imports snapshot, unused-model removal | imports, module model lists |
 | `remove_unused`, `resolve_module_import_conflicts` (backend), `bind_module_field_names` (where a class takes a name its module imports; elsewhere `render_module_models` binds at L7) | module imports, field binding |
@@ -908,6 +909,7 @@ new pass gets a table entry; `python -m scripts.where <pass>` prints where it ru
 | RENDER_PREPARATION | `finalize_structured_imports` | global |
 | RENDER_PREPARATION | `finalize_sequence_interface` | global |
 | RENDER_PREPARATION | `order_constructor_fields_by_decided_nested_factories` | global |
+| RENDER_PREPARATION | `quote_joined_alias_ends` | global |
 | RENDER_PREPARATION | `freeze_field_render_plans` | global |
 | IMPORTS | `snapshot_model_imports` | global |
 | IMPORTS | `append_model_imports` | global |

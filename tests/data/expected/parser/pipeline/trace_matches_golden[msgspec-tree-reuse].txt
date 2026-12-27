@@ -71,6 +71,7 @@ build_default_values
 mark_set_item_models_hashable
 apply_decided_import_aliases
 finalize_structured_imports
+quote_joined_alias_ends
 freeze_field_render_plans
 snapshot_model_imports
 append_model_imports

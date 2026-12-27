@@ -1,0 +1,3 @@
+Layer {"filter": ["a"]}: type refused by msgspec
+Source {"url": "a"}: accepted
+Source {}: rejected

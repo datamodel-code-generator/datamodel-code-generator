@@ -9,8 +9,22 @@ kept-in-place	main/msgspec_aliases_decode/msgspec_aliases_decode[kept-in-place].
 kept-in-place	main/msgspec_aliases_decode/msgspec_aliases_decode[kept-in-place].py
 later-model	main/msgspec_aliases_decode/msgspec_aliases_decode[later-model].payloads.txt
 later-model	main/msgspec_aliases_decode/msgspec_aliases_decode[later-model].py
+limit-in-a-class	main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class].payloads.txt
+limit-in-a-class	main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class].py
+limit-in-a-class-beside-type-statements	main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class-beside-type-statements].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class].payloads.txt
+limit-in-a-class-beside-type-statements	main/msgspec_aliases_decode/msgspec_aliases_decode[limit-in-a-class-beside-type-statements].py
+limited-across-modules	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-across-modules].payloads.txt
+limited-across-modules	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-across-modules]/
+limited-bound-names	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-bound-names].payloads.txt
+limited-bound-names	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-bound-names].py
 limited-children	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-children].payloads.txt
 limited-children	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-children].py
+limited-named-any	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-named-any].payloads.txt
+limited-named-any	main/msgspec_aliases_decode/msgspec_aliases_decode[limited-named-any].py
+limits-in-model-order	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].payloads.txt
+limits-in-model-order	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].py
+limits-without-future-imports	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].payloads.txt	= main/msgspec_aliases_decode/msgspec_aliases_decode[limits-in-model-order].payloads.txt
+limits-without-future-imports	main/msgspec_aliases_decode/msgspec_aliases_decode[limits-without-future-imports].py
 module-cycle	main/msgspec_aliases_decode/msgspec_aliases_decode[module-cycle].payloads.txt
 module-cycle	main/msgspec_aliases_decode/msgspec_aliases_decode[module-cycle]/
 named-any	main/msgspec_aliases_decode/msgspec_aliases_decode[named-any].payloads.txt

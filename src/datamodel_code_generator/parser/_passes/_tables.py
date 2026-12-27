@@ -418,6 +418,11 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                     and self.order_constructor_fields_by_written_defaults
                 ),
             ),
+            PassSpec(
+                "quote_joined_alias_ends",
+                late(type_aliases.quote_joined_alias_ends),
+                when=lambda self, _: _read_by_msgspec(self.data_model_type),
+            ),
             PassSpec("freeze_field_render_plans", lambda _, s: render_prep.freeze_field_render_plans(s)),
         ),
         enters_phase=False,

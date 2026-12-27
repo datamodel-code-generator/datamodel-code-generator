@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice",
+  "type": "object",
+  "properties": {
+    "amounts": {
+      "$ref": "#/$defs/Amounts"
+    },
+    "notices": {
+      "$ref": "#/$defs/LatestWarnings"
+    }
+  },
+  "$defs": {
+    "Amounts": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/DecimalList"
+        }
+      ],
+      "maxItems": 2
+    },
+    "Decimal": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "integer"
+        },
+        "parts": {
+          "$ref": "#/$defs/Amounts"
+        }
+      }
+    },
+    "DecimalList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Decimal"
+      },
+      "maxItems": 100
+    },
+    "LatestWarnings": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/WarningList"
+        }
+      ],
+      "maxItems": 2
+    },
+    "Warning": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "causes": {
+          "$ref": "#/$defs/LatestWarnings"
+        }
+      }
+    },
+    "WarningList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Warning"
+      },
+      "maxItems": 100
+    }
+  }
+}

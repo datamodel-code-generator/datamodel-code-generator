@@ -1,0 +1,4 @@
+.Invoice valid: Invoice(amounts=[Decimal('1.5')], notices=UNSET)
+.Invoice invalid: rejected, Expected `decimal`, got `object` - at `$.amounts[0]`
+.Invoice valid: Invoice(amounts=UNSET, notices=[])
+.Invoice invalid: rejected, Expected `Warning`, got `dict` - at `$.notices[0]`
