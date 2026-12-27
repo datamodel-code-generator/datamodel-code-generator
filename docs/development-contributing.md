@@ -841,7 +841,8 @@ the graph classes whole, a new attribute, `__dict__` key or cached property too
 (and the model lists of the parser run state, `Parser.results` and
 `ModuleContext.models`), and only the store module and its writers may write
 them. Its `graph-unguarded` group names the bookkeeping that any function may
-write; add a name there only for a bookkeeping row. Each write is judged in
+write; add a name there only for a bookkeeping row. A new `cached_property` on
+a graph class fails `graph-getters`, whatever its name. Each write is judged in
 the function that makes it, whether a test reaches it or not; no run-time check
 of the test suite repeats it. Writes that bypassed the store when the contracts
 were written are recorded in `scripts/heki_baseline.toml` (see the heki
@@ -859,14 +860,13 @@ The methods that write the graph for the store operations that run them (the
 hooks such as `process_const` and `set_base_class`, and the reference mutators
 such as `replace_data_type` and `replace_reference`) and the bookkeeping of a
 reference (`Reference.children`, `loaded`, `source`) are listed in
-`scripts/heki_contracts/store.toml`. Each method gets a `call-owners`
-contract: only the store module, the method's own class and the callers the
-contract names may call it, and it may write only the attributes `hook-writes`
-names. A call of
-one from a parser pass is a `MUT204` finding (`MUT207` on a receiver whose class
-heki cannot tell, such as an unannotated parameter or a callback), and a read of
-`Reference.children` outside `reference.py`, `_graph_links.py` and the store a
-`MUT203` one.
+`scripts/heki_contracts/store.toml`. Each method gets a `call-owners` contract:
+only the store module, the method's own class and the callers the contract
+names may call it, and it may write only the attributes `hook-writes` names. A
+call of one from a parser pass is a `MUT204` finding (`MUT207` on a receiver
+whose class heki cannot tell, such as an unannotated parameter or a callback),
+and a read of `Reference.children` outside `reference.py`, `_graph_links.py`
+and the store a `MUT203` one.
 
 The local pre-commit hook `generation-store-usage` runs
 `scripts/check_generation_store_usage.py`, which checks the table itself: a new

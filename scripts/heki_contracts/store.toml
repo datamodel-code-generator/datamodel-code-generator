@@ -3,8 +3,10 @@
 # write the graph for an operation (`store-writers`) are the only writers, and the pipeline between the passes
 # writes no attribute of it. A write is judged in the scope that holds it.
 #
-# - `graph-writes`: every attribute, `__dict__` key and cached property of the graph classes, a new one too, but those
+# - `graph-writes`: every attribute and `__dict__` key of the graph classes, a new one too, but the bookkeeping
 #   `graph-unguarded` names.
+# - `graph-class-names`: the names a graph class sets once, for all its objects or to build one, and who sets them.
+# - `graph-getters`: a graph class has no cached property but those of `graph-cached-properties`.
 # - `hook-writes`: a method of `store-hooks` writes only the attributes named there.
 # - `store-op`, `graph-builder`: a store operation is called only in the store module, where `GraphBuilder` calls it for
 #   the passes, and only that module makes a `GraphBuilder`.
@@ -32,16 +34,15 @@ store-hooks = [
   "datamodel_code_generator.types.DataType.swap_with",
 ]
 store-writers = ["datamodel_code_generator.parser.generation", "@store-hooks"]
-# Any function may write these: the links and the loading state, which other contracts and `_graph_links.py` keep, what
-# the parser notes on an object it builds (each has a bookkeeping row in scripts/fact_tables.py, which holds no fact:
-# `test_graph_writes_hold_every_fact_row`), the two names set on a class when its module loads, and Python's and
-# Pydantic's own slots.
+# Any function may write these: the links and the loading state, which other contracts and `_graph_links.py` keep, and
+# what the parser notes on an object it builds. Each has a bookkeeping row in scripts/fact_tables.py, which holds no
+# fact (`test_graph_writes_hold_every_fact_row`).
 graph-unguarded = [
   { classes = "datamodel_code_generator.model.base.DataModel", attributes = ["_path_partner_model_key"] },
   { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
-    "PARSER_CONSTRUCTOR", "_deferred_inherited_class", "_deferred_inherited_field", "_deferred_inherited_type",
-    "_explicit_field_alias", "_field_origin", "_required_inherited_default_factory", "_required_inherited_init",
-    "_type_list_unique_items", "imports", "parent",
+    "_deferred_inherited_class", "_deferred_inherited_field", "_deferred_inherited_type", "_explicit_field_alias",
+    "_field_origin", "_required_inherited_default_factory", "_required_inherited_init", "_type_list_unique_items",
+    "parent",
   ] },
   { classes = "datamodel_code_generator.reference.Reference", attributes = [
     "_build_record", "_derived_from", "_fieldless_site", "_item_counts_site", "_name_request", "_ref_branch_schema",
@@ -51,12 +52,26 @@ graph-unguarded = [
     "_binary_content", "_class_keywords", "_enum_literal", "_json_number", "_subtype_ref", "_type_origin",
     "_unique_items", "_unique_items_set", "_untyped_value_name", "children", "parent",
   ] },
-  { classes = "*", attributes = ["__*__"] },
+]
+# No bookkeeping: `imports` gives the import lines of a field, `PARSER_CONSTRUCTOR` builds one, and an object that keeps
+# a value under either name hides the class's; the others are the slots of Python and Pydantic, `__dict__` with every
+# fact in it.
+graph-class-names = [
+  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = ["__module__"] },
+  { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
+    "PARSER_CONSTRUCTOR", "__dict__", "__pydantic_extra__", "__pydantic_fields_set__", "__pydantic_private__",
+    "imports",
+  ] },
+  { classes = "datamodel_code_generator.types.DataType", attributes = [
+    "__dict__", "__pydantic_extra__", "__pydantic_fields_set__", "__pydantic_private__",
+  ] },
 ]
 # The getter of a cached property writes it, so these stay out of the wildcard; `graph-writes` names them, so that no
 # other code writes them.
 graph-cached-properties = [
-  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = ["_exclude_unset_dump", "has_constraints"] },
+  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = [
+    "_exclude_unset_dump", "has_constraints",
+  ] },
   { classes = "datamodel_code_generator.model.base.DataModel", attributes = ["_uses_custom_root_template", "path"] },
   { classes = "datamodel_code_generator.model.base.TemplateBase", attributes = ["template", "template_file_path"] },
 ]
@@ -227,12 +242,43 @@ targets = [
     "datamodel_code_generator.model.enum.Member",
     "datamodel_code_generator.reference.Reference",
     "datamodel_code_generator.types.DataType",
-  ] }, attributes = "*", exclude = ["@graph-cached-properties", "@graph-unguarded"] },
+  ] }, attributes = "*", exclude = ["@graph-cached-properties", "@graph-class-names", "@graph-unguarded"] },
   "@graph-cached-properties",
   "datamodel_code_generator.parser.base.ModuleContext.models",
   "datamodel_code_generator.parser.base.Parser.results",
 ]
 allowed-writers = ["@store-writers"]
+
+# `_merge_untaken_constraints` and `__deepcopy__` write names they read at run time: the baseline records them for
+# `graph-writes`.
+[[write-owners]]
+name = "graph-class-names"
+targets = ["@graph-class-names"]
+allowed-writers = [
+  "datamodel_code_generator.model._constraints.<module>",
+  "datamodel_code_generator.model.base.DataModelFieldBase._merge_untaken_constraints",
+  "datamodel_code_generator.model.msgspec.import_extender",
+  "datamodel_code_generator.model.pydantic_v2.base_model.<module>",
+  "datamodel_code_generator.model.pydantic_v2.base_model._construct_parser_simple_field",
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.types.DataType.__deepcopy__",
+  "datamodel_code_generator.types._build_valid",
+]
+
+[[write-owners]]
+name = "graph-getters"
+targets = [
+  { classes = { subclasses-of = [
+    "datamodel_code_generator.model.base.ConstraintsBase",
+    "datamodel_code_generator.model.base.DataModelFieldBase",
+    "datamodel_code_generator.model.base.TemplateBase",
+    "datamodel_code_generator.model.base._RenderedDataModelField",
+    "datamodel_code_generator.model.enum.Member",
+    "datamodel_code_generator.reference.Reference",
+    "datamodel_code_generator.types.DataType",
+  ] }, attributes = "*", exclude = ["@graph-cached-properties"] },
+]
+forbidden-writers = [{ decorated-with = ["functools.cached_property"] }]
 
 [[write-owners]]
 name = "hook-writes"

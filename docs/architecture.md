@@ -1212,21 +1212,27 @@ kind rules (plan rows, rendered nullability, the schema-validator plan cache). T
 library (`scripts/_package_layers.py` classifies it as the `facts` leaf layer, whose import boundary in
 `scripts/heki_contracts/layers.toml` holds that), so the checkers can read it without importing the package.
 
-heki checks the writes: the `graph-writes` contract of `scripts/heki_contracts/store.toml` takes the model-graph classes
-whole, with every attribute, `__dict__` key and cached property they have or get, and the model lists of the parser run
-state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run for a store
-operation may write them, those methods only the attributes `hook-writes` names. Its `graph-unguarded` group leaves out
-bookkeeping; a test of `tests/test_build_heki_contracts_script.py` fails when it leaves out a name of another row. heki
-judges each write in the function that makes it (`attribution = "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
-or set mutator, also through an alias, a `__dict__` entry, and a `cached_property`, whose getter writes its own name
-into `__dict__` (the six of today are named); a write through an
-object or a name it cannot resolve is a finding of its own. Construction writes to the object being built are allowed. `scripts/heki_baseline.toml` records the writes that bypass the store today by
-path, function, rule and target, with a count each; it only shrinks, so a change that routes a write through the store
-removes its entry, and a new write outside the store fails. The methods a store operation runs to write the graph,
-and the bookkeeping of a reference, get contracts of their own in `store.toml` (`store-call`, `store-read`,
-`store-write`): only the store, the method's class and the callers its contract names may call such a method, which
-may write only the attributes `hook-writes` names, and only the store, `reference.py` and `_graph_links.py` may read or write the
-reverse edges and the loading state of a reference.
+heki checks the writes: the `graph-writes` contract of `scripts/heki_contracts/store.toml` takes the model-graph
+classes whole, with every attribute, `__dict__` key and cached property they have or get, and the model lists of the
+parser run state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run
+for a store operation may write them, those methods only the attributes `hook-writes` names. Its `graph-unguarded`
+group leaves out bookkeeping; a test of `tests/test_build_heki_contracts_script.py` fails when the contract leaves out
+a name of another row. Two kinds of names have a contract of their own. `graph-class-names` lets only the functions it
+lists write `imports` and `PARSER_CONSTRUCTOR`, which are set on a field class and which an object would hide, and the
+slots of Python and Pydantic (`__dict__` among them). `graph-getters` refuses a `cached_property` on a model-graph
+class but the six `graph-cached-properties` names, also under the name of a bookkeeping row. No contract can name the
+`__dict__` keys of the parser run state without its attributes, so a project check of the same test file reports a key
+no row names. heki judges each write in the function that makes it (`attribution = "lexical"`): an assignment, `del`,
+augmented assignment, `setattr` with a literal name, an item write or a list, dict or set mutator, also through an
+alias, a `__dict__` entry, and a `cached_property`, whose getter writes its own name into `__dict__`; a write through
+an object or a name it cannot resolve is a finding of its own. Construction writes to the object being built are
+allowed. `scripts/heki_baseline.toml` records the writes that bypass the store today by path, function, rule and
+target, with a count each; it only shrinks, so a change that routes a write through the store removes its entry, and a
+new write outside the store fails. The methods a store operation runs to write the graph, and the bookkeeping of a
+reference, get contracts of their own in `store.toml` (`store-call`, `store-read`, `store-write`): only the store, the
+method's class and the callers its contract names may call such a method, which may write only the attributes
+`hook-writes` names, and only the store, `reference.py` and `_graph_links.py` may read or write the reverse edges and
+the loading state of a reference.
 
 `scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) imports the table, reads
 the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
@@ -1237,13 +1243,14 @@ of `tests/test_build_heki_contracts_script.py`, which reads the writes `heki ins
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of
-the finality check (`tests/checks/finality.py`, `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`) watch the same
-attributes at run time, but only to learn which models a pass touched and, from a freeze point on, to judge a write
-where it is made: at the end of L1 `DataType`, `DataModelFieldBase` and `DataModel` get a `__setattr__` guard for the
-fact and presentation attributes of `ATTRIBUTE_FACTS`, the lists those attributes hold become guarded copies (shared
-where the originals were shared; they are not `list` exactly and outlive the parse, acting as plain lists afterwards),
-and each mutation method of the store (`GENERATION_STORE_MUTATION_METHODS`) runs in an operation scope, so that the
-lists it sets are guarded too. With the area off nothing is installed.
+the finality check (`tests/checks/finality.py`, `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`) watch the attributes
+with a row at run time (a new one without a row is heki's alone), but only to learn which models a pass touched and,
+from a freeze point on, to judge a write where it is made: at the end of L1 `DataType`, `DataModelFieldBase` and
+`DataModel` get a `__setattr__` guard for the fact and presentation attributes of `ATTRIBUTE_FACTS`, the lists those
+attributes hold become guarded copies (shared where the originals were shared; they are not `list` exactly and outlive
+the parse, acting as plain lists afterwards), and each mutation method of the store
+(`GENERATION_STORE_MUTATION_METHODS`) runs in an operation scope, so that the lists it sets are guarded too. With the
+area off nothing is installed.
 
 Current behaviour that a decision reading the index must allow for:
 
