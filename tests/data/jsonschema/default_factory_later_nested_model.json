@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case",
+  "type": "object",
+  "required": ["id"],
+  "properties": {"id": {"type": "string"}, "site": {"$ref": "#/$defs/Site"}},
+  "$defs": {"Site": {"type": "object", "properties": {"floors": {"type": "integer", "default": 3}}}}
+}

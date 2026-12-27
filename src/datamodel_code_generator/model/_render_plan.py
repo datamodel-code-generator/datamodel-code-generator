@@ -358,6 +358,16 @@ class CallPlan:
     why: Why
     callee: CallKind = "Field"
 
+    @property
+    def assigned_factory(self) -> object | None:
+        """The factory of a later class that the class body assigns as the default beside ``Annotated``, or None.
+
+        Python 3.14 evaluates the annotations as the class is created, with a placeholder for the later class, which a
+        lambda inside ``Annotated`` keeps.
+        """
+        factory = None if self.factory is None else self.factory.value
+        return factory if getattr(factory, "buildable", False) and getattr(factory, "builds_by_name", False) else None
+
     def written_items(self) -> Iterator[str]:
         arguments = (*self.kwargs, self.factory) if self.factory is not None else self.kwargs
         for argument in arguments:
@@ -390,7 +400,7 @@ class FieldRenderPlan:
     """What the class body writes for one field, with the reason of every item; text is written when it is read.
 
     ``has_default_factory_in_field`` is the template condition of the same name: the call writes the default factory
-    that the field's own facts give it (a Pydantic dataclass's factory for a mutable default does not count).
+    that the field's own facts give it (no ``assigned_factory``, no Pydantic dataclass's factory for a mutable default).
     ``symbol_imports`` are the imports the call needs; the type hint's imports come from its data type.
     A Pydantic dataclass field under ``--use-annotated`` whose call the dataclass must see has a ``plain`` annotation
     and writes ``call`` after it, its default moved into the call where the dataclass needs it.
@@ -479,11 +489,12 @@ class PlannedField(Protocol):
 class NestedFactoryMetadata:
     """What decides the default factory of an optional nested model, final when render preparation ends.
 
-    ``order`` gives each model (by ``id``) its module and its position there; ``recursive`` gives the models of each
-    reference cycle the models of that cycle, whose nested factories would build each other forever.
+    ``order`` gives each model (by ``id``) its module, its position there and whether Python defers its annotations;
+    ``recursive`` gives the models of each reference cycle the models of that cycle, whose nested factories would build
+    each other forever.
     """
 
-    order: Mapping[int, tuple[int, int]]
+    order: Mapping[int, tuple[int, int, bool]]
     recursive: Mapping[ModelKey, frozenset[ModelKey]]
 
 

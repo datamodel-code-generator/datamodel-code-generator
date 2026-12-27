@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": {"type": "string"},
+    "site": {"$ref": "#/$defs/Site", "description": "The site that opened the case."},
+    "assignee": {"$ref": "#/$defs/Employee"},
+    "team": {"$ref": "#/$defs/Team"},
+    "contact": {"$ref": "#/$defs/Contact"},
+    "escalation": {"$ref": "#/$defs/Escalation"},
+    "office": {"$ref": "#/$defs/Office"},
+    "room": {"$ref": "#/$defs/Room"},
+    "visit": {"$ref": "#/$defs/Visit"}
+  },
+  "$defs": {
+    "Site": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "floors": {"type": "integer", "default": 3},
+        "exits": {"type": "array", "items": {"$ref": "#/$defs/Address"}, "default": []}
+      }
+    },
+    "Visit": {
+      "type": "object",
+      "properties": {"stops": {"type": "array", "items": {"$ref": "#/$defs/Address"}, "minItems": 1, "default": []}}
+    },
+    "Employee": {"type": "object", "properties": {"email": {"type": "string"}}, "required": ["email"]},
+    "Team": {"type": "object", "properties": {"name": {"type": "string"}, "lead": {"$ref": "#/$defs/Employee"}}},
+    "Contact": {
+      "type": "object",
+      "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+      "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+    },
+    "Escalation": {"anyOf": [{"$ref": "#/$defs/Site"}, {"type": "null"}], "default": null},
+    "Office": {
+      "type": "object",
+      "properties": {"addresses": {"type": "array", "items": {"$ref": "#/$defs/Address"}, "default": [{"city": "Oslo"}]}}
+    },
+    "Address": {
+      "type": "object",
+      "properties": {"street": {"type": "string"}, "city": {"type": "string"}},
+      "required": ["street"]
+    },
+    "Room": {
+      "type": "object",
+      "properties": {"seats": {"type": "integer"}},
+      "additionalProperties": {"type": "string"}
+    }
+  }
+}

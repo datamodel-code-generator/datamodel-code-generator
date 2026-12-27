@@ -30,14 +30,12 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.types import DataType, type_expr_of
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterable, Sequence
+    from collections.abc import Iterable, Sequence
 
     from typing_extensions import Unpack
 
-    from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.model._render_plan import (
-        FieldRenderPlan,
         NestedFactoryMetadata,
         PlannedField,
         RenderReady,
@@ -45,7 +43,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
     from datamodel_code_generator.parser._passes._shared import UnusedModelsHolder
-    from datamodel_code_generator.parser._passes._state import _FinalizeState, _PreparedModule
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, _FinalizeState, _PreparedModule
     from datamodel_code_generator.types import DataTypeManager
 
 
@@ -96,7 +94,7 @@ class RenderPrepHost(
     def _nested_model_default_factory_decision(
         self,
         modules: Sequence[Sequence[DataModel]],
-        require_update: Collection[ModelKey],
+        config: Any,
     ) -> NestedFactoryMetadata:
         """Decide the declaration order and the reference cycles that the nested models' default factories read."""
 
@@ -133,12 +131,12 @@ def collect_all_models(state: _FinalizeState[Any]) -> None:
     state.all_models = _context_models(state.contexts)
 
 
-def freeze_field_render_plans(state: _FinalizeState[Any]) -> None:
+def freeze_field_render_plans(state: _FinalizeState[ModuleContextView]) -> None:
     """Freeze one render plan for every field of the models that render fields from plans (B2 follows).
 
     Each plan is built from the field's facts, final here, and kept with the expression of the field's type hint.
     Under row ``legacy.L-NF`` the plan reads the nested-factory decision, and a field whose factory it changes
-    keeps the plan without it for the import snapshot.
+    keeps the plan without it for the import snapshot, unless its module assigns a factory beside ``Annotated``.
     """
     ready = cast("RenderReady", RENDER_READY.get())
     for model in state.all_models:
@@ -152,8 +150,13 @@ def freeze_field_render_plans(state: _FinalizeState[Any]) -> None:
             if ready.nested_factories is not None:
                 import_text = field._render_plan_text(plan)
                 with ready.nested_factories_decided():
-                    decided = cast("FieldRenderPlan", field._build_frozen_render_plan())
+                    decided = field._build_frozen_render_plan() or plan
                     if field._render_plan_text(decided) != import_text:
                         import_plan = plan
                 plan = decided
             ready.freeze(field, plan, import_plan, type_expr_of(model_field.data_type))
+    for ctx in state.contexts if ready.nested_factories is not None else ():
+        plans = [(f, plan) for m in ctx.models for f in m.fields if (plan := ready.plan_of(f)) is not None]
+        if any(plan.call is not None and plan.call.assigned_factory is not None for _, plan in plans):
+            for field, plan in plans:
+                ready.freeze(cast("PlannedField", field), plan, None, type_expr_of(field.data_type))

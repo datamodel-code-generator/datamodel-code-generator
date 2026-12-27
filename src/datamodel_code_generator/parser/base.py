@@ -2698,14 +2698,14 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
     def _nested_model_default_factory_decision(
         self,
         modules: Sequence[Sequence[DataModel]],
-        require_update: Collection[ModelKey],
+        config: ParseConfig,
     ) -> NestedFactoryMetadata:
         """Decide the declaration order and the reference cycles that the nested models' default factories read.
 
         ``modules`` are the model lists the modules write, in order; a model's position is its index in its list.
         """
         recursive_keys_by_model: dict[ModelKey, frozenset[ModelKey]] = {}
-        if require_update:
+        if self._recursion_facts["require_update"]:
             snapshot = GraphSnapshot.NESTED_MODEL_DEFAULT_FACTORIES
             keyed = keyed_models((model for models in modules for model in models), snapshot.value)
             index = self.generation_store.index
@@ -2714,8 +2714,12 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 recursive_keys = frozenset(component)
                 recursive_keys_by_model.update(dict.fromkeys(recursive_keys, recursive_keys))
         order = {
-            id(model): (module_index, model_index)
+            id(model): (module_index, model_index, deferred)
             for module_index, models in enumerate(modules)
+            for deferred in (
+                self.target_python_version.has_native_deferred_annotations
+                and not self._writes_module_future_annotations(list(models), config),
+            )
             for model_index, model in enumerate(models)
         }
         return NestedFactoryMetadata(order, recursive_keys_by_model)

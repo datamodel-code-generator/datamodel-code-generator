@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deployment",
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "maxLength": 40},
+    "first-stage": {"$ref": "#/$defs/Stage", "description": "The stage a deployment starts with."},
+    "last_stage": {"$ref": "#/$defs/Stage"},
+    "retry": {"anyOf": [{"$ref": "#/$defs/Retry"}, {"type": "integer"}], "minimum": 1},
+    "trigger": {
+      "oneOf": [{"$ref": "#/$defs/Schedule"}, {"$ref": "#/$defs/Webhook"}],
+      "discriminator": {"propertyName": "kind"}
+    },
+    "notification": {
+      "oneOf": [{"$ref": "#/$defs/Email"}, {"$ref": "#/$defs/Chat"}],
+      "discriminator": {"propertyName": "kind"}
+    }
+  },
+  "$defs": {
+    "Stage": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/Step"}}
+      }
+    },
+    "Step": {
+      "type": "object",
+      "properties": {"run": {"type": "string"}, "stage": {"$ref": "#/$defs/Stage"}}
+    },
+    "Retry": {"type": "object", "properties": {"attempts": {"type": "integer", "minimum": 1, "default": 3}}},
+    "Schedule": {
+      "type": "object",
+      "properties": {"kind": {"const": "schedule", "default": "schedule"}, "cron": {"type": "string"}}
+    },
+    "Webhook": {
+      "type": "object",
+      "properties": {"kind": {"const": "webhook", "default": "webhook"}, "path": {"type": "string"}}
+    },
+    "Email": {
+      "type": "object",
+      "properties": {"kind": {"type": "string", "enum": ["email", "digest"]}, "address": {"type": "string"}},
+      "required": ["kind"]
+    },
+    "Chat": {
+      "type": "object",
+      "properties": {"kind": {"type": "string", "enum": ["chat"]}, "channel": {"type": "string"}},
+      "required": ["kind"]
+    }
+  }
+}

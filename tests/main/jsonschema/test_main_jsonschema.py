@@ -22892,6 +22892,201 @@ def test_main_nested_model_factories_of_shared_models(
     assert_output(f"{built}\n", name="defaults")
 
 
+@pytest.mark.parametrize(
+    ("output_model", "options"),
+    [
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--preset", "standard-py314-20261222"],
+            id="reference-cycle",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--preset", "standard-py314-20261225", "--keep-model-order"],
+            id="model-order",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--use-annotated", "--target-python-version", "3.14"],
+            id="py314",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--use-annotated", "--target-python-version", "3.15", "--keep-model-order"],
+            id="py315",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--use-annotated", "--target-python-version", "3.13", "--keep-model-order"],
+            id="py313",
+        ),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--preset", "standard-py314-20261225", "--keep-model-order", "--use-enum-values-in-discriminator"],
+            id="future-import",
+        ),
+        pytest.param(
+            DataModelType.PydanticV2Dataclass,
+            ["--preset", "standard-py314-20261225", "--keep-model-order"],
+            id="pydantic-dataclass",
+            marks=needs("native-deferred-annotations"),
+        ),
+    ],
+)
+def test_main_nested_model_factories_of_later_models(
+    output_model: DataModelType, options: list[str], output_file: Path
+) -> None:
+    """Optional fields build models that the module defines after the field's class.
+
+    Python 3.14 evaluates ``Annotated`` before those classes exist, so a ``BaseModel`` assigns the factory beside it
+    (#8510). A module for Python 3.13, a module with ``from __future__ import annotations`` and a dataclass are as they
+    were.
+    """
+    _run_jsonschema(
+        output_file,
+        "default_factory_later_nested_models.json",
+        "--output-model-type",
+        output_model.value,
+        "--use-default-factory-for-optional-nested-models",
+        *options,
+        *_NO_TS_BUILTIN,
+        force_exec_validation=True,
+    )
+    for valid_json, expected_repr in (
+        (
+            "{}",
+            (
+                "Deployment(name=None, first_stage=Stage(name=None, steps=None), "
+                "last_stage=Stage(name=None, steps=None), retry=Retry(attempts=3), "
+                "trigger=Schedule(kind='schedule', cron=None), notification=None)"
+            ),
+        ),
+        (
+            '{"first-stage": {"name": "build"}, "last_stage": null, "trigger": {"kind": "webhook", "path": "/deploy"}}',
+            (
+                "Deployment(name=None, first_stage=Stage(name='build', steps=None), last_stage=None, "
+                "retry=Retry(attempts=3), trigger=Webhook(kind='webhook', path='/deploy'), notification=None)"
+            ),
+        ),
+    ):
+        assert_generated_model_json_validation(
+            output_file,
+            "Deployment",
+            valid_json=valid_json,
+            invalid_json='{"trigger": {"kind": "manual"}}',
+            expected_error_type="union_tag_invalid",
+            expected_repr=expected_repr,
+        )
+
+
+@pytest.mark.parametrize(
+    ("input_name", "model", "options", "valid_json", "attribute", "value"),
+    [
+        pytest.param(
+            "default_factory_models_needing_arguments.json",
+            "Case",
+            [],
+            '{"id": "C-1"}',
+            ("site", "exits"),
+            [],
+            id="validated-defaults",
+        ),
+        pytest.param(
+            "default_factory_models_needing_arguments.json",
+            "Case",
+            ["--base-class", "explicit_alias_base.NamespaceBase"],
+            '{"id": "C-1"}',
+            ("site", "floors"),
+            3,
+            id="base-class",
+        ),
+        pytest.param(
+            "default_factory_models_needing_arguments.json",
+            "Case",
+            ["--generate-schema-validators"],
+            '{"id": "C-1"}',
+            ("team", "name"),
+            None,
+            id="schema-validators",
+        ),
+        pytest.param(
+            "default_factory_models_needing_arguments.json",
+            "Case",
+            ["--strip-default-none"],
+            '{"id": "C-1", "site": null, "assignee": null, "team": null, "contact": null, "room": null}',
+            ("site",),
+            None,
+            id="strip-default-none",
+        ),
+        pytest.param(
+            "default_factory_later_nested_models.json",
+            "Deployment",
+            ["--custom-template-dir", str(DATA_PATH / "templates_field_after_type")],
+            '{"name": "web", "retry": 2, "notification": null}',
+            ("trigger", "kind"),
+            "schedule",
+            id="field-text-template",
+        ),
+        pytest.param(
+            "default_factory_later_nested_model.json",
+            "Case",
+            ["--custom-template-dir", str(DATA_PATH / "templates_annotated_by_hand")],
+            '{"id": "C-1"}',
+            ("site", "floors"),
+            3,
+            id="annotated-template",
+        ),
+    ],
+)
+@needs("native-deferred-annotations")
+def test_main_nested_model_factories_kept_on_python_314(
+    monkeypatch: pytest.MonkeyPatch,
+    output_file: Path,
+    input_name: str,
+    model: str,
+    options: list[str],
+    valid_json: str,
+    attribute: tuple[str, ...],
+    value: object,
+) -> None:
+    """A factory whose class needs arguments, and the text a custom template writes after ``=``, stay as they were.
+
+    Such a class raises when it is called without them, so assigning its factory would refuse the documents that leave
+    the field out (#8510). ``Employee`` has a required field, ``Team`` builds an ``Employee``, ``Contact`` checks which
+    properties are given, ``Escalation`` loses its null default, the default of ``Office.addresses`` lacks a street and
+    ``Visit.stops`` is empty by default but needs an item. ``Site.exits`` may be empty, so ``Site`` is built. A template
+    that writes ``Annotated`` itself still finds it imported.
+    """
+    monkeypatch.syspath_prepend(str(DATA_PATH / "python"))
+    _run_jsonschema(
+        output_file,
+        input_name,
+        "--output-model-type",
+        DataModelType.PydanticV2BaseModel.value,
+        "--use-default-factory-for-optional-nested-models",
+        "--use-annotated",
+        "--target-python-version",
+        "3.14",
+        "--keep-model-order",
+        *options,
+        *_NO_TS_BUILTIN,
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        model,
+        valid_json=valid_json,
+        invalid_json="[]",
+        expected_error_type="model_type",
+        expected_attribute_path=attribute,
+        expected_attribute_value=value,
+    )
+
+
 @pytest.mark.benchmark
 def test_main_field_name_shadows_class_name(output_file: Path) -> None:
     _run_jsonschema(output_file, "field_name_shadows_class_name.json", *_PYDANTIC_V2)

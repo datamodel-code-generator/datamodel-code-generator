@@ -309,9 +309,7 @@ class DataModelField(DataModelFieldBase):
     @property
     def has_default_factory_in_field(self) -> bool:
         """Whether the field's call writes the default factory its own facts give it."""
-        if (plan := frozen_render_plan(self)) is not None:
-            return plan.has_default_factory_in_field
-        return self._get_effective_default_factory() is not None
+        return self._render_plan().has_default_factory_in_field
 
     @property
     @override
@@ -703,7 +701,7 @@ class DataModelField(DataModelFieldBase):
 
         Returns the factory of the nested model if the field type references a BaseModel, otherwise None.
         """
-        return _nested_model_factory(self, BaseModelBase)
+        return _nested_model_factory(self, BaseModelBase, assigns=self.use_annotated)
 
     @override
     def _has_default_for_nested_model_factory(self) -> bool:
@@ -741,9 +739,7 @@ class DataModelField(DataModelFieldBase):
         return None
 
     def _get_effective_default_factory(self) -> Any:
-        """Return the current effective factory without depending on a previous render."""
-        if self.is_class_var:
-            return None
+        """Return the effective factory of a field that is no class variable, without depending on a previous render."""
         configured = (
             Kwarg("default_factory", self.extras["default_factory"], _DECLARED_FACTORY, ("extra:default_factory",))
             if self.has_default_factory
@@ -969,7 +965,7 @@ class DataModelField(DataModelFieldBase):
         return self._field_render_plan(
             call,
             default,
-            has_default_factory_in_field=args.factory is not None,
+            has_default_factory_in_field=args.factory is not None and (call is None or call.assigned_factory is None),
             omitted=tuple(args.omitted),
             annotated_call=annotated_call,
         )
@@ -1020,7 +1016,7 @@ class DataModelField(DataModelFieldBase):
         arguments = sorted(
             keyword_argument(argument.name, represent_python_value(argument.value)) for argument in call.kwargs
         )
-        if call.factory is not None:
+        if call.factory is not None and call.assigned_factory is None:
             arguments = [f"default_factory={call.factory.value}", *arguments]
         match call.positional:
             case Positional(kind="required"):
@@ -1041,12 +1037,14 @@ class DataModelField(DataModelFieldBase):
         if (call := plan.call) is None:
             return _EMPTY_FIELD_TEXT
         arguments = self._call_arguments(call)
-        rendered = self._render_field_call(arguments)
+        rendered = self._render_field_call(arguments) if arguments else ""
         return _PydanticFieldRenderPlan(
             rendered=rendered,
             assignment=call_text("Field", (f"default={arguments[0]}", *arguments[1:]))
             if call.default_keyword
-            else rendered,
+            else rendered
+            if (assigned := call.assigned_factory) is None
+            else self._render_field_call((f"default_factory={assigned}", *arguments)),
             arguments=arguments,
             default_factory=None if call.factory is None else call.factory.value,
         )
@@ -1121,7 +1119,7 @@ class DataModelField(DataModelFieldBase):
         package can override that hook. A field known to write no call (``writes_no_call``) reads no plan. The calls'
         imports are those of the plan, with those of the ``annotated_call`` the hint writes on its type also where no
         call follows; a field class outside the package imports ``Field`` for its call. A default the class body writes
-        cast without a call (``_default_cast``) imports ``cast``.
+        cast without a call (``_default_cast``) imports ``cast``. A custom template may write ``Annotated`` itself.
         """
         render = _field_render(self)
         if (
@@ -1137,7 +1135,11 @@ class DataModelField(DataModelFieldBase):
         if not statement and annotated_call is None:
             hint = self._collect_field_imports(needs_annotated=False)
             return hint if _default_cast(self) is None else (*hint, _IMPORT_CAST)
-        hint = self._collect_field_imports(needs_annotated=statement and self.use_annotated and not self.is_class_var)
+        call = None if plan is None else plan.call
+        custom_template = (parent := self.parent) is not None and parent._uses_custom_root_template  # noqa: SLF001
+        alone = not custom_template and call is not None and not call.kwargs and call.assigned_factory is not None
+        needs_annotated = statement and self.use_annotated and not self.is_class_var and not alone
+        hint = self._collect_field_imports(needs_annotated=needs_annotated)
         return (*hint, *self._written_call_imports(plan, statement=statement))
 
     def _written_call_imports(self, plan: FieldRenderPlan | None, *, statement: bool) -> tuple[Import, ...]:

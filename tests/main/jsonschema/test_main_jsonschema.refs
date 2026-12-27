@@ -9311,6 +9311,21 @@ base-model-standard-py311-20261222	main/jsonschema/main_jsonschema/main_nested_m
 base-model-standard-py311-20261225	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261225]/	= main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[base-model-standard-py311-20261222]/
 pydantic-dataclass-standard-py311-20261222	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261222]/
 pydantic-dataclass-standard-py311-20261225	main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261225]/	= main/jsonschema/main_jsonschema/main_nested_model_factories_beside_shared_list_items[pydantic-dataclass-standard-py311-20261222]/
+[test_main_nested_model_factories_kept_on_python_314]
+annotated-template	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[annotated-template].py
+base-class	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[base-class].py
+field-text-template	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[field-text-template].py
+schema-validators	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[schema-validators].py
+strip-default-none	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[strip-default-none].py
+validated-defaults	main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[validated-defaults].py
+[test_main_nested_model_factories_of_later_models]
+future-import	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[future-import].py
+model-order	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[model-order].py
+py313	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[py313].py
+py314	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[py314].py
+py315	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[py315].py
+pydantic-dataclass	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[pydantic-dataclass].py
+reference-cycle	main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[reference-cycle].py
 [test_main_nested_model_factories_of_shared_models]
 base-model	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model].defaults.txt
 base-model	main/jsonschema/main_jsonschema/main_nested_model_factories_of_shared_models[base-model]/

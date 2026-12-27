@@ -1,0 +1,4 @@
+class {{ class_name }}({{ base_class }}):
+{%- for field in fields %}
+    {{ field.name }}: {% if field.field %}Annotated[{{ field.type_hint }}, {{ field.field }}]{% else %}{{ field.type_hint }}{% endif %}{% if not field.required and not field.has_default_factory_in_field %} = {{ field.represented_default }}{% endif %}
+{%- endfor %}

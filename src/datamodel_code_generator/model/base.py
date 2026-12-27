@@ -169,6 +169,7 @@ from datamodel_code_generator.types import (
     _hint_null,
     _hints_in_one_string,
     _uses_default_attr,
+    _value_members,
     chain_as_tuple,
     merge_normalized_constraint,
     strict_number_constraint,
@@ -1492,6 +1493,34 @@ def _nested_model_has_required_constructor_fields(source: DataModel) -> bool:
     )
 
 
+def _takes_empty_list(field: DataModelFieldBase) -> bool:
+    """Return whether Pydantic takes ``[]`` for ``field``: its own type has a list, and it writes no ``min_length``."""
+    call = _field_render(field).plan().call
+    return any(member.is_list for member in _value_members(field.data_type)) and (
+        call is None or all(argument.name != "min_length" for argument in call.kwargs)
+    )
+
+
+def _builds_without_arguments(source: DataModel) -> bool:
+    """Return whether calling the class of ``source`` without arguments builds it, by what the generator writes.
+
+    Each field has a factory whose class builds so, or a default Pydantic does not validate, or an empty list it takes,
+    and no schema validator checks the given properties. A custom base class, decorator or template is not read.
+    """
+    note_reads(models := linearize_data_models([source]))
+    return not any(
+        model.has_runtime_object_validation or getattr(model.schema_runtime_validation, "property_count", None)
+        for model in models
+    ) and all(
+        getattr(call.factory.value, "buildable", True)
+        if (call := _field_render(field).plan().call) is not None and call.factory is not None
+        else (not (field.required or field.strip_default_none) or _has_field_assignment(field))
+        and (not field.extras.get("validate_default") or (field.default == [] and _takes_empty_list(field)))
+        for _, field in _effective_field_owners(source, models[1:]).values()
+        if not (field.is_class_var or field.requires_immediate_forward_reference_resolution)
+    )
+
+
 def _written_name(data_type: DataType, reference: Reference) -> str:
     """Return the name the annotation of ``data_type`` writes for the type ``reference``: its alias, else short name."""
     return data_type.alias or reference.short_name
@@ -1623,11 +1652,13 @@ class _NestedModelFactory:
     """The default factory of an optional field holding a nested model: the model's class, or a lambda building it.
 
     Its text names the model as the module finally names it, so a plan that holds it keeps it across renames.
+    ``buildable`` tells that ``_builds_without_arguments`` holds, False where nobody asks.
     """
 
     data_type: DataType
     source: DataModel
     builds_by_name: bool
+    buildable: bool = False
 
     @override
     def __str__(self) -> str:
@@ -1637,8 +1668,8 @@ class _NestedModelFactory:
         return _default_factory_type_name(self.data_type)
 
 
-def _nested_factory_decision(model: DataModel) -> tuple[tuple[int, int] | None, Collection[ModelKey]]:
-    """Return the module and position of ``model`` and the models of its reference cycle, for its nested factories.
+def _nested_factory_decision(model: DataModel) -> tuple[tuple[int, int, bool] | None, Collection[ModelKey]]:
+    """Return the order of ``model`` and the models of its reference cycle, for its nested factories.
 
     While the parse freezes the render plans they come from the decision of render preparation; otherwise from what
     ``Parser`` published on the models, which is nothing before it publishes (row ``legacy.L-NF`` of
@@ -1872,11 +1903,14 @@ def _defers_nested_factory(field: DataModelFieldBase) -> bool:
     )
 
 
-def _nested_model_factory(field: DataModelFieldBase, model_cls: type[DataModel]) -> _NestedModelFactory | None:
+def _nested_model_factory(
+    field: DataModelFieldBase, model_cls: type[DataModel], *, assigns: bool = False
+) -> _NestedModelFactory | None:
     """Return the factory of the nested model an optional field holds, or None when it cannot have one.
 
     A nested model that leads back to the field's model, by the decided reference cycles or by its required
-    constructor fields being looked up already, has none: its factory would build the field's model again.
+    constructor fields being looked up already, has none: its factory would build the field's model again. ``assigns``
+    tells that the class body may assign the factory of a class that ``_builds_without_arguments``.
     """
     for data_type in () if _defers_nested_factory(field) else field.data_type.data_types or (field.data_type,):
         if data_type.is_dict:
@@ -1894,10 +1928,10 @@ def _nested_model_factory(field: DataModelFieldBase, model_cls: type[DataModel])
             if _is_hidden_by_earlier_field(field, source.class_name):
                 return _NestedModelFactory(data_type, source, builds_by_name=True)
             match (parent_order, _nested_factory_decision(source)[0]):
-                case ((parent_module, parent_index), (source_module, source_index)) if (
-                    parent_module == source_module and source_index >= parent_index
-                ):
-                    return _NestedModelFactory(data_type, source, builds_by_name=True)
+                case ((parent_module, parent_index, deferred), (source_module, source_index, _)):
+                    by_name = parent_module == source_module and source_index >= parent_index
+                    buildable = assigns and deferred and _builds_without_arguments(source)
+                    return _NestedModelFactory(data_type, source, by_name, buildable)
                 case _:
                     return _NestedModelFactory(data_type, source, builds_by_name=False)
     return None

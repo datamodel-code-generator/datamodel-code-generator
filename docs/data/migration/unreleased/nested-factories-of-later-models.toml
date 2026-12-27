@@ -1,0 +1,23 @@
+[[change]]
+id = "nested-factories-of-later-models"
+category = "default-fix"
+title = "Bug fix: on Python 3.14 a default factory builds a nested model that stands later in the module"
+summary = "In pydantic_v2.BaseModel output for Python 3.14 or later, `--use-default-factory-for-optional-nested-models` with `--use-annotated`, which the `standard-py314` presets turn on, wrote each default factory inside `Annotated`. Where the module defines the nested class after the class of the field, because the schema has a reference cycle or because of `--keep-model-order`, Python 3.14 runs that annotation before the nested class exists. The factory then built a placeholder instead of the model, or a builtin of the same name such as `Warning`: `Service().stage` was no `Stage`, and `model_dump()` raised a TypeError on the placeholder. The class body now assigns such a factory as the default of the field, and the alias, the description, the discriminator and the constraints stay inside `Annotated`. Payloads that are read today are still read, with one limit: the generator does not read your own base class, decorator or validator, so where one of them refuses a call without arguments, the model that has the field can no longer be created or read without a value for it, as already in output for Python 3.13. A default whose class needs values stays as it was, with the placeholder: calling that class without values raises, so a payload that leaves the field out would be refused. This is a class with a required field that has no default, for which `--base-class`, `--class-decorators` or a custom template lets the generator write a factory; a class that builds such a class for one of its own fields; a class with a default other than null for a field that holds other models, which Pydantic validates (`validate_default=True`), also where that default is valid, except an empty list for a field that is a list without a minimum length; with `--generate-schema-validators`, a class whose required groups, conditions, pattern properties or number of properties are checked; and with `--strip-default-none`, a class whose null default is left out. These keep their text too: a factory for a class that stands before the field's class or in another module, a module with `from __future__ import annotations`, modules for Python 3.13 or older, dataclasses and msgspec. What to do: regenerate once; until then a `--check` run in CI reports the file."
+refs = ["#8510"]
+decision = ["#8510"]
+kind = "default-output"
+action = "review"
+affects = { output_model_types = ["pydantic_v2.BaseModel"], options = ["--use-default-factory-for-optional-nested-models"] }
+before = "stage: Annotated[Stage | None, Field(default_factory=lambda: Stage())]"
+after = "stage: Stage | None = Field(default_factory=lambda: Stage())"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[annotated-template].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[base-class].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[schema-validators].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_kept_on_python_314[validated-defaults].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[model-order].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[py314].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[py315].py",
+    "main/jsonschema/main_jsonschema/main_nested_model_factories_of_later_models[reference-cycle].py",
+]
