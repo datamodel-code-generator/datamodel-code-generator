@@ -2855,6 +2855,28 @@ def test_apply_builtin_formatter_handles_simple_edge_cases(code: str, expected_c
     assert apply_builtin_formatter(code) == expected_code
 
 
+def _format_with_black_and_isort(
+    code: str,
+    *,
+    isort_config: isort.Config,
+    black_mode: black.FileMode,
+) -> str | None:
+    try:
+        return black.format_str(
+            isort.code(code, config=isort_config),
+            mode=black_mode,
+        )
+    except (black.InvalidInput, KeyError):
+        return None
+
+
+def test_format_with_black_and_isort_skips_unparseable_code(tmp_path: Path) -> None:
+    isort_config = isort.Config(settings_path=str(tmp_path))
+    black_mode = black.FileMode(line_length=88, string_normalization=False)
+    assert _format_with_black_and_isort("x=1", isort_config=isort_config, black_mode=black_mode) == "x = 1\n"
+    assert _format_with_black_and_isort("def (", isort_config=isort_config, black_mode=black_mode) is None
+
+
 @pytest.mark.parametrize("bucket", range(PARITY_BUCKETS))
 def test_apply_builtin_formatter_matches_black_isort_for_normalized_expected_files(bucket: int, tmp_path: Path) -> None:
     """Keep built-in formatting aligned with black + isort for generated model outputs.
@@ -2865,6 +2887,7 @@ def test_apply_builtin_formatter_matches_black_isort_for_normalized_expected_fil
     expected_path = Path(__file__).parent / "data" / "expected"
     isort_config = isort.Config(settings_path=str(tmp_path))
     black_mode = black.FileMode(line_length=88, string_normalization=False)
+    min_checked_files = 1000 // PARITY_BUCKETS
     checked_files = 0
     mismatches: list[str] = []
 
@@ -2874,22 +2897,18 @@ def test_apply_builtin_formatter_matches_black_isort_for_normalized_expected_fil
             continue
 
         code = path.read_text(encoding="utf-8")
-        try:
-            black_isort_code = black.format_str(
-                isort.code(code, config=isort_config),
-                mode=black_mode,
-            )
-        except (black.InvalidInput, KeyError):
+        builtin_code = apply_builtin_formatter(code)
+        if checked_files > min_checked_files and builtin_code == code:
             continue
 
-        if code != black_isort_code:
+        if code != _format_with_black_and_isort(code, isort_config=isort_config, black_mode=black_mode):
             continue
 
         checked_files += 1
-        if apply_builtin_formatter(code) != black_isort_code:
+        if builtin_code != code:
             mismatches.append(relative_path)  # pragma: no cover
 
-    assert checked_files > 1000 // PARITY_BUCKETS
+    assert checked_files > min_checked_files
     assert not mismatches
 
 

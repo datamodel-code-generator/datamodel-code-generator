@@ -18,7 +18,6 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from fnmatch import fnmatch
 from functools import cache, cached_property
 from importlib.util import find_spec
 from itertools import islice, starmap
@@ -764,13 +763,9 @@ class SlowTestOrdering:
         self.selection = selection
 
     def pytest_ignore_collect(self, collection_path: Path, config: pytest.Config) -> bool | None:
-        """Leave uncollected a test module that holds no test ``--os-selection`` keeps."""
-        if (
-            (selection := self.selection) is None
-            or not collection_path.is_relative_to(config.rootpath)
-            or collection_path.is_dir()
-            or not any(fnmatch(collection_path.name, pattern) for pattern in config.getini("python_files"))
-            or selection.may_hold(collection_path.relative_to(config.rootpath).as_posix())
+        """Leave uncollected a directory or test module that holds no test ``--os-selection`` keeps."""
+        if (selection := self.selection) is None or selection.allows_collect(
+            collection_path, config.getini("python_files")
         ):
             return None
         return True

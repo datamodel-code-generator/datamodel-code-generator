@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from . import cases as _cases
 from .cases import (
-    SCHEMA_CASES,
     discover_skips,
     discover_unaccounted_files,
 )
@@ -45,6 +47,9 @@ from .mutation import (
 )
 from .strategy import payload_strategy, source_schema_validator, validate_with_source_schema
 
+if TYPE_CHECKING:
+    from .cases import SCHEMA_CASES
+
 __all__ = [
     "BACKEND_ACCEPTANCE_EXCLUDED_CASES",
     "BACKEND_REJECTED_MUTATION_CONSTRAINTS",
@@ -84,3 +89,12 @@ __all__ = [
     "stated_pydantic_floor",
     "validate_with_source_schema",
 ]
+
+
+def __getattr__(name: str) -> list[SchemaCase]:
+    if name != "SCHEMA_CASES":
+        msg = f"module {__name__!r} has no attribute {name!r}"
+        raise AttributeError(msg)
+    cases = _cases.SCHEMA_CASES
+    globals()["SCHEMA_CASES"] = cases
+    return cases

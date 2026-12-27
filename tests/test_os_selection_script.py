@@ -156,3 +156,43 @@ def test_cover_keeps_a_test_of_each_platform_arc(tmp_path: Path) -> None:
     functions = {"src/datamodel_code_generator/tool.py": {"read"}}
     cover = os_selection.cover(os_selection.Selection.load(selection, tmp_path), tmp_path / ".coverage", functions)
     assert_output("\n".join(cover) + "\n")
+
+
+@pytest.mark.allow_direct_assert("Each path's collection verdict is checked against the selection rules.")
+def test_allows_collect_prunes_directories_without_selected_modules(tmp_path: Path) -> None:
+    _write(tmp_path, "tests/kept/test_kept.py", "def test_kept():\n    pass\n")
+    _write(tmp_path, "tests/by_path/only_by_path.py", "def test_by_path():\n    pass\n")
+    _write(tmp_path, "tests/orphans/test_gone.refs", "[test_gone]\n\tgone.txt\t@platform==win32\t= gone.txt\n")
+    _write(tmp_path, "tests/skipped/test_skipped.py", "def test_skipped():\n    pass\n")
+    _write(tmp_path, "tests/skipped/conftest.py", "VALUE = 1\n")
+    _write(tmp_path, "tests/data/test_fixture.py", "def test_fixture():\n    pass\n")
+    _write(tmp_path, "tests/.hidden/test_kept.py", "def test_hidden():\n    pass\n")
+    selection_path = _write(
+        tmp_path,
+        "tests/os_selection.toml",
+        """
+        [select]
+        facts = ["platform"]
+        modules = [
+          "tests/kept/test_*.py",
+          "tests/by_path/only_by_path.py",
+          "tests/data/test_*.py",
+          "tests/.hidden/test_*.py",
+        ]
+        """,
+    )
+    selection = os_selection.Selection.load(selection_path, tmp_path)
+    patterns = ("test_*.py", "tests/by_path/only_by_path.py")
+    assert selection.allows_collect(tmp_path, patterns)
+    assert selection.allows_collect(tmp_path / "tests", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "kept", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "kept" / "test_kept.py", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "by_path", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "by_path" / "only_by_path.py", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "orphans", patterns)
+    assert not selection.allows_collect(tmp_path / "tests" / "skipped", patterns)
+    assert not selection.allows_collect(tmp_path / "tests" / "skipped" / "test_skipped.py", patterns)
+    assert selection.allows_collect(tmp_path / "tests" / "skipped" / "conftest.py", patterns)
+    assert not selection.allows_collect(tmp_path / "tests" / "data", patterns)
+    assert not selection.allows_collect(tmp_path / "tests" / ".hidden", patterns)
+    assert selection.allows_collect(tmp_path.parent / "outside.py", patterns)

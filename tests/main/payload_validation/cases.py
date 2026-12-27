@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     CandidateFile = tuple[Path, Callable[[Path], Iterator["Candidate"]]]
+    SCHEMA_CASES: list[SchemaCase]
 
 
 def _load_mapping(path: Path) -> dict[str, Any]:
@@ -389,4 +390,10 @@ def discover_unaccounted_files(cases: list[SchemaCase]) -> list[str]:
     })
 
 
-SCHEMA_CASES = _discover_cases()
+def __getattr__(name: str) -> list[SchemaCase]:
+    if name != "SCHEMA_CASES":
+        msg = f"module {__name__!r} has no attribute {name!r}"
+        raise AttributeError(msg)
+    cases = _discover_cases()
+    globals()["SCHEMA_CASES"] = cases
+    return cases

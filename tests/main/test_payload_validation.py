@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import replace
@@ -32,6 +34,7 @@ from tests.main.conftest import (
 from tests.main.payload_validation.codegen import PayloadAdapterError, PayloadRuntime, generate_payload_runtime
 from tests.main.payload_validation.schema import _referenced_openapi_components, _schema_exclusion_reason
 
+from . import payload_validation
 from .payload_validation import (
     BACKEND_ACCEPTANCE_EXCLUDED_CASES,
     BACKEND_REJECTED_MUTATION_CONSTRAINTS,
@@ -65,6 +68,7 @@ from .payload_validation import (
     stated_pydantic_floor,
     validate_with_source_schema,
 )
+from .payload_validation import cases as payload_cases
 from .payload_validation import codegen as payload_codegen
 from .payload_validation.conformance import _msgspec_type_statement_exclusion_reason
 from .payload_validation.constants import (
@@ -995,6 +999,29 @@ def test_payload_inputs_env_names_the_inputs_a_change_reaches(
 def test_payload_inputs_env_rejects_a_path_that_names_no_file() -> None:
     with pytest.raises(ValueError, match=r"names no file at tests/data/jsonschema/missing\.json, tests/data$"):
         _reached_inputs_from_env(f"tests/data/jsonschema/missing.json{os.pathsep}tests/data")
+
+
+@pytest.mark.allow_direct_assert("Package import must stay lazy until SCHEMA_CASES is accessed.")
+def test_payload_validation_defers_case_discovery_until_schema_cases_is_read() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import tests.main.payload_validation as pv, tests.main.payload_validation.cases as pvc; "
+                "print('SCHEMA_CASES' in vars(pv), 'SCHEMA_CASES' in vars(pvc))"
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        cwd=Path(__file__).resolve().parents[2],
+        text=True,
+    )
+    assert result.stdout == "False False\n"
+    unknown = "UNKNOWN_ATTR"
+    for module in (payload_validation, payload_cases):
+        with pytest.raises(AttributeError, match="has no attribute 'UNKNOWN_ATTR'"):
+            getattr(module, unknown)
 
 
 @pytest.mark.allow_direct_assert("The selected case ids are compared with the cases of the named inputs.")
