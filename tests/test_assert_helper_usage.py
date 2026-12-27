@@ -1083,6 +1083,12 @@ def _collect_findings(tests_root: Path, exempt_files: Iterable[Path]) -> list[Fi
     return findings
 
 
+@cache
+def _repository_findings(exempt_files: frozenset[Path]) -> tuple[Finding, ...]:
+    """Return the findings of this repository's tests, scanned once for the tests that read them."""
+    return tuple(_collect_findings(TESTS_ROOT, exempt_files))
+
+
 def _expected_read_findings(tests_root: Path) -> list[Finding]:
     """Return the reads, copies and listings of stored expected files by path, outside the ledger.
 
@@ -1186,24 +1192,26 @@ def _format_findings(findings: Iterable[Finding]) -> str:
     )
 
 
-def _guard_failure(tests_root: Path, exempt_files: Iterable[Path]) -> str | None:
-    if not (findings := _unlisted_findings(_collect_findings(tests_root, exempt_files), _allowlist_entries())):
+def _guard_failure(found: Iterable[Finding]) -> str | None:
+    if not (findings := _unlisted_findings(found, _allowlist_entries())):
         return None
     return f"{_format_findings(findings)}\n\n{FROZEN_ALLOWLIST_POLICY_MESSAGE}"
 
 
+@pytest.mark.xdist_group("repository-findings")
 def test_modules_use_shared_assertion_helpers(pytestconfig: pytest.Config) -> None:
     """Tests and helpers assert through shared helpers, reach generation publicly, and mock only abnormal paths.
 
     Test logic stays out of tests/data, and platform text expectations list generated files without holding them.
     """
-    if (failure := _guard_failure(TESTS_ROOT, _configured_exempt_files(pytestconfig))) is None:
+    if (failure := _guard_failure(_repository_findings(_configured_exempt_files(pytestconfig)))) is None:
         return
     pytest.fail(failure, pytrace=False)  # pragma: no cover
 
 
+@pytest.mark.xdist_group("repository-findings")
 def test_allowlists_stay_exact(pytestconfig: pytest.Config) -> None:
-    findings = _collect_findings(TESTS_ROOT, _configured_exempt_files(pytestconfig))
+    findings = _repository_findings(_configured_exempt_files(pytestconfig))
     misordered = _malformed_groups()
     stale = _stale_entries(findings, _allowlist_entries())
     if not misordered and not stale:
@@ -2512,7 +2520,7 @@ def test_guard_failure_groups_findings_by_rule(tmp_path: Path) -> None:
         "from datamodel_code_generator import _source\n\nassert True\nassert False\n", encoding="utf-8"
     )
 
-    assert _guard_failure(tmp_path, ()) == "\n".join((
+    assert _guard_failure(_collect_findings(tmp_path, ())) == "\n".join((
         f"[private-import] {RULE_FAILURE_MESSAGES[PRIVATE_IMPORT]}",
         "  tests/test_rules.py:1 (<module>): datamodel_code_generator._source",
         "",
@@ -2527,7 +2535,7 @@ def test_guard_failure_groups_findings_by_rule(tmp_path: Path) -> None:
 def test_guard_failure_passes_clean_modules(tmp_path: Path) -> None:
     (tmp_path / "test_clean.py").write_text("def test_clean():\n    pass\n", encoding="utf-8")
 
-    assert _guard_failure(tmp_path, ()) is None
+    assert _guard_failure(_collect_findings(tmp_path, ())) is None
 
 
 def test_allowlist_entries_match_by_file_module_or_scope() -> None:
