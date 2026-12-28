@@ -1,0 +1,13 @@
+[[change]]
+id = "httpx2-2-18-2-content-codings"
+category = "experimental"
+title = "Generated clients follow httpx2 2.18.2 on compressed responses"
+summary = "The generated client is unchanged. With httpx2 2.18.2, a response made of several gzip members is read whole, where older httpx2 gave only the first one. A gzip response cut short and a gzip or deflate response with other data after its end now raise DecodeError with the reason malformed_coding, where older httpx2 gave the part it could read. An error response cut short keeps its status and holds its body as bytes."
+refs = ["#8571"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_runtime/client_runtime[codings].txt",
+]
