@@ -1,0 +1,30 @@
+"""Classes that derive from a graph class by another name, or from a class of the same name elsewhere."""
+
+import typing
+
+from pydantic import BaseModel
+
+from datamodel_code_generator.model.base import DataModel as Base
+
+
+class Child(Base):
+    extra: int
+
+
+class External(BaseModel):
+    ignored: int
+
+
+class Other(typing.NamedTuple):
+    value: int
+
+
+class Derived(Base):
+    shadowed: int
+
+    def method(self) -> None:
+        from pydantic import BaseModel as Base
+
+
+def note(child: Child) -> None:
+    child.noted = 1

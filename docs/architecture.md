@@ -1234,12 +1234,10 @@ method's class and the callers its contract names may call such a method, which 
 `hook-writes` names, and only the store, `reference.py` and `_graph_links.py` may read or write the reverse edges and
 the loading state of a reference.
 
-`scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) imports the table, reads
-the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
-it fails when a row's kind, facts, freeze point or store operations contradict each other, when a model-graph class
-declares or sets an attribute (in any method) without a row, which the finality check would then not watch. A module the
-source model cannot read is a problem of its own. A row whose attribute or key no class declares fails a project check
-of `tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists.
+Project checks of `tests/test_build_heki_contracts_script.py`, which read the writes `heki inspect --project` lists, hold
+the table itself: they fail for an attribute a model-graph class declares or any code sets on one without a row, which
+the finality check would then not watch, for a row whose attribute or key no class declares, and for a second row of one
+attribute. A row whose kind and facts contradict each other is refused when `scripts/fact_tables.py` builds it.
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of

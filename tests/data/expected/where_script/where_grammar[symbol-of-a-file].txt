@@ -23,6 +23,7 @@ symbol types.py:DataType.type_hint
     src/datamodel_code_generator/parser/_object_maps.py x3
     ... 11 more (--all)
   rows: none name it; the page lists no home for it (docs/architecture.md "One home per decision")
-  tests (2):
+  tests (3):
     mirror: tests/test_types.py
+    row parser-store-usage: tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row, tests/test_build_heki_contracts_scri...
     other rows (by changed lines): legacy-rows, pattern-writing, src-architecture-boundaries, src-public-api, src-schema-docs, src-generation-observation, sr...

@@ -7,6 +7,7 @@ symbol DataType._is_bare_none
     src/datamodel_code_generator/types.py x1
   rows that list it as not routed (1):
     site: whether a member of a union is the None it adds: the type None without members of its own [Placement Guide] (home `types.py:_is_plain_none`)
-  tests (2):
+  tests (3):
     mirror: tests/test_types.py
+    row parser-store-usage: tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row, tests/test_build_heki_contracts_scri...
     other rows (by changed lines): legacy-rows, pattern-writing, src-architecture-boundaries, src-public-api, src-schema-docs, src-generation-observation, sr...

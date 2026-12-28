@@ -1164,7 +1164,6 @@ FROZEN_EXEMPT_FILES = frozenset({
     Path("model/test_dataclass.py"),
     Path("parser/test_base.py"),
     Path("parser/test_generation.py"),
-    Path("parser/test_generation_store_usage.py"),
     Path("parser/test_graphql.py"),
     Path("parser/test_jsonschema.py"),
     Path("parser/test_openapi.py"),

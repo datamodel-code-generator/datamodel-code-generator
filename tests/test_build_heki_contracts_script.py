@@ -38,7 +38,6 @@ import tomllib
 from scripts import _package_classes as package_classes
 from scripts import check_ratchets
 from scripts._decision_home_reads import default_repo, held_parse_methods
-from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
 from scripts.decision_homes import BUILDER_HOMES, Mark
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
@@ -56,7 +55,7 @@ from tests.conftest import assert_output
 from tests.test_check_ratchets_script import _repository, _stable
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
 
     from scripts._source_model import SourceModule
 
@@ -1252,6 +1251,10 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
 
 
 STORE = HAND_WRITTEN / "store.toml"
+PARSER_STATE_OWNERS = frozenset({"ModuleContext", "Parser"})
+"""Owners whose fact rows describe parser run state, not the model graph."""
+GRAPH_ROOTS = frozenset({"DataModel", "DataModelFieldBase", "DataType", "Reference"})
+"""The classes of the model graph, with every class deriving from one."""
 STORE_RUN_STATE = frozenset({"ModuleContext.models", "Parser.results"})
 """The rows of the parser run state that store operations write."""
 
@@ -1260,6 +1263,13 @@ def _store_table(kind: str, name: str) -> dict[str, list]:
     """Return the contract ``name`` of ``scripts/heki_contracts/store.toml``."""
     (table,) = [table for table in tomllib.loads(STORE.read_text(encoding="utf-8"))[kind] if table["name"] == name]
     return table
+
+
+def _row_attribute(repo: Repo, row: AttributeFact) -> str:
+    """Return the attribute a class declares for a row: the dict of a ``name["key"]`` row, else the attribute."""
+    if row.access is Access.ITEM:
+        return package_classes.container(row)
+    return package_classes.attribute_name(repo, row.attribute, row.access)
 
 
 class _Members(TypedDict):
@@ -1340,11 +1350,7 @@ def test_render_facts_name_the_render_rows_of_the_fact_tables() -> None:
         f"{row.owner}.{name}"
         for row in ATTRIBUTE_FACTS
         if holds_render_facts(row) and row.owner not in PARSER_STATE_OWNERS
-        for name in [
-            package_classes.container(row)
-            if row.access is Access.ITEM
-            else package_classes.attribute_name(repo, row.attribute, row.access)
-        ]
+        for name in [_row_attribute(repo, row)]
     }
     named = set(tomllib.loads(DECISIONS.read_text(encoding="utf-8"))["groups"]["render-facts"]["entries"])
 
@@ -1802,11 +1808,7 @@ def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
         by_name.setdefault(name.rpartition(".")[2], []).append(name)
     found = []
     for row in rows:
-        attribute = (
-            package_classes.container(row)
-            if row.access is Access.ITEM
-            else package_classes.attribute_name(repo, row.attribute, row.access)
-        )
+        attribute = _row_attribute(repo, row)
         holders = [
             name for name in classes.bases if any(classes.derives(name, owner) for owner in by_name.get(row.owner, []))
         ]
@@ -1833,6 +1835,113 @@ def test_the_inherited_row_check_finds_the_row_of_the_seeded_package(tmp_path: P
     _seeded("keys", tmp_path)
 
     assert_output("".join(f"{row}\n" for row in inherited_rows(tmp_path, SEEDED_KEY_ROWS)))
+
+
+def attributes_without_row(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
+    """Return the attributes, as ``<class>.<attribute>``, that a class of the model graph has and no row names.
+
+    A class has the attributes its body annotates, but class variables, and those the code sets on a value of it, as
+    ``heki inspect --project`` lists the writes. The row may name any class it derives from. The names of
+    ``graph-class-names`` of ``store.toml`` hold for all objects of a class and need none.
+    """
+    repo = Repo(root, Page([], [], [], []))
+    classes = package_classes.Classes(repo)
+    named = {(row.owner, _row_attribute(repo, row)) for row in rows}
+    groups = tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]
+    class_names = {name for _, name in _named(groups["graph-class-names"])}
+    found = {
+        (name, binding.name)
+        for name, (model, scope) in classes._scopes.items()
+        for hint in model.annotations
+        if hint.target is not None
+        and (binding := model.binding_at(hint.target)) is not None
+        and binding.scope is scope
+        and "ClassVar" not in ast.unparse(hint.node)
+    } | {
+        (write["class"], write["attr"])
+        for scope in _inspect(root)
+        for write in scope["writes"]["attrs"]
+        if write["direct"] and write["kind"] in {"direct_attr", "set_attr"} and write["attr"] not in class_names
+    }
+    owners = {name: {base.rpartition(".")[2] for base in classes.lineage(name)} for name in classes.bases}
+    return sorted(
+        f"{name.rpartition('.')[2]}.{attribute}"
+        for name, attribute in found
+        if owners.get(name, set()) & GRAPH_ROOTS and not {(owner, attribute) for owner in owners[name]} & named
+    )
+
+
+@needs("heki")
+def test_the_missing_row_check_finds_the_attributes_of_the_seeded_package(tmp_path: Path) -> None:
+    """`attributes_without_row` finds each way the seeded package ``attributes`` gives a graph class an attribute.
+
+    ``covered`` has a row for one of its entries; ``key`` is a ``__dict__`` key, which ``graph-writes`` judges.
+    """
+    row = AttributeFact("DataModel", 'covered["key"]', FactKind.FACT, (Fact.FIELD_TYPES,), access=Access.ITEM)
+    _seeded("attributes", tmp_path)
+
+    assert_output("".join(f"{attribute}\n" for attribute in attributes_without_row(tmp_path, [row])))
+
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("an attribute without a row must fail the test, not be stored as an expected output")
+def test_each_attribute_of_the_model_graph_has_a_row() -> None:
+    """The finality check of the test suite watches only the attributes the rows name."""
+    assert attributes_without_row(ROOT, ATTRIBUTE_FACTS) == [], "add its row to scripts/fact_tables.py"
+
+
+@pytest.mark.allow_direct_assert("a second row of one attribute must fail the test, not be stored as an output")
+def test_each_attribute_has_one_row() -> None:
+    rows = Counter((row.owner, row.attribute) for row in ATTRIBUTE_FACTS)
+    assert [name for name, count in rows.items() if count > 1] == [], "leave one row in scripts/fact_tables.py"
+
+
+def _refusal(build: Callable[[], object]) -> str:
+    """Return the message of the error a build raises, or say it built."""
+    try:
+        build()
+    except ValueError as error:
+        return str(error)
+    return "built"
+
+
+def test_attribute_fact_rows_refuse_contradictions() -> None:
+    row = functools.partial(AttributeFact, "DataType", "type", FactKind.FACT, (Fact.FIELD_TYPES,))
+    builds = {
+        "bookkeeping-facts": functools.partial(
+            AttributeFact, "DataType", "parent", FactKind.BOOKKEEPING, (Fact.FIELD_TYPES,)
+        ),
+        "fact-without-fact": functools.partial(AttributeFact, "DataType", "type", FactKind.FACT, (RenderFact.QUOTING,)),
+        "fact-without-facts": functools.partial(AttributeFact, "DataType", "type", FactKind.FACT, ()),
+        "presentation-with-fact": functools.partial(
+            AttributeFact, "DataType", "alias", FactKind.PRESENTATION, (Fact.FIELD_TYPES,)
+        ),
+        "cache-with-fact": functools.partial(AttributeFact, "DataType", "_MEMO", FactKind.CACHE, (Fact.FIELD_TYPES,)),
+        "item-without-key": functools.partial(row, access=Access.ITEM),
+        "key-without-item": functools.partial(
+            AttributeFact, "DataType", 'extras["k"]', FactKind.FACT, (Fact.FIELD_TYPES,)
+        ),
+        "plan-row": functools.partial(AttributeFact, "Parser", "_plans", FactKind.FACT, (RenderFact.PLANS,)),
+        "rendered-nullability-fact": functools.partial(
+            AttributeFact, "DataType", "is_optional", FactKind.FACT, (Fact.NULLABLE,)
+        ),
+        "rendered-nullability-presentation": functools.partial(
+            AttributeFact, "DataType", "_NULL", FactKind.PRESENTATION, (Fact.NULLABLE,)
+        ),
+        "cache-of-render-facts": functools.partial(
+            AttributeFact, "DataModel", "_PLAN", FactKind.CACHE, (RenderFact.QUOTING,)
+        ),
+        "item": functools.partial(
+            AttributeFact,
+            "DataType",
+            'extras["k"]',
+            FactKind.FACT,
+            (Fact.FIELD_TYPES,),
+            access=Access.ITEM,
+        ),
+    }
+
+    assert_output("".join(f"{name}: {_refusal(build)}\n" for name, build in builds.items()))
 
 
 @pytest.mark.allow_direct_assert("a class deriving from a Host must fail the test, not be stored as an output")

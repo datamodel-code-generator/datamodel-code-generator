@@ -397,7 +397,6 @@ src.include = [
 src.exclude = [
   "scripts/_template_compiler",
   "scripts/_source_model.py",
-  "scripts/check_generation_store_usage.py",
   "scripts/coverage_exclusions.py",
   "scripts/_change_units.py",
   "scripts/behaviour_diff.py",
@@ -484,7 +483,6 @@ ini_options.assert_helper_direct_assert_exempt_files = [
   "model/test_dataclass.py",
   "parser/test_base.py",
   "parser/test_generation.py",
-  "parser/test_generation_store_usage.py",
   "parser/test_graphql.py",
   "parser/test_jsonschema.py",
   "parser/test_openapi.py",
