@@ -313,6 +313,7 @@ HEKI_RULES = {
     "input-error-escapes-entry": "EFF121",
     "retry-repeats-effects": "EFF124",
     "path-changed-while-open": "EFF125",
+    "relation-query-per-row": "EFF126",
     "unretained-async-task": "EFF107",
     "effect-boundary-violation": "EFF201",
     "import-cycle": "IMP101",

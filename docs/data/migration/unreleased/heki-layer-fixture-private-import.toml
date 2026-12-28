@@ -1,0 +1,9 @@
+[[change]]
+id = "heki-layer-fixture-private-import"
+category = "docs-text"
+title = "Store the private import that heki 0.42 names in the layer fixture"
+summary = "heki 0.42 reports the import of a private parser name that no analyzed file defines as a forbidden import (IMP201), no longer as an unresolved one (IMP202). The package writes the same output."
+refs = ["#8563"]
+covers = [
+    "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
+]

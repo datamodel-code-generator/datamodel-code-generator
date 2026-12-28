@@ -224,14 +224,13 @@ def _carried(kind: MediaKind, *, octets: bool, text: bool) -> MediaKind:
 
 
 def operation_uses(operation: OperationContract) -> tuple[TypeUseId, ...]:
-    pending = [*operation.parameters, *operation.responses]
+    level = [*operation.parameters, *operation.responses]
     if operation.request_body is not None:
-        pending.append(operation.request_body)
+        level.append(operation.request_body)
     found: list[TypeUseId] = []
-    while pending:
-        declaration = pending.pop(0)
-        found.extend(declaration.schemas)
-        pending.extend(child for child in declaration.children if child.kind != "encoding")
+    while level:
+        found.extend(use for declaration in level for use in declaration.schemas)
+        level = [child for declaration in level for child in declaration.children if child.kind != "encoding"]
     return tuple(found)
 
 

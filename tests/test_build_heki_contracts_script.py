@@ -86,10 +86,11 @@ HEKI_SEEDED = Path(__file__).parent / "data" / "heki_seeded"
 def _contracts_file(path: Path, contracts: Iterable[str], *, unmatched: bool = False) -> None:
     """Write ``contracts`` with the defaults tables of scripts/heki.toml, so their findings fail the run as there.
 
-    With ``unmatched``, an entry that names nothing is what scripts/heki.toml makes it too.
+    With ``unmatched``, an entry that names nothing is what scripts/heki.toml makes it too; else it is ignored, since a
+    seeded package has few of the names the contracts list and heki reports each other one beside the findings.
     """
-    settings = tomllib.loads(MAIN)["lint"]
-    lint = ["[lint]", *(f"{key} = {json.dumps(settings[key])}" for key in ENTRY_SETTINGS), ""] if unmatched else []
+    settings = tomllib.loads(MAIN)["lint"] if unmatched else dict.fromkeys(ENTRY_SETTINGS, "ignore")
+    lint = ["[lint]", *(f"{key} = {json.dumps(settings[key])}" for key in ENTRY_SETTINGS), ""]
     defaults = [block for block in re.split(r"\n(?=\[)", MAIN) if block.partition("\n")[0].endswith("-defaults]")]
     path.write_text("\n".join([*lint, *contracts, *defaults]), encoding="utf-8")
 

@@ -33,7 +33,7 @@ config.py:1: IMP201 datamodel_code_generator.model.typed_dict
 config.py:2: IMP201 datamodel_code_generator.parser.LiteralType
 config.py:6: MUT204 datamodel_code_generator.model.{dataclass,field_name,msgspec,pydantic_base,pydantic_v2,typed_dict}.*
 input_model.py:1: IMP201 datamodel_code_generator.DataModelType
-input_model.py:7: IMP202 datamodel_code_generator.parser.mcp._rewrite_schema_refs
+input_model.py:7: IMP201 datamodel_code_generator.parser.mcp._rewrite_schema_refs
 model/base.py:9: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
 model/base.py:10: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
 model/base.py:12: IMP201 datamodel_code_generator.model.pydantic_v2.base_model

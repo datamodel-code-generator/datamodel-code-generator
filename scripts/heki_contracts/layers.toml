@@ -74,7 +74,7 @@ message = "no module of the package imports the package root, and none but __mai
 
 [[import-boundaries]]
 name = "root-main-import"
-importers = ["datamodel_code_generator"]
+importers = ["datamodel_code_generator.__init__"]
 forbid-imports = ["datamodel_code_generator.__main__"]
 message = "no module of the package imports the package root, and none but __main__ imports __main__: import the name from the module that defines it (the root only re-exports it for users)"
 
