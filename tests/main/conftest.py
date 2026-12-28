@@ -41,6 +41,7 @@ from datamodel_code_generator import (
 from datamodel_code_generator.__main__ import Exit, main
 from datamodel_code_generator.arguments import arg_parser
 from datamodel_code_generator.format import Formatter, PythonVersionMin
+from datamodel_code_generator.preset import get_preset_infos
 from tests.conftest import (
     _CURRENT_ITEMS,
     _compare_derived,
@@ -1324,6 +1325,11 @@ def _parse_target_version(extra_arguments: Sequence[str] | None) -> tuple[int, i
         return None
 
 
+def _preset_target_version(extra_arguments: Sequence[str] | None) -> tuple[int, int] | None:
+    preset = _get_argument_value(extra_arguments, "--preset")
+    return next((info.target_python_version.version_key for info in get_preset_infos() if info.name == preset), None)
+
+
 def _should_skip_compile(extra_arguments: Sequence[str] | None) -> bool:
     """Check if compile should be skipped when target version > runtime version."""
     if (target_version := _parse_target_version(extra_arguments)) is None:
@@ -1394,14 +1400,19 @@ def _export_older_target_output(
 ) -> None:
     """Copy an output for a Python older than this one, for ``scripts/import_exported_outputs.py`` on that Python.
 
-    With ``DATAMODEL_CODE_GENERATOR_EXPORT_OLDER_TARGET_OUTPUTS`` naming a directory, each output whose target (the
-    generator's default when unset) is older than the runtime goes to a folder named by its contents, with the
-    modules beside it that it can import and a ``case.json``: the test, the target, the target Pydantic version, the
-    encoding of the output, and whether a run on the target's Python imports the output or only compiles it.
+    With ``DATAMODEL_CODE_GENERATOR_EXPORT_OLDER_TARGET_OUTPUTS`` naming a directory, each output whose target (its
+    preset's, or the generator's default, when unset) is older than the runtime goes to a folder named by its
+    contents, with the modules beside it that it can import and a ``case.json``: the test, the target, the target
+    Pydantic version, the encoding of the output, and whether a run on the target's Python imports the output or only
+    compiles it.
     """
     if (export_root := os.environ.get(_EXPORT_OLDER_TARGET_OUTPUTS)) is None:
         return
-    target = _parse_target_version(extra_arguments) or PythonVersionMin.version_key
+    target = (
+        _parse_target_version(extra_arguments)
+        or _preset_target_version(extra_arguments)
+        or PythonVersionMin.version_key
+    )
     if target >= sys.version_info[:2]:
         return
     item = _CURRENT_ITEMS[-1]
