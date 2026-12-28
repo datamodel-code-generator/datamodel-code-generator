@@ -1,0 +1,24 @@
+{"animals": [{"kind": 1}]} (valid)
+  released: refused
+  tagged: Zoo(animals=[Cat1(kind=1, lives=None)], favorite=None)
+{"animals": [{"kind": 3}]} (valid)
+  released: refused
+  tagged: Zoo(animals=[Cat1(kind=3, lives=None)], favorite=None)
+{"animals": [{"kind": 2}]} (valid)
+  released: refused
+  tagged: refused
+{"animals": [{"kind": "1"}]} (invalid)
+  released: refused
+  tagged: refused
+{"animals": [{"lives": 9}]} (invalid)
+  released: refused
+  tagged: refused
+{"favorite": {"kind": 1}} (valid)
+  released: refused
+  tagged: Zoo(animals=None, favorite=Cat1(kind=1, lives=None))
+{"favorite": {"kind": 1, "name": "Tom"}} (invalid)
+  released: Zoo(animals=None, favorite=Favorite(name='Tom'))
+  tagged: Zoo(animals=None, favorite=Favorite(name='Tom'))
+{"favorite": {"name": "Tom"}} (valid)
+  released: Zoo(animals=None, favorite=Favorite(name='Tom'))
+  tagged: Zoo(animals=None, favorite=Favorite(name='Tom'))

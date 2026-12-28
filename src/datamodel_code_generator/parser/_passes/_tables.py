@@ -257,6 +257,11 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
         when=_writes_unique_sets_in_modules,
     ),
     PassSpec(
+        "record_listed_schemas",
+        lambda self, s: modules.record_listed_schemas(self, s.model_list),
+        when=lambda self, _: self.config.tag_variants_by_listed_schema,
+    ),
+    PassSpec(
         "collapse_root_models",
         late(modules.collapse_module_root_models),
         when=lambda self, _: self.collapse_root_models,
@@ -689,6 +694,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
         _as_finish_run,
         (
             PassSpec("tag_fields_of_tagged_bases", cross_module.tag_fields_of_tagged_bases, when=_tags_structs),
+            PassSpec(
+                "write_listed_schema_tags",
+                late(modules.write_listed_schema_tags),
+                when=lambda self, _: self.config.tag_variants_by_listed_schema,
+            ),
             PassSpec(
                 "flatten_conflicting_final_layouts",
                 cross_module.flatten_conflicting_final_layouts,

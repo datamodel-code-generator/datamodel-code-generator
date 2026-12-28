@@ -207,6 +207,7 @@ from datamodel_code_generator.parser._tag_plan import (
     iter_tag_field_decisions,
     iter_unbuildable_inlined_unions,
     iter_union_sites,
+    listed_schemas_of_member,
     located_mapping,
     mapped_struct_tag,
     nested_variant_tags,
@@ -233,6 +234,7 @@ from datamodel_code_generator.types import (
     _alias_quoted_names,
     _copy_data_type,
     _field_constraint_keywords,
+    written_union_members,
 )
 
 if TYPE_CHECKING:
@@ -1065,11 +1067,47 @@ def _drop_discriminator_tag_patterns(
         field.invalidate_semantic_caches()
 
 
+def record_listed_schemas(parser: InlineVariantHost, models: list[DataModel]) -> None:
+    """Record the tags of the schemas each union lists (``listed_schemas_of_member``), while it still names them."""
+    plan, users = parser._tag_plan, parser._collapsed_reuse_users
+    reading = TagOptions(
+        enum_member_tags=False, every_value=False, schema_key_types=True, schema_inherited_types=True
+    ).reading({}, plan.union_written)
+    for site in iter_union_sites(models):
+        data_type = site.field.data_type
+        plan.listed_unions.append([
+            listed
+            for member in written_union_members(data_type.data_types or (data_type,))
+            for listed in listed_schemas_of_member(site, member, reading, users)
+        ])
+
+
+def write_listed_schema_tags(parser: DiscriminatorHost, _run: object) -> None:
+    """Write the tags of the schemas the unions list (``TagPlan.listed_schema_tags``), and record them in the plan.
+
+    A default that a pass wrote for the one tag of a field becomes the first of them. One the schema declares stays
+    where it is one of them.
+    """
+    builder, plan = parser._graph_builder, parser._tag_plan
+    plan.merged_variants = written = {**(plan.merged_variants or {})}
+    for field, variant, tags in plan.listed_schema_tags():
+        key = (id(variant.model), variant.property_name)
+        if field.is_class_var and (struct_tag := variant.model.discriminator_tag) is not None:
+            variant.model.apply_discriminator_tag(field, struct_tag[0], tags[0])
+        if field.default in field.data_type.literals and not (field.has_default and field.default in tags):
+            builder.set_field_default(field, tags[0])
+        builder.replace_field_type(field, field.data_type.__class__(literals=[*tags]))
+        written[key] = tags
+        if (recorded := plan.first_tags.get(key)) is not None:
+            recorded.kept = [*dict.fromkeys((*recorded.kept, *tags))]
+
+
 def tag_reading(parser: InlineVariantHost) -> TagReading:
     """Return what the tags of the variants of the unions are read with (``TagReading``).
 
     The inline variants that may take the tag they inherit are asked first (``inline_variant_tags``), then the merged
-    tags of the variants unions tag differently (``merged_variant_tags``), none without ``--merge-shared-variant-tags``.
+    tags of the variants unions tag differently (``merged_variant_tags``), without ``--merge-shared-variant-tags`` only
+    those ``write_listed_schema_tags`` recorded.
     """
     plan = parser._tag_plan
     namer = field_namer(parser.model_resolver, parser.field_name_model_type)
@@ -1082,7 +1120,7 @@ def tag_reading(parser: InlineVariantHost) -> TagReading:
     return options.reading(plan.inline_variant_tags(parser.results, namer, options), plan.union_written).with_merged(
         plan.merged_variant_tags(parser.results, namer, options, collapsed_users=parser._collapsed_reuse_users)
         if parser.merge_shared_variant_tags
-        else {}
+        else plan.merged_variants or {}
     )
 
 
@@ -1219,7 +1257,7 @@ def replace_unhashable_unique_set_to_list(parser: ModulesHost, models: list[Data
     A field takes a copy of its type tree, as collapse shares the nodes of a root type with every holder, whose sets
     at those paths are lists (``rewrite_field_copy`` by path, as the decision reads where each set sits).
     """
-    defaults = parser._unique_set_defaults
+    builder, defaults = parser._graph_builder, parser._unique_set_defaults
     keeps_tuples = parser.use_tuple_for_closed_arrays
     config = generic_base_config(parser)
     for model in aliases_first(models):
@@ -1229,7 +1267,7 @@ def replace_unhashable_unique_set_to_list(parser: ModulesHost, models: list[Data
                 model_field, keeps_tuples=keeps_tuples, generic_base_config=config, lists=lists
             ):
                 rewrite_field_copy(
-                    parser._graph_builder,
+                    builder,
                     _copy_data_type,
                     model_field,
                     partial(_unique_items_copy, is_set=False),
@@ -1237,7 +1275,7 @@ def replace_unhashable_unique_set_to_list(parser: ModulesHost, models: list[Data
                 )
                 lists.update(paths)
             if id(model_field) in defaults and not holds_own_unique_items_set(model_field):
-                parser._graph_builder.set_field_default(model_field, defaults.pop(id(model_field))[1])
+                builder.set_field_default(model_field, defaults.pop(id(model_field))[1])
         reverted: set[tuple[int, ...]] = set()
         while (holder := additional_properties_holder(model)) is not None and (
             paths := unhashable_unique_sets(
@@ -1246,7 +1284,7 @@ def replace_unhashable_unique_set_to_list(parser: ModulesHost, models: list[Data
         ):
             nodes = dict(_nodes_with_paths(holder.data_type, ()))
             rewrite_additional_properties(
-                parser._graph_builder,
+                builder,
                 _copy_data_type,
                 model,
                 (nodes[path] for path in paths),
@@ -1908,11 +1946,11 @@ def carry_const_narrowings(parser: CollapseHost, source: DataType, copied: DataT
 
     A copy has the shape of its source; a node that the copy shares with its source already has its narrowing.
     """
-    if not parser._const_narrowed_values:
+    if not (narrowed := parser._const_narrowed_values):
         return
     for source_node, copied_node in zip(source.all_data_types, copied.all_data_types, strict=True):
-        if (entry := parser._const_narrowed_values.get(id(source_node))) is not None and entry[0] is source_node:
-            parser._const_narrowed_values[id(copied_node)] = (copied_node, entry[1])
+        if (entry := narrowed.get(id(source_node))) is not None and entry[0] is source_node:
+            narrowed[id(copied_node)] = (copied_node, entry[1])
 
 
 def carry_site_constraints(parser: CollapseHost, replaced: DataType, copied: DataType) -> None:

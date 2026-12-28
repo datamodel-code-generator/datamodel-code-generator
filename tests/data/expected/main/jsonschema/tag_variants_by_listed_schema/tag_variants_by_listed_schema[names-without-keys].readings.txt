@@ -1,0 +1,12 @@
+{"created": {"type": "Created"}} (valid)
+  released: refused
+  tagged: refused
+{"created": {"type": "Created1"}} (valid)
+  released: refused
+  tagged: Stream(created=Created1(type='Created1', id=None), closed=None)
+{"closed": {"type": "Finished"}} (valid)
+  released: refused
+  tagged: Stream(created=None, closed=Closed1(type='Finished', reason=None))
+{"closed": {"type": "Closed"}} (valid)
+  released: refused
+  tagged: refused

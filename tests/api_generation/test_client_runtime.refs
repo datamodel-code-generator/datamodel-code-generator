@@ -67,6 +67,8 @@ deep-object-brackets	api_generation/client_runtime/client_runtime[deep-object-br
 default-server	api_generation/client_runtime/client_runtime[default-server].txt
 discriminator-copies	api_generation/client_runtime/client_runtime[discriminator-copies].txt
 discriminator-enum-bodies	api_generation/client_runtime/client_runtime[discriminator-enum-bodies].txt
+discriminator-listed-schemas	api_generation/client_runtime/client_runtime[discriminator-listed-schemas].txt
+discriminator-listed-schemas-merged	api_generation/client_runtime/client_runtime[discriminator-listed-schemas-merged].txt
 discriminator-reuse	api_generation/client_runtime/client_runtime[discriminator-reuse].txt
 discriminator-values	api_generation/client_runtime/client_runtime[discriminator-values].txt
 discriminator-values-unmapped	api_generation/client_runtime/client_runtime[discriminator-values-unmapped].txt

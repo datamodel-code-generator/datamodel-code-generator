@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Room",
+  "type": "object",
+  "properties": {
+    "ceiling": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Bulb"
+        }
+      ],
+      "default": {
+        "type": "Bulb"
+      }
+    },
+    "desk": {
+      "$ref": "#/$defs/Lamp"
+    }
+  },
+  "$defs": {
+    "Lamp": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeBulb"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "bulb": "#/$defs/MaybeBulb"
+        }
+      }
+    },
+    "MaybeBulb": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Bulb"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Bulb": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "watts": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

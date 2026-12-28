@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "a": {
+      "$ref": "#/$defs/Parrot"
+    }
+  },
+  "$defs": {
+    "Parrot": {
+      "anyOf": [
+        {
+          "properties": {
+            "barks": {}
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "AnyPet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Parrot"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Beast": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AnyPet"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  }
+}

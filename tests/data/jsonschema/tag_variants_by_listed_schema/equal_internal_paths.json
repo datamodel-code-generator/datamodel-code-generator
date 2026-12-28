@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "c": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "properties": {}
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "bird": "#/$defs/Canine"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Canine": {
+      "properties": {
+        "name": {}
+      }
+    },
+    "Dog": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Canine"
+            },
+            {
+              "properties": {
+                "age": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Animal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  }
+}

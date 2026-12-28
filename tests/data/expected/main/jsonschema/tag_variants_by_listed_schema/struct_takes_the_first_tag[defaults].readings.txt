@@ -1,0 +1,21 @@
+{} (valid)
+  released: Camera(lens=UNSET, flash=UNSET, kit=Strobe(power=UNSET))
+  tagged: Camera(lens=UNSET, flash=UNSET, kit={'type': 'Strobe'})
+{"lens": {}} (valid)
+  released: Camera(lens=Prime(aperture=UNSET), flash=UNSET, kit=Strobe(power=UNSET))
+  tagged: Camera(lens=Prime(aperture=UNSET), flash=UNSET, kit={'type': 'Strobe'})
+{"flash": {}} (invalid)
+  released: Camera(lens=UNSET, flash=Strobe(power=UNSET), kit=Strobe(power=UNSET))
+  tagged: Camera(lens=UNSET, flash=Strobe(power=UNSET), kit={'type': 'Strobe'})
+{"lens": {"type": "prime"}} (valid)
+  released: refused
+  tagged: Camera(lens=Prime(aperture=UNSET), flash=UNSET, kit={'type': 'Strobe'})
+{"lens": {"type": "Prime"}} (valid)
+  released: Camera(lens=Prime(aperture=UNSET), flash=UNSET, kit=Strobe(power=UNSET))
+  tagged: refused
+{"flash": {"type": "strobe"}} (valid)
+  released: refused
+  tagged: Camera(lens=UNSET, flash=Strobe(power=UNSET), kit={'type': 'Strobe'})
+{"flash": {"type": "Strobe"}} (valid)
+  released: Camera(lens=UNSET, flash=Strobe(power=UNSET), kit=Strobe(power=UNSET))
+  tagged: refused

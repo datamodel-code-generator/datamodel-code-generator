@@ -1896,6 +1896,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "use_encoded_str_for_constrained_base64",
         "use_strict_str_for_base64",
         "merge_shared_variant_tags",
+        "tag_variants_by_listed_schema",
         "use_unmapped_variant_tag_values",
         "read_mapping_keys_by_schema_tag_type",
         "use_mapped_variants_beside_subtypes",

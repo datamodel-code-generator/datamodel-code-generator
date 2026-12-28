@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stream",
+  "type": "object",
+  "properties": {
+    "created": {
+      "$ref": "#/$defs/CreatedEvent"
+    },
+    "closed": {
+      "$ref": "#/$defs/ClosedEvent"
+    }
+  },
+  "$defs": {
+    "Event": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "CreatedEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Created"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "Created": "#/$defs/CreatedV2"
+        }
+      }
+    },
+    "Created": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Event"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "CreatedV2": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      }
+    },
+    "ClosedEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Finished"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      }
+    },
+    "Closed": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Event"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Finished": {
+      "$ref": "#/$defs/Closed"
+    }
+  }
+}

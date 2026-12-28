@@ -1,0 +1,3 @@
+{"a": {"kind": "dog"}} (valid)
+  released: refused
+  tagged: refused

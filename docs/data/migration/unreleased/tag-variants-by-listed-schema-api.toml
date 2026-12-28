@@ -1,0 +1,14 @@
+[[change]]
+id = "tag-variants-by-listed-schema-api"
+category = "api"
+title = "Config field for --tag-variants-by-listed-schema"
+summary = "The option adds its config field tag_variants_by_listed_schema (default False) to the generate config and the parser config. Calls written for earlier releases work unchanged."
+refs = ["#1", "#8397", "#8432"]
+decision = ["#1"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

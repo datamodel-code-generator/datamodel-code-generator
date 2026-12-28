@@ -1,0 +1,24 @@
+{"pet": {"kind": "cat"}} (valid)
+  released: refused
+  tagged: Owner(pet=Cat(kind='cat'), friend=None)
+{"pet": {"kind": "tom"}} (valid)
+  released: refused
+  tagged: Owner(pet=Cat(kind='tom'), friend=None)
+{"pet": {"kind": "Cat"}} (valid)
+  released: Owner(pet=Cat(kind='Cat'), friend=None)
+  tagged: Owner(pet=Cat(kind='Cat'), friend=None)
+{"pet": {"kind": "lion"}} (valid)
+  released: refused
+  tagged: refused
+{"friend": {"kind": "cat"}} (valid)
+  released: refused
+  tagged: Owner(pet=None, friend=Cat(kind='cat'))
+{"friend": {"kind": "tom"}} (valid)
+  released: refused
+  tagged: Owner(pet=None, friend=Cat(kind='tom'))
+{"friend": {"kind": "Cat"}} (valid)
+  released: Owner(pet=None, friend=Cat(kind='Cat'))
+  tagged: Owner(pet=None, friend=Cat(kind='Cat'))
+{"friend": {"kind": "lion"}} (valid)
+  released: refused
+  tagged: refused

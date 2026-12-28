@@ -1,0 +1,5 @@
+released warns: Cat is a variant of discriminated unions that map 'kind' to different tags: it keeps 'Cat' from AnyPet, so these unions cannot decode it: Root.c ('lion').
+tagged warns: Cat is a variant of discriminated unions that map 'kind' to different tags: it keeps 'Cat' from AnyPet, so these unions cannot decode it: Root.c ('lion').
+{"c": {"kind": "lion", "age": 1}} (invalid)
+  released: Root(c=Feline(kind='lion', name=None))
+  tagged: Root(c=Feline(kind='lion', name=None))

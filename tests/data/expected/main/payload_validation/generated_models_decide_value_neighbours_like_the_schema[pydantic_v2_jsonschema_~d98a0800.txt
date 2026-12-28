@@ -1,0 +1,4 @@
+[
+  "/animals/0 discriminator {\"kind\": \"0\", \"lives\": 0}: invalid, model accepts",
+  "/animals/0 discriminator {\"kind\": false, \"lives\": 0}: invalid, model accepts"
+]

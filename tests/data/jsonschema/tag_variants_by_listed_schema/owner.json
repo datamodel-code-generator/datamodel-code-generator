@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Owner",
+  "type": "object",
+  "properties": {
+    "pet": {
+      "$ref": "#/$defs/Pet"
+    },
+    "friend": {
+      "$ref": "#/$defs/Cat"
+    }
+  },
+  "$defs": {
+    "Pet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Feline"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "cat": "#/$defs/Feline",
+          "tom": "#/$defs/Feline"
+        }
+      }
+    },
+    "Feline": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Cat": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

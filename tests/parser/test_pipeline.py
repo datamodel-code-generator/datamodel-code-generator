@@ -133,6 +133,10 @@ COVERAGE_RUNS = (
         "--output-model-type dataclasses.dataclass --keep-root-model-bases-of-fieldless-children"
     ),
     "--input tests/data/jsonschema/default_engine_pattern_sites.json --input-file-type jsonschema --untrusted-input",
+    (
+        "--input tests/data/jsonschema/tag_variants_by_listed_schema/owner.json --input-file-type jsonschema "
+        "--tag-variants-by-listed-schema"
+    ),
 )
 """Runs that reach the passes no golden run reaches, each under the condition it names."""
 TEMPORARY_DIRECTORY = "{tmp}"

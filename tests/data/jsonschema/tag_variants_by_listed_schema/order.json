@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "method": {
+      "$ref": "#/$defs/method"
+    },
+    "detail": {
+      "$ref": "#/$defs/detail"
+    },
+    "gift": {
+      "$ref": "#/$defs/gift"
+    },
+    "reward": {
+      "$ref": "#/$defs/reward"
+    }
+  },
+  "$defs": {
+    "method": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nullable_card"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "card": "#/$defs/nullable_card"
+        }
+      }
+    },
+    "detail": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nullable_card"
+        },
+        {
+          "$ref": "#/$defs/generic"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "visa": "#/$defs/nullable_card",
+          "card": "#/$defs/generic"
+        }
+      }
+    },
+    "gift": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nullable_voucher"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "code": "#/$defs/nullable_voucher"
+        }
+      }
+    },
+    "reward": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nullable_voucher"
+        },
+        {
+          "$ref": "#/$defs/points"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "code": "#/$defs/nullable_voucher",
+          "voucher": "#/$defs/points"
+        }
+      }
+    },
+    "nullable_card": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/card"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "card": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "last4": {
+          "type": "string"
+        }
+      }
+    },
+    "generic": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        }
+      }
+    },
+    "nullable_voucher": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/voucher"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "voucher": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        }
+      }
+    },
+    "points": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

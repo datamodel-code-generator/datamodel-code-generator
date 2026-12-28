@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cats",
+  "type": "object",
+  "properties": {},
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "b": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

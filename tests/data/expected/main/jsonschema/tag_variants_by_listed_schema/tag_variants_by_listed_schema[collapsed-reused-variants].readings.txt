@@ -1,0 +1,12 @@
+{"pets": [{"kind": "cat", "age": 1}]} (invalid)
+  released: Shop(featured=None, pets=[Pets(root=Featured(kind='cat', age=1))])
+  tagged: Shop(featured=None, pets=[Pets(root=Featured(kind='cat', age=1))])
+{"pets": [{"kind": "dog", "age": 1}]} (invalid)
+  released: refused
+  tagged: refused
+{"pets": [{"kind": "cow", "age": 1}]} (invalid)
+  released: refused
+  tagged: refused
+{"featured": {"kind": "cat", "age": 1}} (invalid)
+  released: Shop(featured=Featured(kind='cat', age=1), pets=None)
+  tagged: Shop(featured=Featured(kind='cat', age=1), pets=None)

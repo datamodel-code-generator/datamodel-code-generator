@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clinic",
+  "type": "object",
+  "properties": {
+    "patients": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Cat"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "cat": "#/$defs/Cat"
+          }
+        }
+      }
+    },
+    "guests": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Cat"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "kitty": "#/$defs/Cat"
+          }
+        }
+      }
+    },
+    "strays": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Lynx"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "age": {
+                    "type": "integer"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$ref": "#/$defs/Wolf"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "lynx": "#/$defs/Lynx",
+            "wolf": "#/$defs/Lynx"
+          }
+        }
+      }
+    },
+    "birds": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Parrot"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "parrot": "#/$defs/Parrot",
+            "macaw": "#/$defs/Parrot"
+          }
+        }
+      }
+    },
+    "keeper": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Feline"
+        },
+        {
+          "$ref": "#/$defs/Wolf"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "lion": "#/$defs/Feline"
+        }
+      }
+    },
+    "visitor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Lion"
+        },
+        {
+          "$ref": "#/$defs/Wolf"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  },
+  "$defs": {
+    "Pet": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      }
+    },
+    "Cat": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Pet"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "lives": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Lynx": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "ears": {
+          "type": "integer"
+        }
+      }
+    },
+    "Wolf": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "wolf"
+        },
+        "howls": {
+          "type": "integer"
+        }
+      }
+    },
+    "Parrot": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "parrot",
+                "bird"
+              ]
+            },
+            "words": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Lion": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "roars": {
+          "type": "integer"
+        }
+      }
+    },
+    "Feline": {
+      "$ref": "#/$defs/Lion"
+    }
+  }
+}

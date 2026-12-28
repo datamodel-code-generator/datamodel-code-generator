@@ -1,0 +1,48 @@
+{"patients": [{"kind": "cat"}]} (valid)
+  released: refused
+  tagged: Clinic(patients=[Cat1(kind='cat', lives=None)], guests=None, strays=None, birds=None, keeper=None, visitor=None)
+{"patients": [{"kind": "kitty"}]} (valid)
+  released: refused
+  tagged: Clinic(patients=[Cat1(kind='kitty', lives=None)], guests=None, strays=None, birds=None, keeper=None, visitor=None)
+{"patients": [{"kind": "Cat"}]} (valid)
+  released: refused
+  tagged: refused
+{"guests": [{"kind": "cat"}]} (valid)
+  released: refused
+  tagged: Clinic(patients=None, guests=[Cat1(kind='cat', lives=None)], strays=None, birds=None, keeper=None, visitor=None)
+{"guests": [{"kind": "kitty"}]} (valid)
+  released: refused
+  tagged: Clinic(patients=None, guests=[Cat1(kind='kitty', lives=None)], strays=None, birds=None, keeper=None, visitor=None)
+{"strays": [{"kind": "lynx"}]} (valid)
+  released: Clinic(patients=None, guests=None, strays=[Strays1(kind='lynx', ears=None, age=None)], birds=None, keeper=None, visitor=None)
+  tagged: Clinic(patients=None, guests=None, strays=[Strays1(kind='lynx', ears=None, age=None)], birds=None, keeper=None, visitor=None)
+{"strays": [{"kind": "wolf"}]} (invalid)
+  released: Clinic(patients=None, guests=None, strays=[Strays1(kind='wolf', ears=None, age=None)], birds=None, keeper=None, visitor=None)
+  tagged: Clinic(patients=None, guests=None, strays=[Strays1(kind='wolf', ears=None, age=None)], birds=None, keeper=None, visitor=None)
+{"birds": [{"kind": "parrot"}]} (valid)
+  released: refused
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=[Parrot1(kind='parrot', words=None)], keeper=None, visitor=None)
+{"birds": [{"kind": "bird"}]} (valid)
+  released: Clinic(patients=None, guests=None, strays=None, birds=[Parrot1(kind='bird', words=None)], keeper=None, visitor=None)
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=[Parrot1(kind='bird', words=None)], keeper=None, visitor=None)
+{"birds": [{"kind": "macaw"}]} (invalid)
+  released: refused
+  tagged: refused
+{"keeper": {"kind": "lion"}} (valid)
+  released: refused
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=Feline(root=Lion(kind='lion', roars=None)), visitor=None)
+{"keeper": {"kind": "Lion"}} (valid)
+  released: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=Feline(root=Lion(kind='Lion', roars=None)), visitor=None)
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=Feline(root=Lion(kind='Lion', roars=None)), visitor=None)
+{"keeper": {"kind": "wolf"}} (invalid)
+  released: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=Wolf(kind='wolf', howls=None), visitor=None)
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=Wolf(kind='wolf', howls=None), visitor=None)
+{"visitor": {"kind": "lion"}} (valid)
+  released: refused
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=None, visitor=Lion(kind='lion', roars=None))
+{"visitor": {"kind": "Lion"}} (valid)
+  released: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=None, visitor=Lion(kind='Lion', roars=None))
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=None, visitor=Lion(kind='Lion', roars=None))
+{"visitor": {"kind": "wolf"}} (invalid)
+  released: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=None, visitor=Wolf(kind='wolf', howls=None))
+  tagged: Clinic(patients=None, guests=None, strays=None, birds=None, keeper=None, visitor=Wolf(kind='wolf', howls=None))

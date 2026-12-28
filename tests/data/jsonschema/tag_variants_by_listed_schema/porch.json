@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Porch",
+  "type": "object",
+  "properties": {
+    "visitor": {
+      "$ref": "#/$defs/Visitor"
+    }
+  },
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "lives": {
+          "type": "integer"
+        }
+      }
+    },
+    "Dog": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "barks": {
+          "type": "integer"
+        }
+      }
+    },
+    "MaybeCat": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "MaybeDog": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Visitor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeCat"
+        },
+        {
+          "$ref": "#/$defs/MaybeDog"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "cat": "#/$defs/MaybeCat",
+          "dog": "#/$defs/MaybeDog"
+        }
+      }
+    }
+  }
+}

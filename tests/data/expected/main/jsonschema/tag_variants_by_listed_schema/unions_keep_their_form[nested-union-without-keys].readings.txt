@@ -1,0 +1,6 @@
+{"a": {}} (valid)
+  released: Root(a=Parrot1(barks=None, kind='0#-datamodel-code-generator-#-object-#-special-#'))
+  tagged: Root(a=Parrot1(barks=None, kind='Parrot'))
+{"a": {"kind": "Parrot"}} (valid)
+  released: refused
+  tagged: Root(a=Parrot1(barks=None, kind='Parrot'))

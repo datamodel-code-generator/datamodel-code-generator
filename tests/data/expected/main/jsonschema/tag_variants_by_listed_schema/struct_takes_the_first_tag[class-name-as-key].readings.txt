@@ -1,0 +1,6 @@
+{"account": {"type": "bank"}} (valid)
+  released: Payout(account=Bank(iban=UNSET))
+  tagged: Payout(account=Bank(iban=UNSET))
+{"account": {"type": "transfer"}} (valid)
+  released: refused
+  tagged: refused

@@ -257,6 +257,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--strict-types": "Enable strict type validation for str, bytes, int, float, bool, datetime, date and time.",
     "--strip-default-none": "Remove fields with None as default value from generated models.",
     "--tag-msgspec-by-payload-name": "Tag the structs of a msgspec discriminated union with the property name of th...",
+    "--tag-variants-by-listed-schema": "Tag a variant of a discriminated union also by the schema the union lists f...",
     "--target-pydantic-version": "Target Pydantic version for generated code compatibility.",
     "--target-python-version": "Target Python version for generated code syntax and imports.",
     "--treat-dot-as-module": "Treat dots in schema names as module separators.",

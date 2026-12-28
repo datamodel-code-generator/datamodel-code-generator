@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "b": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Pet"
+            },
+            {
+              "properties": {
+                "wings": {}
+              }
+            }
+          ]
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  },
+  "$defs": {
+    "Pet": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "dog",
+            "bird"
+          ]
+        }
+      }
+    },
+    "Canine": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "dog",
+            "wolf"
+          ]
+        }
+      }
+    },
+    "Cat": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Canine"
+        }
+      ]
+    },
+    "Animal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "lion": "#/$defs/Canine"
+        }
+      }
+    }
+  }
+}

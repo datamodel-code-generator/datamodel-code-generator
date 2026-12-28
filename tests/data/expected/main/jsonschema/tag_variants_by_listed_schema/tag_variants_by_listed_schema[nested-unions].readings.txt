@@ -1,0 +1,21 @@
+{"resident": {"type": "cat"}} (valid)
+  released: refused
+  tagged: Shelter(resident=Cat1(type='cat', lives=None), pet=None, patient=None, guest=None, newcomer=None)
+{"resident": {"type": "dog"}} (valid)
+  released: Shelter(resident=Dog(type='dog', barks=None), pet=None, patient=None, guest=None, newcomer=None)
+  tagged: Shelter(resident=Dog(type='dog', barks=None), pet=None, patient=None, guest=None, newcomer=None)
+{"patient": {"type": "cat"}} (valid)
+  released: refused
+  tagged: Shelter(resident=None, pet=None, patient=Cat1(type='cat', lives=None), guest=None, newcomer=None)
+{"guest": {"type": "bunny"}} (valid)
+  released: refused
+  tagged: Shelter(resident=None, pet=None, patient=None, guest=Rabbit1(type='bunny', ears=None), newcomer=None)
+{"guest": {"type": "rabbit"}} (valid)
+  released: refused
+  tagged: Shelter(resident=None, pet=None, patient=None, guest=Rabbit1(type='rabbit', ears=None), newcomer=None)
+{"newcomer": {"type": "bunny"}} (invalid)
+  released: refused
+  tagged: Shelter(resident=None, pet=None, patient=None, guest=None, newcomer=Rabbit1(type='bunny', ears=None))
+{"newcomer": {"type": "rabbit"}} (invalid)
+  released: refused
+  tagged: Shelter(resident=None, pet=None, patient=None, guest=None, newcomer=Rabbit1(type='rabbit', ears=None))

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aviary",
+  "type": "object",
+  "properties": {
+    "owl": {
+      "$ref": "#/$defs/Owls"
+    },
+    "finch": {
+      "$ref": "#/$defs/Finches"
+    }
+  },
+  "$defs": {
+    "Raptor": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "owl"
+        }
+      }
+    },
+    "Owl": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Raptor"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "wings": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "MaybeOwl": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Owl"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Finch": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "finch"
+        },
+        "sings": {
+          "type": "integer"
+        }
+      }
+    },
+    "MaybeFinch": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Finch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Owls": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeOwl"
+        },
+        {
+          "$ref": "#/$defs/Finch"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "owl": "#/$defs/MaybeOwl",
+          "finch": "#/$defs/Finch"
+        }
+      }
+    },
+    "Finches": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeFinch"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "finch": "#/$defs/MaybeFinch"
+        }
+      }
+    }
+  }
+}

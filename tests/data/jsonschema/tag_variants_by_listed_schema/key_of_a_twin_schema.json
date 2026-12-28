@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "c": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Feline"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Bird"
+            },
+            {
+              "properties": {
+                "age": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "lion": "#/$defs/Feline"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Feline": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {}
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Bird": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {}
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Cat": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Bird"
+        },
+        {
+          "properties": {
+            "age": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Wolf": {
+      "properties": {
+        "barks": {
+          "type": "integer"
+        }
+      }
+    },
+    "AnyPet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Wolf"
+        },
+        {
+          "$ref": "#/$defs/Cat"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  }
+}

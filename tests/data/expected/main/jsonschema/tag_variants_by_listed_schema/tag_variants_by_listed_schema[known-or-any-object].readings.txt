@@ -1,0 +1,6 @@
+{"payload": {"animals": [{"kind": "cat", "lives": 9}]}} (valid)
+  released: Event(payload={'animals': [{'kind': 'cat', 'lives': 9}]})
+  tagged: Event(payload=Zoo(animals=[Cat1(kind='cat', lives=9)]))
+{"payload": {"other": 1}} (valid)
+  released: Event(payload=Zoo(animals=None))
+  tagged: Event(payload=Zoo(animals=None))

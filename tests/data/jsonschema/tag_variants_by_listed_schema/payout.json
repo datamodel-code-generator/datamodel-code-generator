@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payout",
+  "type": "object",
+  "properties": {
+    "account": {
+      "$ref": "#/$defs/account"
+    }
+  },
+  "$defs": {
+    "account": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nullable_bank"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "transfer": "#/$defs/nullable_bank",
+          "bank": "#/$defs/nullable_bank"
+        }
+      }
+    },
+    "nullable_bank": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/bank"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bank": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

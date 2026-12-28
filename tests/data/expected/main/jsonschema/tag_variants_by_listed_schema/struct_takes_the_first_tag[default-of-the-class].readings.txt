@@ -1,0 +1,6 @@
+{} (valid)
+  released: Room(ceiling=Bulb(watts=UNSET), desk=UNSET)
+  tagged: refused
+{"ceiling": {"type": "bulb"}} (valid)
+  released: refused
+  tagged: Room(ceiling=Bulb(watts=UNSET), desk=UNSET)

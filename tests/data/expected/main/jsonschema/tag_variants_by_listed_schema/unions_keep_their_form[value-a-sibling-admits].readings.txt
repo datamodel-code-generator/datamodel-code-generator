@@ -1,0 +1,6 @@
+{"c": {"kind": "cat"}} (valid)
+  released: refused
+  tagged: refused
+{"c": {"kind": "lion"}} (valid)
+  released: Root(c=Cat1(kind='lion', age=None))
+  tagged: Root(c=Cat1(kind='lion', age=None))

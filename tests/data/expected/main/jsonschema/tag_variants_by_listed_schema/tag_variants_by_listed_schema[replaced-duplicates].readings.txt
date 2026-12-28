@@ -1,0 +1,10 @@
+released warns: Sold is a variant of discriminated unions that map 'type' to different tags: it keeps '0#-datamodel-code-generator-#-object-#-special-#' from Depot.sold, so these unions cannot decode it: Depot.bought ('bike').
+{"sold": {"type": "bike"}} (valid)
+  released: refused
+  tagged: Depot(parked=None, rented=None, sold=Sold(type='bike', gears=None), bought=None)
+{"bought": {"type": "bike"}} (valid)
+  released: refused
+  tagged: Depot(parked=None, rented=None, sold=None, bought=Sold(type='bike', gears=None))
+{"rented": {"type": "Truck"}} (invalid)
+  released: Depot(parked=None, rented=Truck(type='Truck', load=None), sold=None, bought=None)
+  tagged: Depot(parked=None, rented=Truck(type='Truck', load=None), sold=None, bought=None)
