@@ -1840,28 +1840,33 @@ def test_the_inherited_row_check_finds_the_row_of_the_seeded_package(tmp_path: P
 def attributes_without_row(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
     """Return the attributes, as ``<class>.<attribute>``, that a class of the model graph has and no row names.
 
-    A class has the attributes its body annotates, but class variables, and those the code sets on a value of it, as
-    ``heki inspect --project`` lists the writes. The row may name any class it derives from. The names of
-    ``graph-class-names`` of ``store.toml`` hold for all objects of a class and need none.
+    A class has the attributes its body annotates, but class variables, those its methods set on their receiver and
+    those any code sets on a value of it, as ``heki inspect --project`` lists the writes. The row may name any class it
+    derives from. The members ``graph-class-names`` of ``store.toml`` names need none.
     """
     repo = Repo(root, Page([], [], [], []))
     classes = package_classes.Classes(repo)
     named = {(row.owner, _row_attribute(repo, row)) for row in rows}
-    groups = tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]
-    class_names = {name for _, name in _named(groups["graph-class-names"])}
+    named |= _named(tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]["graph-class-names"])
     found = {
-        (name, binding.name)
+        (name, binding.mangled)
         for name, (model, scope) in classes._scopes.items()
         for hint in model.annotations
         if hint.target is not None
         and (binding := model.binding_at(hint.target)) is not None
         and binding.scope is scope
-        and "ClassVar" not in ast.unparse(hint.node)
-    } | {
+        and "ClassVar" not in {ast.unparse(item).rpartition(".")[2] for item in model.type_expressions(hint.node)}
+    }
+    found |= {
+        (name, attribute)
+        for name, (model, scope) in classes._scopes.items()
+        for attribute in model.class_members(scope).keys() - scope.bindings.keys()
+    }
+    found |= {
         (write["class"], write["attr"])
         for scope in _inspect(root)
         for write in scope["writes"]["attrs"]
-        if write["direct"] and write["kind"] in {"direct_attr", "set_attr"} and write["attr"] not in class_names
+        if write["direct"] and write["kind"] in {"direct_attr", "set_attr"}
     }
     owners = {name: {base.rpartition(".")[2] for base in classes.lineage(name)} for name in classes.bases}
     return sorted(

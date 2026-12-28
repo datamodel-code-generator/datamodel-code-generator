@@ -31,8 +31,10 @@ incident = "a new row in the fact tables failed the test that pins the row count
 paths = ["scripts/fact_tables.py", "scripts/heki_baseline.toml"]
 tests = [
   "tests/test_build_heki_contracts_script.py::test_the_package_has_no_heki_finding_beyond_the_baseline",
+  "tests/test_build_heki_contracts_script.py::test_attribute_fact_rows_refuse_contradictions",
   "tests/test_build_heki_contracts_script.py::test_each_attribute_has_one_row",
   "tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row",
+  "tests/test_build_heki_contracts_script.py::test_each_row_names_the_class_that_declares_its_attribute",
 ]
 
 [[rule]]
@@ -145,6 +147,7 @@ paths = [
 ]
 tests = [
   "tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row",
+  "tests/test_build_heki_contracts_script.py::test_each_row_names_the_class_that_declares_its_attribute",
   "tests/test_build_heki_contracts_script.py::test_every_dict_key_the_package_writes_on_a_row_owner_has_a_row",
 ]
 

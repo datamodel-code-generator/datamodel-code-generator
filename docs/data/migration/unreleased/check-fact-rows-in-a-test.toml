@@ -3,7 +3,7 @@ id = "check-fact-rows-in-a-test"
 category = "harness"
 title = "Check the fact rows in a test instead of a script and a hook"
 summary = "A script and its pre-commit hook that checked the attribute-to-fact table are now a test over the writes heki lists. The stored lists of hooks, checks and test rows lose their names; the package writes the same output."
-refs = ["#8565"]
+refs = ["#8566"]
 covers = [
     "checks_are_run/every_check_runs_on_the_tree.txt",
     "pre_commit_hooks/a_pattern_without_an_imported_module_misses_it.txt",

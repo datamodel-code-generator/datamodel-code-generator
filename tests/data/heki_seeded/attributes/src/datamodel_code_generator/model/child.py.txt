@@ -25,6 +25,8 @@ class Derived(Base):
     def method(self) -> None:
         from pydantic import BaseModel as Base
 
+        self.imports = ()
+
 
 def note(child: Child) -> None:
     child.noted = 1

@@ -1234,10 +1234,11 @@ method's class and the callers its contract names may call such a method, which 
 `hook-writes` names, and only the store, `reference.py` and `_graph_links.py` may read or write the reverse edges and
 the loading state of a reference.
 
-Project checks of `tests/test_build_heki_contracts_script.py`, which read the writes `heki inspect --project` lists, hold
-the table itself: they fail for an attribute a model-graph class declares or any code sets on one without a row, which
-the finality check would then not watch, for a row whose attribute or key no class declares, and for a second row of one
-attribute. A row whose kind and facts contradict each other is refused when `scripts/fact_tables.py` builds it.
+Project checks of `tests/test_build_heki_contracts_script.py` hold the table itself. They fail for an attribute without a
+row that a model-graph class declares or that code sets on one, which the finality check would then not watch, for a row
+whose attribute or key no class declares, and for a second row of one attribute. The first two read the source model and
+the writes `heki inspect --project` lists. A row whose kind and facts contradict each other is refused when
+`scripts/fact_tables.py` builds it.
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of
