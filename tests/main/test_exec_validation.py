@@ -305,7 +305,7 @@ def test_older_target_outputs_are_exported_for_their_python(
 
     The default target and an explicit older one are exported with the modules beside the output and with what a run
     on the target's Python does: it imports the explicit target's output and only compiles the default one's. The
-    output for this Python is not exported.
+    output for this Python and the output of a preset for a newer one are not exported.
     """
     export = tmp_path / "export"
     monkeypatch.setenv(main_conftest._EXPORT_OLDER_TARGET_OUTPUTS, str(export))
@@ -314,6 +314,7 @@ def test_older_target_outputs_are_exported_for_their_python(
         ("default", [], ()),
         ("older", ["--target-python-version", "3.10", "--target-pydantic-version", "2"], ()),
         ("current", get_current_version_args(), ("native-deferred-annotations",)),
+        ("preset", ["--preset", "standard-py315-20261225"], ()),
     ):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "person.json",
