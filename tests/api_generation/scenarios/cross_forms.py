@@ -6,8 +6,9 @@ document a style applies to multipart members too, whose parts carry the style's
 value holding its style's delimiter is refused before it is sent. A multipart member whose encoding names text in
 UTF-8 or US-ASCII, or a media type of files, is read as one without such an encoding, and a style leaves its media
 type unused. A member that takes any value is text when its encoding names a text media type or a style, so both
-targets keep `1`, `true` and `null` as strings there, and JSON without either. Requests the client never sends show
-where the server's records point.
+targets keep `1`, `true` and `null` as strings there, and JSON without either. The names and text of parts are read in
+the charset of the request's media type, UTF-8 without one, whatever characters they hold. Requests the client never
+sends show where the server's records point.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
 DOCUMENT = "cross/form-encodings.yaml"
 _FORM = {"Content-Type": "application/x-www-form-urlencoded"}
 _IMAGE_PART = '--b\r\nContent-Disposition: form-data; name="image"\r\n\r\nx\r\n--b--\r\n'
+_LATIN_PART = '--b\r\nContent-Disposition: form-data; name="Ã©"\r\n\r\nÃ± é\r\n--b--\r\n'.encode("iso-8859-1")
 
 
 def services(server: ModuleType, models: ModuleType, record: Recorder) -> dict[str, object]:
@@ -32,7 +34,7 @@ def services(server: ModuleType, models: ModuleType, record: Recorder) -> dict[s
     return {"default": service(server.services.DefaultService, record)}
 
 
-def _raw(kit: Kit, path: str, content: str, content_type: str = _FORM["Content-Type"]) -> object:
+def _raw(kit: Kit, path: str, content: str | bytes, content_type: str = _FORM["Content-Type"]) -> object:
     """Post a body the client never writes, URL-encoded by default: return the status, records' types and locations."""
     return kit.then(
         kit.http.post(f"https://encodings.example.com{path}", content=content, headers={"Content-Type": content_type}),
@@ -118,6 +120,8 @@ def calls(kit: Kit) -> Calls:
             "post_texts",
             lambda: api.post_texts(body=models.TextsPostRequest(note="café", count=5, code="ab", ids=[1, 2])),
         ),
+        ("post_texts text outside Latin-1", lambda: api.post_texts(body=models.TextsPostRequest(note="日本語 🦊"))),
+        ("post_texts text that reads as UTF-8 octets", lambda: api.post_texts(body=models.TextsPostRequest(note="Ã©"))),
         ("post_texts non-ASCII code", lambda: api.post_texts(body=models.TextsPostRequest(code="ä"))),
         (
             "post_texts members of any value",
@@ -175,6 +179,14 @@ def calls(kit: Kit) -> Calls:
         (
             "post_part_labels",
             lambda: api.post_part_labels(body=models.PartLabelsPostRequest(id=1, labels={"a": "x,y", "b c": "\u00e4"})),
+        ),
+        (
+            "post_part_labels non-ASCII names",
+            lambda: api.post_part_labels(body=models.PartLabelsPostRequest(labels={"名前": "狐", "Ã©": "é"})),
+        ),
+        (
+            "/part-labels body in ISO-8859-1",
+            lambda: _raw(kit, "/part-labels", _LATIN_PART, "multipart/form-data; boundary=b; charset=iso-8859-1"),
         ),
         ("/styles unknown member of a closed exploded object", lambda: _raw(kit, "/styles", "name=n&x=1&z=2")),
         ("/styles exploded member of another kind", lambda: _raw(kit, "/styles", "name=n&x=one")),

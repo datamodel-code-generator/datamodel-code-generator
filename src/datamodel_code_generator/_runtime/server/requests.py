@@ -10,11 +10,11 @@ from urllib.parse import quote, unquote_to_bytes
 
 from fastapi.exceptions import RequestValidationError
 from pydantic import Field, TypeAdapter, ValidationError
-from starlette.datastructures import FormData, Headers, UploadFile
+from starlette.datastructures import FormData, UploadFile
 from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.requests import Request  # noqa: TC002 - FastAPI resolves the dependencies' annotations.
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from ..model_codecs.errors import MalformedError
 from ..model_codecs.media import (
@@ -44,7 +44,9 @@ from .application import ParameterReader, Rejected, malformed_request, reject
 from .errors import invalid, media_invalid, missing, model_records, unsupported_media
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import AsyncGenerator, Callable, Mapping
+
+    from starlette.datastructures import Headers
 
     from ..model_codecs.media import JSONValue
     from ..model_codecs.parameters import ParameterPlan
@@ -468,33 +470,78 @@ async def _parts(
     return parts
 
 
-async def _form(request: Request) -> tuple[FormData, str]:
-    """Return a form-data body's parts as Starlette's own parser reads them, with the charset it decodes their text in.
+class _OctetParser(MultiPartParser):
+    """Starlette's parser, keeping the octets of the names of the parts and of the parts without a filename.
 
-    The parser decodes the names of the parts, and those without a filename, in the charset of the body's media type,
-    falling back to Latin-1 for text that is not in it, which loses the octets such a part carries. It decodes them
-    here in Latin-1, which keeps each octet as one character, so `_decoded` gives the text the parser would and a
-    file part keeps its octets. Media types compare without case (python-multipart lowercases them from 0.0.34 on). A
-    body of another media type has no parts, and one the parser refuses is a bad request, as `Request.form` does.
+    Starlette decodes both, by rules that differ between its versions and lose the octets. Each item holds them here as
+    Latin-1 text instead, one character per octet, taken from what the parser's callbacks receive.
     """
+
+    def __init__(self, headers: Headers, stream: AsyncGenerator[bytes, None]) -> None:
+        """Start with no octets: each header and each part leaves its own empty for the next."""
+        super().__init__(headers, stream)
+        self.header_name = b""
+        self.header_value = b""
+        self.disposition: dict[bytes, bytes] = {}
+        self.octets = bytearray()
+
+    @override
+    def on_header_field(self, data: bytes, start: int, end: int) -> None:
+        super().on_header_field(data, start, end)
+        self.header_name += data[start:end]
+
+    @override
+    def on_header_value(self, data: bytes, start: int, end: int) -> None:
+        super().on_header_value(data, start, end)
+        self.header_value += data[start:end]
+
+    @override
+    def on_header_end(self) -> None:
+        super().on_header_end()
+        if self.header_name.lower() == b"content-disposition":
+            _, self.disposition = _header_options(self.header_value)
+        self.header_name = self.header_value = b""
+
+    @override
+    def on_part_data(self, data: bytes, start: int, end: int) -> None:
+        super().on_part_data(data, start, end)
+        if b"filename" not in self.disposition:
+            self.octets += data[start:end]
+
+    @override
+    def on_part_end(self) -> None:
+        super().on_part_end()
+        _, item = self.items.pop()
+        value = item if isinstance(item, UploadFile) else self.octets.decode(_OCTETS)
+        self.items.append((self.disposition[b"name"].decode(_OCTETS), value))
+        self.octets.clear()
+
+
+def _header_options(header: str | bytes | None) -> tuple[bytes, dict[bytes, bytes]]:
     from python_multipart.multipart import parse_options_header  # ruff: ignore[import-outside-top-level] - only form-data bodies need it.
 
-    media_type, options = parse_options_header(request.headers.get("content-type"))
+    return parse_options_header(header)
+
+
+async def _form(request: Request) -> tuple[FormData, str]:
+    """Return a form-data body's parts, their names and text as Latin-1 octets, with the charset `_decoded` reads.
+
+    That is the charset of the body's media type, or UTF-8. Media types compare without case (python-multipart
+    lowercases them from 0.0.34 on). A body of another media type has no parts, and one the parser refuses is a bad
+    request, as `Request.form` does.
+    """
+    media_type, options = _header_options(request.headers.get("content-type"))
     if media_type.lower() != _FORM_DATA:
         return FormData(), _OCTETS
-    content_type = _FORM_DATA
-    if (boundary := options.get(b"boundary")) is not None:
-        content_type += b'; boundary="%s"' % boundary.replace(b"\\", b"\\\\").replace(b'"', b'\\"')
-    headers = Headers(raw=[(b"content-type", content_type + b"; charset=" + _OCTETS.encode())])
     try:
-        form = await MultiPartParser(headers, request.stream()).parse()
+        form = await _OctetParser(request.headers, request.stream()).parse()
     except MultiPartException as error:
         raise HTTPException(status_code=400, detail=error.message) from error
     return form, options.get(b"charset", b"utf-8").decode(_OCTETS)
 
 
 def _decoded(text: str, codec: str) -> str:
-    """Return text read as Latin-1 decoded in a charset as Starlette's parser decodes it, as Latin-1 when that fails."""
+    """Return the text of octets held as Latin-1 text, decoded in a charset, as Latin-1 when that fails."""
     try:
         return text.encode(_OCTETS).decode(codec)
     except (UnicodeDecodeError, LookupError):
