@@ -1,8 +1,0 @@
-[[change]]
-id = "msgspec-limited-list-aliases-import-pass"
-category = "internal"
-title = "The msgspec pipeline runs a pass that quotes the later classes of a joined alias"
-refs = ["#8492"]
-covers = [
-    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
-]
