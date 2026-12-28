@@ -955,6 +955,8 @@ jobs:
             shard_total: 29
     runs-on: ${{ matrix.os }}
     env: &test-shard-env
+      # The runner tox.ini starts. Windows and macOS keep pytest.
+      DCG_TEST_RUNNER: ${{ matrix.os == 'ubuntu-24.04' && 'ryjin run --cold --require-tests' || 'pytest' }}
       OS: ${{ matrix.os }}
       SHARD_INDEX: ${{ matrix.shard }}
       SHARD_TOTAL: ${{ matrix.shard_total }}

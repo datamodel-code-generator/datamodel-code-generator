@@ -139,6 +139,7 @@ test = [
   "pytest-timeout>=2.4",
   "pytest-xdist>=3.3.1",
   "python-ulid>=3.2.1",
+  "ryjin==0.5.6",
   "time-machine>=3.1",
   "trustme>=1.2.1",
   "watchfiles>=1.1",
@@ -209,7 +210,7 @@ build.targets.sdist.include = [
 
 [tool.uv]
 exclude-newer = "3d"
-exclude-newer-package = { datamodel-code-generator = false, heki = false }
+exclude-newer-package = { datamodel-code-generator = false, heki = false, ryjin = false }
 conflicts = [
   [
     { group = "blacklatest" },
