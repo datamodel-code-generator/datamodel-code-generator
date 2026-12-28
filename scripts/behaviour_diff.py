@@ -260,7 +260,6 @@ ORACLE_FILES = (
     "scripts/_template_compiler/inventory.py",
     "scripts/behaviour_diff.py",
     "scripts/build_behaviour_docs.py",
-    "scripts/check_generation_store_usage.py",
     "scripts/compare_release.py",
     "scripts/compile_builtin_templates.py",
     "scripts/declared_changes.py",

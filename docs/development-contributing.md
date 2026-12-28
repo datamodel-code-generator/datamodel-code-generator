@@ -868,14 +868,13 @@ whose class heki cannot tell, such as an unannotated parameter or a callback),
 and a read of `Reference.children` outside `reference.py`, `_graph_links.py`
 and the store a `MUT203` one.
 
-The local pre-commit hook `generation-store-usage` runs
-`scripts/check_generation_store_usage.py`, which checks the table itself: a new
-attribute on `DataType`, a field or a model needs a row in `ATTRIBUTE_FACTS`,
-so that the finality check can watch it: heki guards its writes without a row.
-A row whose attribute or key no class has fails a test of
-`tests/test_build_heki_contracts_script.py`. The hook runs when a
-parser file changes; after editing `model/`, `types.py` or the table, run the
-script yourself (the test suite runs it too).
+A new attribute on `DataType`, `Reference`, a field or a model needs a row in
+`ATTRIBUTE_FACTS`, so that the finality check can watch it: heki guards its
+writes without a row. `test_each_attribute_of_the_model_graph_has_a_row` of
+`tests/test_build_heki_contracts_script.py` fails without one, and another test
+there for a row whose attribute or key no class has. `python -m scripts.verify`
+runs them when `model/`, `parser/`, `types.py`, `reference.py` or the table
+changes.
 
 If a new mutation helper is needed, add the method to `SITE_EFFECTS` or
 `NO_SITE_EFFECT` (which make up `GENERATION_STORE_MUTATION_METHODS`, the

@@ -2,7 +2,7 @@
 
 ``ATTRIBUTE_FACTS`` has one row per owner class and attribute, ``__dict__`` key, dict entry or cached property. Its
 rows name members of the enums below. Building a row refuses a kind its facts contradict, so a bad row fails at import
-of this module. Readers: ``scripts/check_generation_store_usage.py`` (an attribute of the model graph without a row),
+of this module. Readers: ``tests/test_build_heki_contracts_script.py`` (an attribute of the model graph without a row),
 heki's contracts (``scripts/heki_contracts/``, among them the render facts no decision reads), the write guards of the
 finality check (which attributes to guard per class), the finality fingerprints (the ``fact`` rows) and
 ``scripts/where.py``. Where the finality check freezes a row, and which passes may still write it then, is ``FREEZES``

@@ -1,1 +1,1 @@
-generation-store-usage: scripts/_source_model.py
+compiled-templates: scripts/_template_compiler/__init__.py, scripts/_template_compiler/compiler.py, scripts/_template_compiler/inventory.py

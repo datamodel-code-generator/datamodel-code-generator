@@ -15,6 +15,7 @@ symbol ConstraintsBase
     src/datamodel_code_generator/parser/_type_overrides.py: decide_overridden_constraints
     src/datamodel_code_generator/parser/_value_keywords.py: union_sibling_constraints
   rows: none name it; the page lists no home for it (docs/architecture.md "One home per decision")
-  tests (2):
+  tests (3):
     mirror: tests/model/test_base.py
+    row parser-store-usage: tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row, tests/test_build_heki_contracts_scri...
     other rows (by changed lines): legacy-rows, pattern-writing, src-architecture-boundaries, src-public-api, src-schema-docs, src-generation-observation, sr...

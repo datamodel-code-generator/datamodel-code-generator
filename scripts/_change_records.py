@@ -485,7 +485,6 @@ OWNERS: tuple[tuple[str, str, Owner], ...] = (
     ),
     ("tests/main/test_public_api_signature_baseline.py::*", "*", Owner.API),
     ("tests/parser/test_pipeline.py::*", "*", Owner.INTERNAL),
-    ("tests/parser/test_generation_store_usage.py::*", "*", Owner.INTERNAL),
     ("tests/parser/test_fact_finality.py::*", "*", Owner.INTERNAL),
     ("tests/main/test_generation_observation.py::*", "*", Owner.INTERNAL),
     ("tests/main/test_cli_fast_paths.py::test_fast_paths_load_these_modules*", "*", Owner.INTERNAL),

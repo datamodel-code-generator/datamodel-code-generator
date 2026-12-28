@@ -21,7 +21,6 @@ ci-test-targets	source_model/every_rule_states_its_verdicts[ci-test-targets].txt
 coverage-exclusions	source_model/every_rule_states_its_verdicts[coverage-exclusions].txt
 expected-access	source_model/every_rule_states_its_verdicts[expected-access].txt
 generated-import-closure	source_model/every_rule_states_its_verdicts[generated-import-closure].txt
-generation-store-usage	source_model/every_rule_states_its_verdicts[generation-store-usage].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 heki-contract-classes	source_model/every_rule_states_its_verdicts[heki-contract-classes].txt
 heki-project-checks	source_model/every_rule_states_its_verdicts[heki-project-checks].txt
 legacy-row-reads	source_model/every_rule_states_its_verdicts[legacy-row-reads].txt

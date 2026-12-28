@@ -28,7 +28,6 @@ from scripts import _package_classes as package_classes
 from scripts import _package_layers as package_layers
 from scripts import _source_model as source_model
 from scripts import (
-    check_generation_store_usage,
     check_ratchets,
     check_source_rules,
     check_stored_builds,
@@ -821,24 +820,6 @@ def _check_runs(form: Path) -> list[Finding]:
         ]
 
 
-def _generation_store_usage(form: Path) -> list[Finding]:
-    """Read the attributes a form's classes declare, as the fact table check reads the classes of the model graph.
-
-    Each attribute a class deriving from a model-graph class declares is a finding of a table without rows, and a
-    module the model cannot read is a finding of its own. A one-file form is read as the module it stands for, so the
-    check, which reads ``.py`` files only, also reads a grammar-gated ``.py.txt`` form.
-    """
-    with tempfile.TemporaryDirectory() as folder:
-        base = form.parent if form.is_dir() else Path(folder)
-        paths = sorted(form.rglob("*.py")) if form.is_dir() else [base / form.name.removesuffix(".txt")]
-        if not form.is_dir():
-            paths[0].write_text(form.read_text(encoding="utf-8"), encoding="utf-8")
-        problems = check_generation_store_usage.table_problems(rows=(), declaration_paths=paths)
-        places = [problem.path.relative_to(base).as_posix() for problem in problems]
-    pairs = zip(problems, places, strict=True)
-    return [Finding(p.target, _site(form, at, p.line), f"{at}:{p.line}: {p.message}") for p, at in pairs]
-
-
 def _coverage_exclusions(form: Path) -> list[Finding]:
     """Run coverage_exclusions over a form's modules as if every statement ran, with coverage's default marks."""
     found = []
@@ -1282,11 +1263,6 @@ RULES: dict[str, RuleRun] = {
         "scripts.legacy_row_reads",
         frozenset({"bindings", "references", "imports", "extents"}),
         _legacy_row_reads,
-    ),
-    "generation-store-usage": RuleRun(
-        "scripts.check_generation_store_usage",
-        frozenset({"bindings", "imports", "references"}),
-        _generation_store_usage,
     ),
     "generated-import-closure": RuleRun(
         "tests.test_generated_import_closure", frozenset({"bindings", "references", "extents"}), _unbound_names
