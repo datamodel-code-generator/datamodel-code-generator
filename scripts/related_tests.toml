@@ -30,8 +30,11 @@ prs = [6197]
 incident = "a new row in the fact tables failed the test that pins the row counts"
 paths = ["scripts/fact_tables.py", "scripts/heki_baseline.toml"]
 tests = [
-  "tests/parser/test_generation_store_usage.py",
   "tests/test_build_heki_contracts_script.py::test_the_package_has_no_heki_finding_beyond_the_baseline",
+  "tests/test_build_heki_contracts_script.py::test_attribute_fact_rows_refuse_contradictions",
+  "tests/test_build_heki_contracts_script.py::test_each_attribute_has_one_row",
+  "tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row",
+  "tests/test_build_heki_contracts_script.py::test_each_row_names_the_class_that_declares_its_attribute",
 ]
 
 [[rule]]
@@ -136,8 +139,17 @@ tests = [
 [[rule]]
 id = "parser-store-usage"
 incident = "lane G-33 sr5a: a new __dict__ marker write in a parser module failed the store-usage check on the stack top"
-paths = ["src/datamodel_code_generator/parser/*"]
-tests = ["tests/parser/test_generation_store_usage.py"]
+paths = [
+  "src/datamodel_code_generator/model/*",
+  "src/datamodel_code_generator/parser/*",
+  "src/datamodel_code_generator/reference.py",
+  "src/datamodel_code_generator/types.py",
+]
+tests = [
+  "tests/test_build_heki_contracts_script.py::test_each_attribute_of_the_model_graph_has_a_row",
+  "tests/test_build_heki_contracts_script.py::test_each_row_names_the_class_that_declares_its_attribute",
+  "tests/test_build_heki_contracts_script.py::test_every_dict_key_the_package_writes_on_a_row_owner_has_a_row",
+]
 
 [[rule]]
 id = "hook-pins"
@@ -239,7 +251,6 @@ paths = [
   "scripts/_package_classes.py",
   "scripts/_package_layers.py",
   "scripts/_source_model.py",
-  "scripts/check_generation_store_usage.py",
   "scripts/check_ratchets.py",
   "scripts/check_source_rules.py",
   "scripts/coverage_exclusions.py",

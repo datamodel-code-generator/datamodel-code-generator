@@ -1,0 +1,29 @@
+from typing import ClassVar
+
+
+class ClassVarInfo:
+    pass
+
+
+class DataModel:
+    covered: int
+    cache: ClassVar[dict[str, int]] = {}
+    info: ClassVarInfo
+    COUNT = 0
+
+    def __init__(self) -> None:
+        self.fresh = Part()
+        self.annotated: int = 2
+        self.fresh.attribute = 3
+
+    def method(self) -> None:
+        self.later = 1
+        setattr(self, "dynamic", 2)
+        self.first, self.second = 1, 2
+        self.head, *self.rest = 1, 2
+        self.covered += 1
+        self.__dict__["key"] = 1
+
+
+class Part:
+    attribute: int

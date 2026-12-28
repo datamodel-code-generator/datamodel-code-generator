@@ -99,9 +99,9 @@ def test_a_pattern_without_an_imported_module_misses_it() -> None:
     config = _config()
     for repo in config["repos"]:
         for hook in repo["hooks"] if repo["repo"] == "local" else []:
-            hook["files"] = hook.get("files", "").replace(r"|scripts/_source_model\.py", "")
+            hook["files"] = hook.get("files", "").replace(r"|scripts/_template_compiler/.*\.py", "")
     found = {hook: paths for hook, paths in missing_files(ROOT, config).items() if paths}
-    assert any("scripts/_source_model.py" in paths for paths in found.values()), found
+    assert any("scripts/_template_compiler/compiler.py" in paths for paths in found.values()), found
     assert_output("".join(f"{hook}: {', '.join(paths)}\n" for hook, paths in found.items()))
 
 
