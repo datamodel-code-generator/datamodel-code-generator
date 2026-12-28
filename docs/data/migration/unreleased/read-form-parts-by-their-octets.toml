@@ -1,0 +1,13 @@
+[[change]]
+id = "read-form-parts-by-their-octets"
+category = "experimental"
+title = "Generated FastAPI servers read multipart form parts the same on every Starlette version"
+summary = "With Starlette 1.11.0 or later, a generated server answered 500 to a multipart form whose names or text had a character outside Latin-1, and could read other text, and the bytes of a file part without a filename, wrong. It now reads the parts from their octets, as it did with Starlette 1.10; a malformed body still answers as the installed Starlette does."
+refs = ["#8575", "#8574"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+covers = [
+    "api_generation/fastapi_server/generated_client[forms].txt",
+]

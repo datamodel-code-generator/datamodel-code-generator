@@ -43,6 +43,16 @@ post_texts
   post_texts(body=TextsPostRequest(note='café', count=5, code='ab', ids=[1, 2], anything=None, styled=None, loose=None))
   < 204 -
   = None
+post_texts text outside Latin-1
+  > POST /texts [multipart/form-data; boundary=<boundary>]
+  post_texts(body=TextsPostRequest(note='日本語 🦊', count=None, code=None, ids=None, anything=None, styled=None, loose=None))
+  < 204 -
+  = None
+post_texts text that reads as UTF-8 octets
+  > POST /texts [multipart/form-data; boundary=<boundary>]
+  post_texts(body=TextsPostRequest(note='Ã©', count=None, code=None, ids=None, anything=None, styled=None, loose=None))
+  < 204 -
+  = None
 post_texts non-ASCII code
   ! DecodeError: DecodeError(operation_id='postTexts', reason='unencodable', location='body') [operation_id='postTexts', location=('body',), body_bytes=b'', truncated=False, cause=ParameterEncodingError("The text cannot be represented in its media type's charset")] unencodable
 post_texts members of any value
@@ -103,6 +113,16 @@ post_part_labels
   post_part_labels(body=PartLabelsPostRequest(id=1, labels={'a': 'x,y', 'b c': 'ä'}))
   < 204 -
   = None
+post_part_labels non-ASCII names
+  > POST /part-labels [multipart/form-data; boundary=<boundary>]
+  post_part_labels(body=PartLabelsPostRequest(id=None, labels={'名前': '狐', 'Ã©': 'é'}))
+  < 204 -
+  = None
+/part-labels body in ISO-8859-1
+  > POST /part-labels [multipart/form-data; boundary=<boundary>; charset=iso-8859-1]
+  post_part_labels(body=PartLabelsPostRequest(id=None, labels={'Ã©': 'Ã± é'}))
+  < 204 -
+  = (204, None)
 /styles unknown member of a closed exploded object
   > POST /styles [application/x-www-form-urlencoded]
   post_styles(body=StylesPostRequest(name='n', point=Point(x=1, y=None), corner=None, deep=None, spaced=None, piped=None, listed=None, path=None, meta=None, note=None))

@@ -1599,7 +1599,7 @@ that repeats, before the rest of the body is validated. A member without a type 
 is not JSON as it arrives instead: text for a field, bytes for a file. An `encoding` can also name one text media type
 in UTF-8 or US-ASCII, or in no charset, for a member of one scalar kind, such as
 `contentType: text/plain; charset=utf-8`, and any media types for a member holding files, such as `image/png`: the parts
-are read as they are without one, since Starlette reads every field part as UTF-8 text and keeps the bytes of a file,
+are read as they are without one, since the server reads every field part as UTF-8 text and keeps the bytes of a file,
 whatever media type the part names.
 
 Starlette limits what it reads from a multipart form, and the generated client sends a JSON part as a field: a field
@@ -1607,8 +1607,10 @@ part of more than 1 MiB (`max_part_size`) answers `400` with `Part exceeded maxi
 than 1000 fields or 1000 files. FastAPI's own `Form()` parameters have the same limits. Neither FastAPI nor Starlette
 has an application setting for them; only `await request.form(max_part_size=..., max_fields=..., max_files=...)` takes
 them, which a method of `--server-body-mode request` can call. A part with a filename is a file to Starlette, which
-does not limit its size. Starlette decodes a field part with the charset of the request's Content-Type, UTF-8 when it
-names none, and as Latin-1 only when that decoding fails, so such a part is accepted and read as Latin-1 text.
+does not limit its size. The server decodes the name and text of a field part with the charset of the request's
+Content-Type, UTF-8 when it names none, and as Latin-1 only when that decoding fails, so such a part is accepted and
+read as Latin-1 text. It does so itself, from the octets of the part, since Starlette 1.11 and later always read them
+as UTF-8.
 
 A schema can type the properties it does not declare, with `additionalProperties: {...}`. Their parts come under any
 name no declared member has and are read by the same rule, by the type the model keeps their values as, in a field of

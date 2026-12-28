@@ -519,7 +519,7 @@ def _json_type(encoding: WireDeclaration) -> bool:
 def _part_text(encoding: WireDeclaration) -> bool:
     """Return whether an encoding's contentType names one text media type in UTF-8 or US-ASCII, or in no charset.
 
-    Starlette reads a field part as UTF-8, whatever media type the part names.
+    The server reads a field part as UTF-8, whatever media type the part names.
     """
     return (
         (single := single_media(encoding)) is not None
@@ -553,8 +553,8 @@ def _json_members(media: MediaSpec, versions: OpenAPIVersions) -> frozenset[str 
 def _typed_members(media: MediaSpec, kinds: LexicalKinds, versions: OpenAPIVersions) -> frozenset[str | None]:
     """Return the multipart members whose encodings name media types the adapters read their parts in.
 
-    A member is read as JSON in a JSON media type; one of a single scalar kind, whose field parts Starlette reads as
-    UTF-8 text, in a text media type of that charset; and one holding files, whose bytes are kept, in any.
+    A member is read as JSON in a JSON media type; one of a single scalar kind, whose field parts the server reads
+    as UTF-8 text, in a text media type of that charset; and one holding files, whose bytes are kept, in any.
     """
     assert media.use is not None
     files = _files(media)
