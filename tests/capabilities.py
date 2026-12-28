@@ -145,6 +145,13 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
             "WebSocketNetworkError"
         ),
     ),
+    "httpx2-reads-first-coding-member": (
+        ("httpx2<2.18.2",),
+        (
+            "httpx2 before 2.18.2 decodes the first gzip member only and accepts truncated or trailing data, where "
+            "2.18.2 decodes every member and refuses such data"
+        ),
+    ),
     "no-type-statements": (
         ("python<3.12",),
         "Python 3.11 has no type statements (PEP 695): their errors read differently there",
