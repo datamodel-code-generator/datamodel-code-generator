@@ -2,15 +2,14 @@
 
 The checker imports the attribute-to-fact table (``ATTRIBUTE_FACTS`` in ``scripts/fact_tables.py``) and reads the
 declarations of the model graph through ``scripts/_source_model.py``. It refuses a second row of one attribute, and
-reports an attribute a model-graph class declares without a row: heki can judge a write only of an attribute some row
-names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds it.
+reports an attribute a model-graph class declares without a row: the finality check of the test suite watches only the
+attributes the rows name. A row whose kind, facts or access contradict each other is refused when
+``scripts/fact_tables.py`` builds it.
 
-heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` names the
-attributes of the rows, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
-exist today. A row that names nothing its owner declares is heki's (``unmatched-contract-entries``). The project checks
-of tests/test_build_heki_contracts_script.py hold the rest over ``heki inspect --project``: a row that names an
-attribute only a base class declares, a write of a ``__dict__`` key no row names, and a ``cached_property``, which
-writes its own name into ``__dict__``, on a class the table describes or one deriving from it that no cache row names.
+heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` takes the
+graph classes whole, and ``scripts/heki_baseline.toml`` records the writes outside store operations that exist today. A
+row that names nothing its owner declares, or an attribute only a base class does, fails a project check of
+tests/test_build_heki_contracts_script.py over ``heki inspect --project``.
 """
 
 from __future__ import annotations
@@ -275,7 +274,7 @@ def table_problems(
 ) -> list[Violation]:
     """Report model-graph attributes without a row.
 
-    A row that names nothing its owner declares is heki's: ``unmatched-contract-entries`` reports it.
+    A row that names nothing its owner declares is ``inherited_rows``' of tests/test_build_heki_contracts_script.py.
     """
     table = ATTRIBUTE_FACTS if rows is None else rows
     paths = [ROOT / path for path in DECLARATION_MODULES] if declaration_paths is None else declaration_paths

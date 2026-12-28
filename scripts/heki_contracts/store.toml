@@ -3,7 +3,11 @@
 # write the graph for an operation (`store-writers`) are the only writers, and the pipeline between the passes
 # writes no attribute of it. A write is judged in the scope that holds it.
 #
-# - `graph-writes`: the attributes of the graph. A new attribute is not guarded until it is named here.
+# - `graph-writes`: every attribute and `__dict__` key of the graph classes, a new one too, but the bookkeeping
+#   `graph-unguarded` names.
+# - `graph-class-names`: the names a graph class sets once, for all its objects or to build one, and who sets them.
+# - `graph-getters`: a graph class has no cached property but those of `graph-cached-properties`.
+# - `hook-writes`: a method of `store-hooks` writes only the attributes named there.
 # - `store-op`, `graph-builder`: a store operation is called only in the store module, where `GraphBuilder` calls it for
 #   the passes, and only that module makes a `GraphBuilder`.
 # - `store-call`, `store-read`, `store-write`: the members of the graph only the store may use.
@@ -12,9 +16,8 @@
 #   is the finality check's of the test suite (tests/checks/finality.py).
 
 [groups]
-# The store module and the methods that write the graph for a store operation, overrides included.
-store-writers = [
-  "datamodel_code_generator.parser.generation",
+# The methods that write the graph for a store operation, overrides included.
+store-hooks = [
   "datamodel_code_generator.model.base.DataModel._write_additional_properties_type",
   "datamodel_code_generator.model.base.DataModel.assign_forward_reference_fields",
   "datamodel_code_generator.model.base.DataModel.set_base_class",
@@ -29,6 +32,48 @@ store-writers = [
   "datamodel_code_generator.model.typed_dict.TypedDict._write_additional_properties_type",
   "datamodel_code_generator.types.DataType.replace_reference",
   "datamodel_code_generator.types.DataType.swap_with",
+]
+store-writers = ["datamodel_code_generator.parser.generation", "@store-hooks"]
+# Any function may write these: the links and the loading state, which other contracts and `_graph_links.py` keep, and
+# what the parser notes on an object it builds. Each has a bookkeeping row in scripts/fact_tables.py, which holds no
+# fact (`test_graph_writes_hold_every_fact_row`).
+graph-unguarded = [
+  { classes = "datamodel_code_generator.model.base.DataModel", attributes = ["_path_partner_model_key"] },
+  { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
+    "_deferred_inherited_class", "_deferred_inherited_field", "_deferred_inherited_type", "_explicit_field_alias",
+    "_field_origin", "_required_inherited_default_factory", "_required_inherited_init", "_type_list_unique_items",
+    "parent",
+  ] },
+  { classes = "datamodel_code_generator.reference.Reference", attributes = [
+    "_build_record", "_derived_from", "_fieldless_site", "_item_counts_site", "_name_request", "_ref_branch_schema",
+    "_schema_location", "_schema_location_conflict", "_schema_path", "children", "loaded", "source",
+  ] },
+  { classes = "datamodel_code_generator.types.DataType", attributes = [
+    "_binary_content", "_class_keywords", "_enum_literal", "_json_number", "_subtype_ref", "_type_origin",
+    "_unique_items", "_unique_items_set", "_untyped_value_name", "children", "parent",
+  ] },
+]
+# No bookkeeping: `imports` gives the import lines of a field, `PARSER_CONSTRUCTOR` builds one, and an object that keeps
+# a value under either name hides the class's; the others are the slots of Python and Pydantic, `__dict__` with every
+# fact in it.
+graph-class-names = [
+  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = ["__module__"] },
+  { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
+    "PARSER_CONSTRUCTOR", "__dict__", "__pydantic_extra__", "__pydantic_fields_set__", "__pydantic_private__",
+    "imports",
+  ] },
+  { classes = "datamodel_code_generator.types.DataType", attributes = [
+    "__dict__", "__pydantic_extra__", "__pydantic_fields_set__", "__pydantic_private__",
+  ] },
+]
+# The getter of a cached property writes it, so these stay out of the wildcard; `graph-writes` names them, so that no
+# other code writes them.
+graph-cached-properties = [
+  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = [
+    "_exclude_unset_dump", "has_constraints",
+  ] },
+  { classes = "datamodel_code_generator.model.base.DataModel", attributes = ["_uses_custom_root_template", "path"] },
+  { classes = "datamodel_code_generator.model.base.TemplateBase", attributes = ["template", "template_file_path"] },
 ]
 
 [[call-owners]]
@@ -189,60 +234,56 @@ classes = ["datamodel_code_generator.parser.base.Parser", "_"]
 [[write-owners]]
 name = "graph-writes"
 targets = [
-  { classes = "datamodel_code_generator.model.pydantic_v2.types.AnnotatedConstraintDataType", attributes = ["constrained_base"] },
-  { classes = "datamodel_code_generator.model.pydantic_v2.base_model.BaseModel", attributes = ["_validator_bindings"] },
-  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = ["_exclude_unset_dump", "has_constraints"] },
-  { classes = "datamodel_code_generator.model.pydantic_v2.dataclass.DataClass", attributes = ["_lookaround_regex_engine_checked"] },
-  { classes = "datamodel_code_generator.model.base.DataModel", attributes = [
-    "_additional_imports", "_builtin_name_bindings", "_custom_template_dir", "_field_name_bindings",
-    "_internal_template_data", "_nested_model_default_factory_order",
-    "_nested_model_default_factory_recursive_keys", "_nullable", "_schema_base_count",
-    "_schema_runtime_validation_module_plan", "_treat_dot_as_module", "_uses_custom_root_template", "base_classes",
-    "class_alias", "class_name", "custom_base_class", "dataclass_arguments", "decorators", "default", "description",
-    "discriminator_tag", "extra_template_data", "fields", "file_path", "frozen", "has_forward_reference",
-    "keyword_only", "methods", "path", "reused_reference", "serialized_as_any", "target_python_version"
-  ] },
-  { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
-    "_alias_resolution_class_name", "_built_default", "_default_named_types", "_forced_field_assignment",
-    "_hint_alias_values", "_hint_body_types", "_member_untaken_constraints", "_nullable_without_default",
-    "_overridden_constraints", "_raw_schema_default", "_raw_schema_explicit_field_extras",
-    "_runtime_expression_imports", "_type_dependent_constraints", "_unbound_field", "_unbuilt_default",
-    "_unconstrained_union_members", "_union_sibling_constraints", "_untaken_constraints", "alias", "const",
-    "constraints", "data_type", "default", "extras", "has_default", "name", "nullable",
-    "order_constructor_fields_by_written_defaults", "original_name", "read_only", "required", "serialization_alias",
-    "strip_default_none", "target_python_version", "type_has_null", "use_annotated",
-    "use_default_factory_for_optional_nested_models", "use_default_kwarg", "use_default_with_required",
-    "use_field_description", "use_field_description_example", "use_frozen_field", "use_inline_field_description",
-    "use_missing_sentinel", "use_one_literal_as_default", "use_serialization_alias", "use_serialize_as_any",
-    "validation_aliases", "write_only"
-  ] },
-  'DataModelFieldBase.extras["_compiled_python_pattern"]',
-  'DataModelFieldBase.extras["default_factory"]',
-  'DataModelFieldBase.extras["discriminator"]',
-  'DataModelFieldBase.extras["init"]',
-  'DataModelFieldBase.extras["is_classvar"]',
-  'DataModelFieldBase.extras["kw_only"]',
-  'DataModelFieldBase.extras["union_mode"]',
-  'DataModelFieldBase.extras["validate_default"]',
-  { classes = "datamodel_code_generator.types.DataType", attributes = [
-    "_enum_member_literal_reference", "_is_forward_reference", "_literal_import", "_runtime_expression_imports",
-    "_site_constraints", "_type_null", "alias", "data_types", "dict_key", "discriminator", "enum_member_literals",
-    "enum_member_tag_values", "given_container", "import_", "is_custom_type", "is_dict", "is_frozen_set", "is_func",
-    "is_list", "is_mapping", "is_object_python_type_root", "is_optional", "is_sequence", "is_set", "is_tuple",
-    "kwargs", "literals", "names_unknown_class", "needs_arbitrary_types", "preserve_union_member_order",
-    "python_type", "python_version", "reference", "strict", "treat_dot_as_module", "tuple_item_count", "type",
-    "use_generic_container", "use_serialize_as_any", "use_standard_collections", "use_union_operator"
-  ] },
-  { classes = "datamodel_code_generator.model.enum.Member", attributes = ["alias"] },
-  { classes = "datamodel_code_generator.parser.base.ModuleContext", attributes = ["models"] },
-  { classes = "datamodel_code_generator.parser.base.Parser", attributes = ["results"] },
-  { classes = "datamodel_code_generator.reference.Reference", attributes = ["duplicate_name", "name", "original_name", "path"] },
-  { classes = "datamodel_code_generator.model.pydantic_v2.root_model.RootModel", attributes = ["_literal_values", "_requires_literal_validation"] },
-  { classes = "datamodel_code_generator.model.base.TemplateBase", attributes = ["template", "template_file_path"] },
-  { classes = "datamodel_code_generator.model.typed_dict.TypedDict", attributes = ["use_total_false_for_typed_dict"] },
-  { classes = "datamodel_code_generator.types._AliasAnnotatedValue", attributes = ["annotation", "annotation_imports"] },
-  { classes = "datamodel_code_generator.model.msgspec._MetaAnnotatedType", attributes = ["meta"] },
-  { classes = "datamodel_code_generator.model.msgspec._MetaType", attributes = ["meta_keywords"] },
-  { classes = "datamodel_code_generator.model.base._RenderedDataModelField", attributes = ["annotated", "docstring", "field"] },
+  { classes = { subclasses-of = [
+    "datamodel_code_generator.model.base.ConstraintsBase",
+    "datamodel_code_generator.model.base.DataModelFieldBase",
+    "datamodel_code_generator.model.base.TemplateBase",
+    "datamodel_code_generator.model.base._RenderedDataModelField",
+    "datamodel_code_generator.model.enum.Member",
+    "datamodel_code_generator.reference.Reference",
+    "datamodel_code_generator.types.DataType",
+  ] }, attributes = "*", exclude = ["@graph-cached-properties", "@graph-class-names", "@graph-unguarded"] },
+  "@graph-cached-properties",
+  "datamodel_code_generator.parser.base.ModuleContext.models",
+  "datamodel_code_generator.parser.base.Parser.results",
 ]
 allowed-writers = ["@store-writers"]
+
+# `_merge_untaken_constraints` and `__deepcopy__` write names they read at run time: the baseline records them for
+# `graph-writes`.
+[[write-owners]]
+name = "graph-class-names"
+targets = ["@graph-class-names"]
+allowed-writers = [
+  "datamodel_code_generator.model._constraints.<module>",
+  "datamodel_code_generator.model.base.DataModelFieldBase._merge_untaken_constraints",
+  "datamodel_code_generator.model.msgspec.import_extender",
+  "datamodel_code_generator.model.pydantic_v2.base_model.<module>",
+  "datamodel_code_generator.model.pydantic_v2.base_model._construct_parser_simple_field",
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.types.DataType.__deepcopy__",
+  "datamodel_code_generator.types._build_valid",
+]
+
+[[write-owners]]
+name = "graph-getters"
+targets = [
+  { classes = { subclasses-of = [
+    "datamodel_code_generator.model.base.ConstraintsBase",
+    "datamodel_code_generator.model.base.DataModelFieldBase",
+    "datamodel_code_generator.model.base.TemplateBase",
+    "datamodel_code_generator.model.base._RenderedDataModelField",
+    "datamodel_code_generator.model.enum.Member",
+    "datamodel_code_generator.reference.Reference",
+    "datamodel_code_generator.types.DataType",
+  ] }, attributes = "*", exclude = ["@graph-cached-properties"] },
+]
+forbidden-writers = [{ decorated-with = ["functools.cached_property"] }]
+
+[[write-owners]]
+name = "hook-writes"
+targets = [{ classes = "*", attributes = "*", exclude = [{ classes = "*", attributes = [
+  "_additional_imports", "_internal_template_data", "base_classes", "children", "const", "data_type", "data_types",
+  "dict_key", "extra_template_data", "fields", "parent", "path", "reference", "use_annotated",
+] }] }]
+forbidden-writers = ["@store-hooks"]

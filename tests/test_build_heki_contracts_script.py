@@ -3,13 +3,13 @@
 heki is a development dependency: the ``heki`` dependency group, which ``dev`` includes and of CI only the ``heki`` tox
 environment installs, so the tests that run it need the ``heki`` capability. ``scripts/heki.toml`` holds the settings
 and includes the contracts of ``scripts/heki_contracts/``, by family; ``scripts/heki_baseline.toml`` records today's
-findings, which only shrink (``scripts/check_ratchets.py`` counts their sites). Where a contract repeats a record of
-the repository that heki cannot read (the fact rows, the builder homes, the run-state classes), a test here holds the
-two equal.
+findings, which only shrink (``scripts/check_ratchets.py`` counts their sites). Where a contract depends on a record of
+the repository that heki cannot read (the fact rows, the builder homes, the run-state classes), a test here holds it to
+that record.
 
 The project checks at the end hold what heki's contracts held until heki 0.29.0, which has no key for them: a call
 target with an argument list (``stacklevel``, a builder's keyword mark, a ``module=`` or ``construct=`` argument),
-``forbid-cached-property-on``, ``unlisted-dict-keys``, ``inherited-contract-entries`` and ``protocol-subclasses``.
+``unlisted-dict-keys``, ``inherited-contract-entries`` and ``protocol-subclasses``.
 They read the code as it is: the source model of the package, its classes, and the calls and writes
 ``heki inspect --project`` lists. The sites allowed today are tables the ratchet counts (``allowlist:<NAME>``), so
 they only shrink. The cuts at ``#`` are the ``hash-split`` source rule of scripts/check_source_rules.py again.
@@ -30,7 +30,7 @@ import warnings
 from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 import pytest
 import tomllib
@@ -58,7 +58,6 @@ from tests.test_check_ratchets_script import _repository, _stable
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
-    from scripts._source_model import Scope as ModelScope
     from scripts._source_model import SourceModule
 
 pytestmark = pytest.mark.xdist_group("where-repo")
@@ -388,6 +387,12 @@ def _write_seeded_files(path: Path, files: dict[str, str]) -> None:
     (path / "scripts").mkdir()
 
 
+def _written(target: str, message: str) -> str:
+    """Return the target of a report, or the attribute it writes where the target takes whole classes."""
+    written = re.search(r" writes `([^`]+)`", message) if 'attributes = "*"' in target else None
+    return written[1] if written else target
+
+
 def _reports(result: subprocess.CompletedProcess[str]) -> str:
     """Return the exit code and the reports of a heki run with JSON output as stored text, with each site count.
 
@@ -401,7 +406,7 @@ def _reports(result: subprocess.CompletedProcess[str]) -> str:
             item["line"],
             item["rule_code"],
             item["qualname"],
-            item["target"],
+            _written(item["target"], item["message"]),
             item.get("sites"),
         )
         for item in (document if isinstance(document, list) else [])
@@ -645,7 +650,8 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
             "builder:",
             "held:",
             "table:",
-            "graph-writes",
+            "graph-",
+            "hook-writes",
             "store-op",
             "store-call:",
             "store-read:",
@@ -654,7 +660,11 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     ]
 
     assert {name.partition(":")[0] for name, _ in judged} == {
+        "graph-builder",
+        "graph-class-names",
+        "graph-getters",
         "graph-writes",
+        "hook-writes",
         "store-op",
         "store-call",
         "store-read",
@@ -1242,10 +1252,8 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
 
 
 STORE = HAND_WRITTEN / "store.toml"
-GRAPH_WRITTEN = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
 STORE_RUN_STATE = frozenset({"ModuleContext.models", "Parser.results"})
 """The rows of the parser run state that store operations write."""
-"""The kinds of rows whose attributes only the store and its hooks write."""
 
 
 def _store_table(kind: str, name: str) -> dict[str, list]:
@@ -1254,31 +1262,67 @@ def _store_table(kind: str, name: str) -> dict[str, list]:
     return table
 
 
-@pytest.mark.allow_direct_assert("a row the store contracts miss must fail the test, not be stored as an output")
-def test_graph_writes_names_the_attributes_of_the_fact_tables_and_no_other() -> None:
-    """``graph-writes`` of store.toml names, as (class, attribute), each fact, presentation and cache row written.
+class _Members(TypedDict):
+    """A target table that names attributes of one class."""
 
-    The rows of the parser run state that no store operation writes are the run's own. A row the contract lacks would
-    leave its attribute writable by any function; a name no row holds is a guard of nothing.
+    classes: str
+    attributes: list[str]
+
+
+def _named(entries: Iterable[_Members]) -> set[tuple[str, str]]:
+    """Return the class name and attribute of each member the target tables ``entries`` name."""
+    return {(entry["classes"].rpartition(".")[2], attribute) for entry in entries for attribute in entry["attributes"]}
+
+
+@pytest.mark.allow_direct_assert("a row the store contracts miss must fail the test, not be stored as an output")
+def test_graph_writes_hold_every_fact_row() -> None:
+    """``graph-writes`` of store.toml guards each fact, presentation and cache row, by its class or by name.
+
+    The classes it takes whole hold every row but those of the parser run state, of which it names the ones store
+    operations write. What its ``exclude`` leaves out, by a group or by name, is a cached property the contract names,
+    a name of ``graph-class-names``, or has a bookkeeping row, and no fact has an attribute of that name.
+    ``graph-getters`` takes the same classes whole.
     """
     repo = default_repo()
+    classes = package_classes.Classes(repo)
+    groups = tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]
+    whole, named, *run_state = _store_table("write-owners", "graph-writes")["targets"]
+    roots = whole["classes"]["subclasses-of"]
+    taken = {name.rpartition(".")[2] for name in classes.bases if not {*roots}.isdisjoint(classes.lineage(name))}
     rows = {
-        (row.owner, package_classes.attribute_name(repo, row.attribute, row.access))
+        (row.owner, package_classes.attribute_name(repo, row.attribute, row.access)): row
         for row in ATTRIBUTE_FACTS
-        if row.kind in GRAPH_WRITTEN
-        and (row.owner not in PARSER_STATE_OWNERS or f"{row.owner}.{row.attribute}" in STORE_RUN_STATE)
+        if row.owner not in PARSER_STATE_OWNERS
     }
-    named: set[tuple[str, str]] = set()
-    for target in _store_table("write-owners", "graph-writes")["targets"]:
-        if isinstance(target, str):
-            owner, _, attribute = target.partition(".")
-            named.add((owner, attribute))
-        else:
-            named.update((target["classes"].rpartition(".")[2], attribute) for attribute in target["attributes"])
+    excluded = [groups[entry[1:]] if isinstance(entry, str) else [entry] for entry in whole["exclude"]]
+    cached = {name for name, row in rows.items() if row.access is Access.CACHED_PROPERTY}
+    left_out = {name for entries in excluded for name in _named(entries)} - cached
+    bookkeeping = {name for name, row in rows.items() if row.kind is FactKind.BOOKKEEPING}
 
-    assert (sorted(rows - named), sorted(named - rows)) == ([], []), (
-        "name the row in graph-writes of scripts/heki_contracts/store.toml, or drop the name no row holds"
+    assert sorted({owner for owner, _ in rows} - taken) == []
+    assert {".".join(target.split(".")[-2:]) for target in run_state} == STORE_RUN_STATE
+    assert (whole["attributes"], named, _named(groups["graph-cached-properties"])) == (
+        "*",
+        "@graph-cached-properties",
+        cached,
     )
+    assert left_out - bookkeeping == _named(groups["graph-class-names"])
+    assert {name for _, name in left_out} & {name for _, name in rows.keys() - bookkeeping} == set()
+    assert [_store_table("write-owners", name)["targets"] for name in ("graph-class-names", "graph-getters")] == [
+        ["@graph-class-names"],
+        [{**whole, "exclude": ["@graph-cached-properties"]}],
+    ]
+
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("a name no store hook writes must fail the test, not be stored as an output")
+def test_hook_writes_names_what_the_store_hooks_write() -> None:
+    """The hooks write each name directly, and ``Reference.children`` through ``_graph_links.py``."""
+    hooks = tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]["store-hooks"]
+    writes = [write for scope in _inspect(ROOT) if scope["fqn"] in hooks for write in scope["writes"]["attrs"]]
+    ((target,), written) = _store_table("write-owners", "hook-writes")["targets"], {"children"}
+    written |= {write["attr"] for write in writes if write["direct"]}
+    assert target["exclude"][0]["attributes"] == sorted(written)
 
 
 DECISIONS = HAND_WRITTEN / "decisions.toml"
@@ -1412,8 +1456,7 @@ REQUIREMENT_READERS = (
 )
 """The functions that answer whether the target Python has a construct (``construct`` is their parameter)."""
 INITIALIZERS = frozenset({"__init__", "__post_init__", "model_post_init", "__setstate__"})
-"""The methods that initialize an object of their class, whose writes on it are no writes of the graph (heki 0.28.0
-left them out of ``unlisted-dict-keys``)."""
+"""The methods that initialize an object of their class, whose writes on it are no writes of the graph."""
 HOST_SUFFIX = "Host"
 """The suffix of the Protocols through which a concern module may reach a private member (``allowed-protocols``)."""
 
@@ -1640,17 +1683,6 @@ def backend_names(
                 yield call, _caller(module, model, call), f"construct={construct!r}"
 
 
-def cached_properties(model: SourceModule, scope: ModelScope) -> list[ModelScope]:
-    """Return the methods of a class scope decorated with ``functools.cached_property`` (read by origin)."""
-    return [
-        child
-        for child in scope.children
-        if child.kind == "function"
-        and isinstance(child.node, ast.stmt)
-        and "functools.cached_property" in model.decorator_origins(child.node)
-    ]
-
-
 @needs("heki")
 @pytest.mark.allow_direct_assert("a bypass of a builder must fail the test, not be stored as an expected output")
 def test_keyword_marks_are_made_only_by_their_builders() -> None:
@@ -1704,99 +1736,40 @@ def test_parser_code_names_no_backend_module_and_asks_no_typed_dict_construct() 
     assert found == [], "parser code must query a neutral capability, not a backend or a TypedDict construct"
 
 
-@pytest.mark.allow_direct_assert("a cached property outside the cache rows must fail, not be stored as an output")
-def test_no_fact_row_owner_caches_a_property_no_cache_row_names() -> None:
-    """A ``cached_property`` writes its own name into ``__dict__``, outside the generation store.
+@needs("heki")
+@pytest.mark.allow_direct_assert("a key without a row must fail the test, not be stored as an expected output")
+def test_every_dict_key_the_package_writes_on_a_row_owner_has_a_row() -> None:
+    """A row names each ``__dict__`` key the package writes on an object of a class with rows.
 
-    On every class of the package named as an owner of a row of scripts/fact_tables.py outside the parser run state,
-    and on every class deriving from one (bases read by origin), a method decorated with ``functools.cached_property``
-    is one a cache row names on the class or on a class it derives from: its value is a cache of the class, never a
-    fact of the graph.
+    ``graph-writes`` of ``store.toml`` reports such a key on the graph, but heki 0.42 has no target for a key without
+    the attribute of that name: the keys of the parser run state, and those in a function a contract lets write the
+    attribute, are held here. The store module may write any key, and one of `INITIALIZERS` any of its own object.
     """
-    classes = package_classes.Classes(default_repo())
-    owners = {row.owner for row in ATTRIBUTE_FACTS if row.owner not in PARSER_STATE_OWNERS}
-    named = {(row.owner, row.attribute) for row in ATTRIBUTE_FACTS if row.access is Access.CACHED_PROPERTY}
-    found = []
-    for name, (model, scope) in sorted(classes._scopes.items()):
-        lineage = [base.rpartition(".")[2] for base in classes.lineage(name) if base in classes.bases]
-        if not owners.intersection(lineage):
-            continue
-        found += [
-            f"{name}.{method}"
-            for child in cached_properties(model, scope)
-            for method in [child.qualname.rpartition(".")[2]]
-            if not any((base, method) in named for base in lineage)
-        ]
-
-    assert found == [], "compute the value without caching it on the object, or add a cache row that names it"
-
-
-def unlisted_key_writes(root: Path, rows: Iterable[AttributeFact]) -> tuple[list[str], list[tuple[str, str]]]:
-    """Return the writes of ``__dict__`` keys no write-owners row names, in the package under ``root``.
-
-    heki lists each ``__dict__`` item write on a known class as a ``dict_direct`` write; on a value it cannot tie to a
-    class the write is an unresolved one by the key's name, with a ``__dict__`` subscript at its place. A class is an
-    owner by its name or the name of a class of the package it derives from (as in heki, through bases read by origin).
-    The generation store module may write any key, and a class's `INITIALIZERS` any key of the object they initialize.
-    The first list holds the writes on an owner, the second the writes on a value of unknown class, by writer and key.
-    """
-    repo = Repo(root, Page([], [], [], []))
-    named: dict[str, set[str]] = {}
-    for row in rows:
-        named.setdefault(row.owner, set()).add(package_classes.attribute_name(repo, row.attribute, row.access))
-    keys = {key for owned in named.values() for key in owned}
+    repo = default_repo()
     classes = package_classes.Classes(repo)
-    on_owners: list[str] = []
-    unresolved: list[tuple[str, str]] = []
-    for scope in _inspect(root):
+    rows = {(row.owner, package_classes.attribute_name(repo, row.attribute, row.access)) for row in ATTRIBUTE_FACTS}
+    groups = tomllib.loads(STORE.read_text(encoding="utf-8"))["groups"]
+    class_names = {name for _, name in _named(groups["graph-class-names"])}
+    found = []
+    for scope in _inspect(ROOT):
         if scope["module"] == STORE_MODULE:
             continue
+        holder, _, method = scope["fqn"].rpartition(".")
         for write in scope["writes"]["attrs"]:
-            owners = [name.rpartition(".")[2] for name in classes.lineage(write["class"]) if name in classes.bases]
-            described = [owner for owner in owners if owner in named]
-            holder, _, method = scope["fqn"].rpartition(".")
-            if (
-                write["direct"]
-                and write["kind"] == "dict_direct"
-                and described
-                and not (method in INITIALIZERS and classes.derives(holder, write["class"]))
-                and not any(write["attr"] in named[owner] for owner in described)
-            ):
-                on_owners.append(f"{scope['fqn']} writes {write['class']}.__dict__[{write['attr']!r}]")
-        lines = Path(root, scope["path"]).read_text(encoding="utf-8").splitlines()
-        unresolved.extend(
-            (scope["fqn"], access["name"])
+            if not write["direct"] or write["kind"] != "dict_direct":
+                continue
+            owners = {name.rpartition(".")[2] for name in classes.lineage(write["class"]) if name in classes.bases}
+            named = {attribute for owner, attribute in rows if owner in owners}
+            initializes = method in INITIALIZERS and classes.derives(holder, write["class"])
+            unnamed = {write["attr"]} - named if named and not initializes else ()
+            found += [f"{scope['fqn']} writes {write['class']}.__dict__[{attribute!r}]" for attribute in unnamed]
+        found += [
+            f"{scope['fqn']} writes {access['name']} on an object of unknown class"
             for access in scope["unresolved"]
-            if access["access"] == "write"
-            and "__dict__[" in lines[access["at"]["line"] - 1]
-            and access["name"] not in keys
-        )
-    return sorted(on_owners), sorted(unresolved)
+            if access["access"] == "write" and access["name"] in class_names
+        ]
 
-
-@needs("heki")
-@pytest.mark.allow_direct_assert("an unlisted key must fail the test, not be stored as an expected output")
-def test_every_dict_key_the_package_writes_on_a_row_owner_has_a_row() -> None:
-    """A write of a ``__dict__`` key on an owner of a row, or on a value of unknown class, writes a key a row names.
-
-    `unlisted_key_writes` reads the writes as heki lists them.
-    """
-    assert unlisted_key_writes(ROOT, ATTRIBUTE_FACTS) == ([], []), "add a row for the key to scripts/fact_tables.py"
-
-
-@needs("heki")
-def test_the_dict_key_check_finds_every_form_of_the_seeded_package(tmp_path: Path) -> None:
-    """`unlisted_key_writes` finds every form of a write of a key no row names in the seeded package ``keys``.
-
-    The package's docstrings list the forms; a key a row names, a bookkeeping key, a mutation of an entry and a
-    namespace no row describes are no finding.
-    """
-    _seeded("keys", tmp_path)
-    on_owners, unresolved = unlisted_key_writes(tmp_path, SEEDED_KEY_ROWS)
-
-    assert_output(
-        "".join(f"{line}\n" for line in [*on_owners, *(f"{fqn} writes ?.__dict__[{key!r}]" for fqn, key in unresolved)])
-    )
+    assert found == [], "add a row for the key to scripts/fact_tables.py"
 
 
 def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
@@ -1807,9 +1780,8 @@ def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
     A class declares what its body binds or annotates and what the code writes on a value of the class (``self.x =
     ...``, a ``__dict__`` item, as ``heki inspect --project`` lists the writes); a ``__dict__`` key written on a value
     of unknown class is declared by no class, and a row names it. A row whose classes of its owner's name
-    declare nothing of the name names the attribute of a base class, or nothing at all: only the rows that
-    ``graph-writes`` of ``store.toml`` names are also heki's error then (``unmatched-contract-entries``), so the
-    bookkeeping rows are held here.
+    declare nothing of the name names the attribute of a base class, or nothing at all, which no contract tells:
+    ``graph-writes`` of ``store.toml`` takes whole classes.
     """
     repo = Repo(root, Page([], [], [], []))
     classes = package_classes.Classes(repo)

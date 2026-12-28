@@ -836,10 +836,13 @@ helpers. Read dependency information through `GenerationIndex` queries instead
 of using `Reference.children` as a reverse index.
 
 heki checks every write of a fact, presentation or cache attribute of the
-graph: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names
-the attributes of the rows of `scripts/fact_tables.py` (and the model lists of
-the parser run state, `Parser.results` and `ModuleContext.models`), which only
-the store module and its writers may write. Each write is judged in
+graph: the `graph-writes` contract of `scripts/heki_contracts/store.toml` takes
+the graph classes whole, a new attribute, `__dict__` key or cached property too
+(and the model lists of the parser run state, `Parser.results` and
+`ModuleContext.models`), and only the store module and its writers may write
+them. Its `graph-unguarded` group names the bookkeeping that any function may
+write; add a name there only for a bookkeeping row. A new `cached_property` on
+a graph class fails `graph-getters`, whatever its name. Each write is judged in
 the function that makes it, whether a test reaches it or not; no run-time check
 of the test suite repeats it. Writes that bypassed the store when the contracts
 were written are recorded in `scripts/heki_baseline.toml` (see the heki
@@ -857,21 +860,20 @@ The methods that write the graph for the store operations that run them (the
 hooks such as `process_const` and `set_base_class`, and the reference mutators
 such as `replace_data_type` and `replace_reference`) and the bookkeeping of a
 reference (`Reference.children`, `loaded`, `source`) are listed in
-`scripts/heki_contracts/store.toml`. Each method gets a `call-owners`
-contract: only the store module, the method's own class and the callers the
-contract names may call it, and it may write what the store module writes
-(`store-writers`). A call of
-one from a parser pass is a `MUT204` finding (`MUT207` on a receiver whose class
-heki cannot tell, such as an unannotated parameter or a callback), and a read of
-`Reference.children` outside `reference.py`, `_graph_links.py` and the store a
-`MUT203` one.
+`scripts/heki_contracts/store.toml`. Each method gets a `call-owners` contract:
+only the store module, the method's own class and the callers the contract
+names may call it, and it may write only the attributes `hook-writes` names. A
+call of one from a parser pass is a `MUT204` finding (`MUT207` on a receiver
+whose class heki cannot tell, such as an unannotated parameter or a callback),
+and a read of `Reference.children` outside `reference.py`, `_graph_links.py`
+and the store a `MUT203` one.
 
 The local pre-commit hook `generation-store-usage` runs
 `scripts/check_generation_store_usage.py`, which checks the table itself: a new
 attribute on `DataType`, a field or a model needs a row in `ATTRIBUTE_FACTS`,
-and an attribute row that names nothing the classes declare fails. A new
-`__dict__` key needs a row too: heki reports a write of a key no row names, and
-a row whose attribute or key the package no longer has. The hook runs when a
+so that the finality check can watch it: heki guards its writes without a row.
+A row whose attribute or key no class has fails a test of
+`tests/test_build_heki_contracts_script.py`. The hook runs when a
 parser file changes; after editing `model/`, `types.py` or the table, run the
 script yourself (the test suite runs it too).
 

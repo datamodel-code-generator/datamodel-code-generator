@@ -1,6 +1,6 @@
 """Tests for the attribute-to-fact table check.
 
-heki checks the writes against the contracts built from the table (``tests/test_build_heki_contracts_script.py``).
+heki checks the writes against its contracts (``tests/test_build_heki_contracts_script.py``).
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def test_attribute_fact_rows_refuse_contradictions() -> None:
 def test_table_problems_report_unclassified_attributes(tmp_path: Path) -> None:
     """Every declared attribute of the model graph needs a row.
 
-    A row that names nothing is heki's to judge (``unmatched-contract-entries``), and so is a key written without a row.
+    A key written without a row is heki's to judge (``graph-writes``).
     """
     declarations = tmp_path / "declarations.py"
     declarations.write_text(

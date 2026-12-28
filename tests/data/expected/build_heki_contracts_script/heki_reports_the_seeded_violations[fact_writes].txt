@@ -1,17 +1,23 @@
 exit: 1
-src/datamodel_code_generator/parser/forms.py:16: MUT204 through_the_store datamodel_code_generator.parser.generation.GenerationStore.set_fields
-src/datamodel_code_generator/parser/forms.py:20: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:21: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:22: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:23: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:23: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:24: MUT201 reorder { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:34: MUT201 mark_through_an_alias { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = "extras" }
-src/datamodel_code_generator/parser/forms.py:38: MUT204 rebase_in_a_callback datamodel_code_generator.model.base.DataModel.set_base_class
-src/datamodel_code_generator/parser/forms.py:42: MUT201 set_base_class { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/forms.py:47: MUT205 clear_untyped fields
-src/datamodel_code_generator/parser/seeded.py:16: MUT201 rename_fields { classes = "datamodel_code_generator.model.base.DataModel", attributes = "fields" }
-src/datamodel_code_generator/parser/seeded.py:20: MUT201 register { classes = "datamodel_code_generator.parser.base.Parser", attributes = "results" }
+src/datamodel_code_generator/model/base.py:20: MUT201 DataModel.set_base_class datamodel_code_generator.model.base.DataModel._new_by_a_hook
+src/datamodel_code_generator/model/base.py:26: MUT201 DataModel.rendered datamodel_code_generator.model.base.DataModel.rendered
+src/datamodel_code_generator/parser/forms.py:18: MUT204 through_the_store datamodel_code_generator.parser.generation.GenerationStore.set_fields
+src/datamodel_code_generator/parser/forms.py:22: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:23: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:24: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:25: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:25: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:26: MUT201 reorder datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:36: MUT201 mark_through_an_alias datamodel_code_generator.model.base.DataModelFieldBase.extras
+src/datamodel_code_generator/parser/forms.py:40: MUT204 rebase_in_a_callback datamodel_code_generator.model.base.DataModel.set_base_class
+src/datamodel_code_generator/parser/forms.py:44: MUT201 set_base_class datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/forms.py:49: MUT205 clear_untyped fields
+src/datamodel_code_generator/parser/forms.py:53: MUT201 new_attribute datamodel_code_generator.model.base.DataModel.reviewed
+src/datamodel_code_generator/parser/forms.py:57: MUT201 new_key datamodel_code_generator.model.base.DataModelFieldBase._reviewed
+src/datamodel_code_generator/parser/forms.py:61: MUT205 new_key_untyped _reviewed
+src/datamodel_code_generator/parser/forms.py:65: MUT201 drop_a_cached_property { classes = "datamodel_code_generator.model.base.DataModel", attributes = "path" }
+src/datamodel_code_generator/parser/seeded.py:16: MUT201 rename_fields datamodel_code_generator.model.base.DataModel.fields
+src/datamodel_code_generator/parser/seeded.py:20: MUT201 register datamodel_code_generator.parser.base.Parser.results
 src/datamodel_code_generator/parser/seeded.py:24: MUT204 rebase datamodel_code_generator.model.base.DataModel.set_base_class
 src/datamodel_code_generator/parser/seeded.py:28: MUT203 users Reference.children
 src/datamodel_code_generator/parser/seeded.py:32: MUT201 unload Reference.loaded

@@ -1,12 +1,34 @@
-class DataModel:
+"""``set_base_class`` is a store hook: it may write ``DataModel.fields`` and no key its contract does not name.
+
+``path`` is a cached property the contract names; ``rendered`` is a new one, whose getter writes ``__dict__``.
+"""
+
+from functools import cached_property
+
+
+class TemplateBase:
+    pass
+
+
+class DataModel(TemplateBase):
     def __init__(self) -> None:
         self.fields: list[str] = []
         self.set_base_class()
 
     def set_base_class(self) -> None:
         self.fields = []
+        self.__dict__["_new_by_a_hook"] = True
+
+    @cached_property
+    def path(self) -> str:
+        return ""
+
+    @cached_property
+    def rendered(self) -> str:
+        return ""
 
 
 class DataModelFieldBase:
     def __init__(self) -> None:
         self.extras: dict[str, object] = {}
+        self.parent: DataModel | None = None

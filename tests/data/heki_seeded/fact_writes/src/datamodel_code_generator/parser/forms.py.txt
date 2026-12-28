@@ -3,7 +3,9 @@
 Through a store operation called by the pass itself, not through the store's builder (a finding), by every list
 mutator, to a deep copy (none: no graph object holds it), through a container alias, by a store-only method that a
 callback calls on an untyped receiver, by a function that only shares the name of such a method (judged by the
-attribute it writes), and through a receiver whose class heki cannot tell (``MUT205``).
+attribute it writes), and through a receiver whose class heki cannot tell (``MUT205``). Then what no contract names: a new
+attribute, a new ``__dict__`` key on a typed and on an untyped object, a cached property dropped from ``__dict__``, and
+the bookkeeping link ``parent``, which any function may write.
 """
 
 from copy import deepcopy
@@ -45,3 +47,23 @@ def set_base_class(model: DataModel) -> None:
 def clear_untyped(models):
     for model in models:
         model.fields = []
+
+
+def new_attribute(model: DataModel) -> None:
+    model.reviewed = True
+
+
+def new_key(field: DataModelFieldBase) -> None:
+    field.__dict__["_reviewed"] = True
+
+
+def new_key_untyped(field):
+    field.__dict__["_reviewed"] = True
+
+
+def drop_a_cached_property(model: DataModel) -> None:
+    model.__dict__.pop("path", None)
+
+
+def unlink(field: DataModelFieldBase) -> None:
+    field.parent = None
