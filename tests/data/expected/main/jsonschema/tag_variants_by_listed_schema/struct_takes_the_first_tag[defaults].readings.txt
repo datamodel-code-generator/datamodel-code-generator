@@ -1,3 +1,5 @@
+tagged warns: With --tag-variants-by-listed-schema Prime has only the tag 'prime', as a msgspec Struct takes one tag: documents and defaults that carry 'Prime' as 'type' are not read as Prime.
+tagged warns: With --tag-variants-by-listed-schema Strobe has only the tag 'strobe', as a msgspec Struct takes one tag: documents and defaults that carry 'Strobe' as 'type' are not read as Strobe.
 {} (valid)
   released: Camera(lens=UNSET, flash=UNSET, kit=Strobe(power=UNSET))
   tagged: Camera(lens=UNSET, flash=UNSET, kit={'type': 'Strobe'})

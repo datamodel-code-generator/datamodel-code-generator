@@ -749,10 +749,12 @@ Typing customization:
                         variant, or a duplicate that --reuse-model replaced. A
                         name the class is tagged by stays beside the keys, but
                         a msgspec Struct, which has one tag, takes the first
-                        key in its place. Without it such a class carries its
-                        own name or an internal path of the generator, and the
-                        union refuses the documents that carry the key, as in
-                        0.118.0.
+                        key in its place: documents and defaults that carry
+                        the name or another key are not read as that Struct,
+                        and a warning names them. Without the option such a
+                        class carries its own name or an internal path of the
+                        generator, and the union refuses the documents that
+                        carry the key, as in 0.118.0.
   --type-mappings TYPE_MAPPINGS [TYPE_MAPPINGS ...]
                         Override default type mappings. Format:
                         "type+format=target" (e.g., "string+binary=string" to

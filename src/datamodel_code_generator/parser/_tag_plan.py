@@ -765,8 +765,7 @@ def _tags_by_listed_schemas(
     name = _schema_path_segment(model)
     by_name = written == [name] and name not in held.union(tags) and all(v.keys_name_wrapper for v in listed)
     kept = tuple(tag for tag in written if tag not in internal)
-    joined = _every_tag((taken, kept) if by_name else (kept, taken))
-    return listed[0], joined[:1] if field_.is_class_var else joined
+    return listed[0], _every_tag((taken, kept) if by_name else (kept, taken))
 
 
 @final
@@ -2001,19 +2000,27 @@ class VariantTags:
     kept: list[DiscriminatorValue]
     owner: str
     others: dict[str, list[DiscriminatorValue]]
+    struct_tags: list[DiscriminatorValue] = field(default_factory=list)
+    """The tags ``TagPlan.listed_schema_tags`` gives a struct, which takes the first alone and refuses the others."""
 
     def holds(self, tags: Sequence[DiscriminatorValue]) -> bool:
         """Return whether the variant keeps every one of the tags, so a union that maps it to them decodes it."""
         return same_tags([*self.kept, *tags], self.kept, "legacy-python-equality")
 
     def warning_messages(self) -> Iterator[str]:
+        name = self.variant.class_name
         if others := {union: tags for union, tags in self.others.items() if not self.holds(tags)}:
-            name = self.variant.class_name
             unions = ", ".join(f"{union} ({_format_tags(tags)})" for union, tags in others.items())
             yield (
                 f"{name} is a variant of discriminated unions that map {stable_repr(self.property_name)} to different "
                 f"tags: it keeps {_format_tags(self.kept)} from {self.owner}, so these unions cannot decode it: "
                 f"{unions}."
+            )
+        if refused := [tag for tag in self.struct_tags[1:] if not any(tag in tags for tags in others.values())]:
+            yield (
+                f"With --tag-variants-by-listed-schema {name} has only the tag {_format_tags(self.struct_tags[:1])}, "
+                f"as a msgspec Struct takes one tag: documents and defaults that carry {_format_tags(refused)} as "
+                f"{stable_repr(self.property_name)} are not read as {name}."
             )
 
 
@@ -2229,8 +2236,8 @@ class TagPlan:
         to the tags of every union that lists the variant, else to its class name. The keys that name a nullable schema
         or an alias of a variant join its tag. They come before the name of its schema where that is its tag, every
         union lists it through such a schema and names it by a key, and none of them has the name as a key or a tag. A
-        tag that another variant of one of these unions has or is listed with is not taken, and a struct takes the first
-        tag alone. The unions were decided on the tags replaced here, so each keeps its form.
+        tag that another variant of one of these unions has or is listed with is not taken. The unions were decided on
+        the tags replaced here, so each keeps its form.
         """
         by_field: dict[int, tuple[DataModelFieldBase, list[tuple[ListedSchemaTags, DataModelFieldBase | None]]]] = {}
         for union in self.listed_unions:

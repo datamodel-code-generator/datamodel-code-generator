@@ -1,3 +1,4 @@
+tagged warns: With --tag-variants-by-listed-schema Cat has only the tag 'cat', as a msgspec Struct takes one tag: documents and defaults that carry 'tom', 'Cat' as 'kind' are not read as Cat.
 {"pet": {"kind": "cat"}} (valid)
   released: refused
   tagged: Owner(pet=Cat(), friend=UNSET)

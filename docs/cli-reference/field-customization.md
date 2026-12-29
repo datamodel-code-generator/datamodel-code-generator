@@ -5580,7 +5580,8 @@ carries, so the union refuses the documents that its mapping selects the class b
   with the key. A default of the schema stays if it is a tag.
 - A msgspec Struct takes the first tag. Where that is a key, the class name is refused: `{"kind": "Cat"}`, where the
   mapping says `cat`. A property with `default: {"kind": "Cat"}` is not read by it either: a document that leaves the
-  property out is refused, or the property holds the plain `dict`.
+  property out is refused, or the property holds the plain `dict`. A warning names each such Struct with the tags it
+  does not read.
 
 A class tagged by an internal path refused every document that carries a tag. In a union without a discriminator, such
 as `anyOf` of a model and any object, a document can therefore be read as the model where it was read as a `dict` or as

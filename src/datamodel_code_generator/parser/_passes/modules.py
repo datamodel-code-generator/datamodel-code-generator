@@ -1085,13 +1085,14 @@ def record_listed_schemas(parser: InlineVariantHost, models: list[DataModel]) ->
 def write_listed_schema_tags(parser: DiscriminatorHost, _run: object) -> None:
     """Write the tags of the schemas the unions list (``TagPlan.listed_schema_tags``), and record them in the plan.
 
-    A default that a pass wrote for the one tag of a field becomes the first of them. One the schema declares stays
-    where it is one of them.
+    A struct takes the first tag alone. A default that a pass wrote for the one tag of a field becomes the first of
+    them. One the schema declares stays where it is one of them.
     """
     builder, plan = parser._graph_builder, parser._tag_plan
     plan.merged_variants = written = {**(plan.merged_variants or {})}
-    for field, variant, tags in plan.listed_schema_tags():
+    for field, variant, joined in plan.listed_schema_tags():
         key = (id(variant.model), variant.property_name)
+        tags = joined[:1] if field.is_class_var else joined
         if field.is_class_var and (struct_tag := variant.model.discriminator_tag) is not None:
             variant.model.apply_discriminator_tag(field, struct_tag[0], tags[0])
         if field.default in field.data_type.literals and not (field.has_default and field.default in tags):
@@ -1100,6 +1101,7 @@ def write_listed_schema_tags(parser: DiscriminatorHost, _run: object) -> None:
         written[key] = tags
         if (recorded := plan.first_tags.get(key)) is not None:
             recorded.kept = [*dict.fromkeys((*recorded.kept, *tags))]
+            recorded.struct_tags = [*joined] if field.is_class_var else []
 
 
 def tag_reading(parser: InlineVariantHost) -> TagReading:
