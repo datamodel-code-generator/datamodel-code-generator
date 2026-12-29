@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Archive",
+  "type": "object",
+  "properties": {
+    "releases": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AnyDraft"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "1.5": "#/$defs/AnyDraft"
+          }
+        }
+      }
+    },
+    "editions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AnyPrint"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "1.5": "#/$defs/AnyPrint",
+            "2": "#/$defs/AnyPrint"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "0.5": "#/$defs/Note"
+          }
+        }
+      }
+    },
+    "switches": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AnySwitch"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "true": "#/$defs/AnySwitch"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Draft": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "AnyDraft": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Draft"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Print": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "number"
+        },
+        "shelf": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "AnyPrint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Print"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Numbered": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Note": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Numbered"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Switch": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "AnySwitch": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Switch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

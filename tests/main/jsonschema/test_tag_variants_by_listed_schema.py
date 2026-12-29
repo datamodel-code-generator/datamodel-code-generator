@@ -63,6 +63,13 @@ KENNEL = tuple(
 )
 PAYOUT = _types(account=("bank", "transfer"))
 CAMERA = ({}, {"lens": {}}, {"flash": {}}, *_types(lens=("prime", "Prime"), flash=("strobe", "Strobe")))
+ARCHIVE = (
+    {"releases": [None]},
+    *_kinds("releases", 1.5, "Draft"),
+    *_kinds("editions", 1.5, 2, "Print"),
+    *_kinds("notes", 0.5),
+    *_kinds("switches", True, "Switch"),
+)
 AVIARY = ({"finch": {}}, *_types(owl=("owl",), finch=("finch",)))
 DRAWING = (
     *({"figure": {"kind": "circle", "shape": shape}} for shape in ("round", "Circle")),
@@ -120,7 +127,8 @@ carries, so the union refuses the documents that its mapping selects the class b
   the class name is no key or tag in these unions. Otherwise the tags the class has come first.
 - An internal path gives way to the mapping keys that name the listed schema, or else to the name of that schema, or
   else to the class name. All unions that list the class count.
-- A key that another variant of one of these unions has too is not taken.
+- A key that another variant of one of these unions has too is not taken, nor one that a `Literal` cannot hold, such as
+  `1.5` of a `number` or `true` in a msgspec Struct.
 - A default that `--use-one-literal-as-default` writes is the first tag, so an object built without a tag is written
   with the key. A default of the schema stays if it is a tag.
 - A msgspec Struct takes the first tag. Where that is a key, the class name is refused: `{"kind": "Cat"}`, where the
@@ -181,6 +189,8 @@ The option is on in the presets dated 20261229. Without it the output is unchang
         ),
         pytest.param("kennel.json", COLLAPSED, KENNEL, id="key-listed-for-a-sibling"),
         pytest.param("camera.json", (*COLLAPSED, "--use-one-literal-as-default"), CAMERA, id="defaults"),
+        pytest.param("archive.json", COLLAPSED, ARCHIVE, id="keys-no-literal-holds"),
+        pytest.param("archive.json", STRUCTS[:3], ARCHIVE, id="keys-no-struct-literal-holds"),
     ],
 )
 def test_tag_variants_by_listed_schema(
@@ -203,6 +213,9 @@ def test_tag_variants_by_listed_schema(
     union cannot read it. In ``shelter.json`` a union holds another one, whose variants its nullable schemas do not
     name. In ``kennel.json`` ``wolf`` names ``Dog`` in another union, so ``Fox`` does not take it. In ``camera.json``
     the default ``Prime`` of the schema stays, and the one the generator wrote for ``Strobe`` is the key.
+
+    A ``Literal`` holds no number with a fraction, and none of a msgspec Struct a boolean, so such keys of
+    ``archive.json`` are no tags, and ``Print`` takes ``2`` only.
     """
     _generate_and_read(tmp_path, file_name, args, documents)
 

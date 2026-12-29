@@ -1,0 +1,27 @@
+{"releases": [null]} (valid)
+  released: Archive(releases=[None], editions=UNSET, notes=UNSET, switches=UNSET)
+  tagged: Archive(releases=[None], editions=UNSET, notes=UNSET, switches=UNSET)
+{"releases": [{"kind": 1.5}]} (valid)
+  released: refused
+  tagged: refused
+{"releases": [{"kind": "Draft"}]} (invalid)
+  released: Archive(releases=[Draft(kind='Draft', text=UNSET)], editions=UNSET, notes=UNSET, switches=UNSET)
+  tagged: Archive(releases=[Draft(kind='Draft', text=UNSET)], editions=UNSET, notes=UNSET, switches=UNSET)
+{"editions": [{"kind": 1.5}]} (valid)
+  released: refused
+  tagged: refused
+{"editions": [{"kind": 2}]} (valid)
+  released: refused
+  tagged: Archive(releases=UNSET, editions=[Print(kind=2, shelf=UNSET)], notes=UNSET, switches=UNSET)
+{"editions": [{"kind": "Print"}]} (invalid)
+  released: Archive(releases=UNSET, editions=[Print(kind='Print', shelf=UNSET)], notes=UNSET, switches=UNSET)
+  tagged: Archive(releases=UNSET, editions=[Print(kind='Print', shelf=UNSET)], notes=UNSET, switches=UNSET)
+{"notes": [{"kind": 0.5}]} (valid)
+  released: refused
+  tagged: refused
+{"switches": [{"kind": true}]} (valid)
+  released: refused
+  tagged: refused
+{"switches": [{"kind": "Switch"}]} (invalid)
+  released: Archive(releases=UNSET, editions=UNSET, notes=UNSET, switches=[Switch(kind='Switch', label=UNSET)])
+  tagged: Archive(releases=UNSET, editions=UNSET, notes=UNSET, switches=[Switch(kind='Switch', label=UNSET)])
