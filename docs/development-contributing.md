@@ -185,6 +185,31 @@ are neither created nor fixed, but comparisons still run.
 private imports. Its exceptions are listed in `tests/assert_helper_allowlists.py`. Those lists only shrink: remove
 an entry when you fix its violation, and do not add new ones.
 
+## The test runner on CI
+
+The Ubuntu test shards run the suite with [ryjin](https://ryjin.koxudaxi.dev), pinned in the `test` dependency group;
+every other environment, Windows, macOS and local runs use pytest. The tests, fixtures and plugins are the same. The
+`DCG_TEST_RUNNER` line of `.github/workflows/test.yaml` names the runner: delete it to run the shards with pytest.
+
+To repeat a failure of a shard, run the test with pytest, or as the shard does:
+
+```bash
+ryjin run --cold --require-tests -n auto '<test>'
+```
+
+ryjin also works locally, with the options of pytest:
+
+```bash
+ryjin --affected --llm   # the test files a change reaches, failures as one JSON object per line
+ryjin --lf               # the tests that failed last time
+ryjin '<file>::<test>'   # one test in one process: records a new stored output
+```
+
+`--inline-snapshot=fix` runs in one process too. For a new stored output of a whole file or of several tests add `-n 0`:
+with several workers ryjin, like `pytest -n`, does not write them.
+`--affected` narrows a change of a test file to that file. After a change under `src` it runs the whole suite, because
+`tests/conftest.py` imports the package.
+
 ## CI certificate stores
 
 Keep the lockfile's certifi and uv versions, the pinned Windows uv, the composite action's pip, and the PyPI publishing
