@@ -80,8 +80,8 @@ EXCLUDED_FILES: dict[str, str] = {
         (
             f"jsonschema/tag_variants_by_listed_schema/{name}.json"
             for name in (
-                *("aviary", "camera", "depot", "drawing", "fleet", "kennel", "order", "payout", "porch", "room"),
-                *("shared_variants", "shelter", "stream"),
+                *("archive", "aviary", "camera", "depot", "drawing", "fleet", "kennel", "order", "payout", "porch"),
+                *("room", "shared_variants", "shelter", "stream"),
             )
         ),
         "option-only e2e fixture of --tag-variants-by-listed-schema; payload validation intentionally uses default "
