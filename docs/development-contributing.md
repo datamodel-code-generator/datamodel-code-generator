@@ -202,10 +202,11 @@ ryjin also works locally, with the options of pytest:
 ```bash
 ryjin --affected --llm   # the test files a change reaches, failures as one JSON object per line
 ryjin --lf               # the tests that failed last time
-ryjin -n 0 '<test>'      # one process: records a new stored output, accepts --inline-snapshot=fix
+ryjin '<file>::<test>'   # one test in one process: records a new stored output
 ```
 
-Without `-n 0` ryjin starts several workers and, like `pytest -n`, does not write stored outputs or inline snapshots.
+`--inline-snapshot=fix` runs in one process too. For a new stored output of a whole file or of several tests add `-n 0`:
+with several workers ryjin, like `pytest -n`, does not write them.
 `--affected` narrows a change of a test file to that file. After a change under `src` it runs the whole suite, because
 `tests/conftest.py` imports the package.
 
