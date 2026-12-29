@@ -1100,7 +1100,7 @@ dev = [
     { name = "diff-cover", specifier = ">=9.7.2" },
     { name = "email-validator", specifier = ">=2.2" },
     { name = "fastapi", specifier = ">=0.141.1,<0.142" },
-    { name = "heki", specifier = "==0.43" },
+    { name = "heki", specifier = "==0.43.2" },
     { name = "httpx2", specifier = ">=2,<3" },
     { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.13,<3" },
     { name = "hypothesis", specifier = ">=6.170.10,<6.172" },
@@ -1146,7 +1146,7 @@ fastapi = [
     { name = "uvicorn", specifier = ">=0.54" },
 ]
 fix = [{ name = "prek", specifier = ">=0.2.22" }]
-heki = [{ name = "heki", specifier = "==0.43" }]
+heki = [{ name = "heki", specifier = "==0.43.2" }]
 isort6 = [{ name = "isort", specifier = ">=6,<7" }]
 isort7 = [{ name = "isort", specifier = ">=7,<8" }]
 pkg-meta = [
@@ -1476,16 +1476,16 @@ wheels = [
 
 [[package]]
 name = "heki"
-version = "0.43.0"
+version = "0.43.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bb/06/11e5df1a6e6d6922aa5704d8dbeeacf0b49e1488658b12ce3e6bbb1fe499/heki-0.43.0.tar.gz", hash = "sha256:b876369499841927cc88fed5544aab53140d71ea028c386df39b357ba6337728", size = 9621474, upload-time = "2026-12-28T01:02:36.16Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/64/5773c43ed316ba9e80ef85076fea2d86ba909f80dc50e3b2846261c38de3/heki-0.43.2.tar.gz", hash = "sha256:64dad989ab87863dbefee057bab467c92f6327d9c29428acd92af09d96add415", size = 9637309, upload-time = "2026-12-29T00:09:47.966Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/03/97/8c15f617d045a7abf5272c255f7a714ab5b1c3b002fcd27c10cdddd4b9b7/heki-0.43.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:f2290981f84aa79c05fffc1c197e3cd31a9da319c07cca2f9cda09acf644d4f6", size = 32585799, upload-time = "2026-12-28T01:02:20.426Z" },
-    { url = "https://files.pythonhosted.org/packages/ba/fc/722ec743833f19f2894f1489a6cf1d0bc8e2206475ecc25f2ac75f732292/heki-0.43.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:4a43c759d49aa88fc93c8e4e6ce63e766e7b3cd020571e6395e2d538732a835a", size = 30160562, upload-time = "2026-12-28T01:02:23.458Z" },
-    { url = "https://files.pythonhosted.org/packages/c0/09/dcb66986bc113ae64267ba31b8504b42f7297828e05bc20d977ef14a0fac/heki-0.43.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:b3c4e91b586033f2aba91cba0dfc6196d4605345e05e2d967e6037264ab8cf10", size = 30656857, upload-time = "2026-12-28T01:02:26.26Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/c8/82a10027c676e5efaf2c5c67e5d13443605b5c8f037c3fc249c1362969cb/heki-0.43.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:9dc32cf031ee369f22e52b7609c91db90bbd91a72736542faf5b8f6287d0248e", size = 33147286, upload-time = "2026-12-28T01:02:28.725Z" },
-    { url = "https://files.pythonhosted.org/packages/a8/46/298be00569c301108c21bebf4fa1fdd1be8057cd6342dc0ab58e2a3f26ac/heki-0.43.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:23523185f4e9fda9ea1b382689e2549d5993a3662a6e405f8fc17952da63ae5f", size = 33266711, upload-time = "2026-12-28T01:02:31.447Z" },
-    { url = "https://files.pythonhosted.org/packages/f2/26/3c4d490f425a103e6f5826efe396454fd570558f407577b5aec6fa08931a/heki-0.43.0-py3-none-win_amd64.whl", hash = "sha256:03ff964633ac53ab27993b62d28c6df99126e53b2b48919f0c5808c70eb386bd", size = 32495138, upload-time = "2026-12-28T01:02:33.855Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/c9/298718e21369117d796ca1bb5ce18883ccc5440744941c49f0464c8236c7/heki-0.43.2-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:ceacf1a515dda74c9cd44896a4f2f07aafefb4071991d4a32f29aacf864928f5", size = 32568773, upload-time = "2026-12-29T00:09:31.632Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/73/316b613ffbc7203dda628c9167313c6b76e51f98ebf86d2c7dc8c4626a07/heki-0.43.2-py3-none-macosx_11_0_arm64.whl", hash = "sha256:2f837a76f7bc551a7d29daf26dfadaee5139c6e4d19b8fc0f914252872d53421", size = 30194269, upload-time = "2026-12-29T00:09:34.354Z" },
+    { url = "https://files.pythonhosted.org/packages/45/05/854ee4b75db760659f76c6505638785d5741243069677aa324d0a9701913/heki-0.43.2-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:10a237dddc85b63ca1e63ddaf1b4ab05981c6146e8693ce5de940c40b149ace1", size = 30729232, upload-time = "2026-12-29T00:09:37.047Z" },
+    { url = "https://files.pythonhosted.org/packages/19/90/f07d56f49e014b49111788bcdbbca062cb66156f8b68174b2d3f37460f0e/heki-0.43.2-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:8ddbe299ac36dca76702be7d92c345a02b657ad73052004837b23218e8879d83", size = 33185300, upload-time = "2026-12-29T00:09:39.936Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/43/28d19953f0f9f8312617b9e78ab7198fe6402289f6572608422b39db450f/heki-0.43.2-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:f2bd23deaebb6f2fb1cc662649edd619ff3816e470d583951aa2c060ab9030b4", size = 33303303, upload-time = "2026-12-29T00:09:42.719Z" },
+    { url = "https://files.pythonhosted.org/packages/99/5a/3cea2a4a4fadbfe067693cbc70672172d6bf5f121f58bb38cd5ab0d456b7/heki-0.43.2-py3-none-win_amd64.whl", hash = "sha256:8d73f304211ada682e53124706f8e43c3be08835712f1219bb711a65fe2a7ee1", size = 32516349, upload-time = "2026-12-29T00:09:45.789Z" },
 ]
 
 [[package]]

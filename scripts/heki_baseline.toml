@@ -1,9 +1,10 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
 version = 8
-written-by = "0.43.0"
+written-by = "0.43.2"
 groups = [
   { name = "heki-0.34.0", reason = "recorded by the upgrade from heki 0.33.0 to 0.34.0" },
   { name = "heki-0.36.0", reason = "recorded by the upgrade from heki 0.34.0 to 0.36.0" },
+  { name = "heki-0.43.2", reason = "recorded by the upgrade from heki 0.43.0 to 0.43.2" },
 ]
 entries = [
   { rule_code = "IMP101", target = "datamodel_code_generator._python_type_annotation, datamodel_code_generator._python_type_annotation_codec", heuristic = 1 },
@@ -34,6 +35,7 @@ entries = [
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "*", count = 2, heuristic = 2 },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "name", heuristic = 1, contracts = ["graph-writes"] },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "type", heuristic = 1, contracts = ["graph-writes"] },
+  { rule_code = "EFF101", path = "src/datamodel_code_generator/_runtime/client/client.py", qualname = "ClientCore._sent", target = "httpx2.Client.send", heuristic = 1, group = "heki-0.43.2" },
   { rule_code = "OPT113", path = "src/datamodel_code_generator/_runtime/protocols/websocket.py", qualname = "_sent_route.<locals>.<genexpr>", target = "base in kinds", heuristic = 1 },
   { rule_code = "MUT108", path = "src/datamodel_code_generator/_runtime/server/application.py", qualname = "Rejected.take", target = "Rejected.records", heuristic = 1 },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_runtime/server/application.py", qualname = "_shown", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
