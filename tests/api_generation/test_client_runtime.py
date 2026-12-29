@@ -72,6 +72,7 @@ PUBLIC_MISSING_CASES: Final = frozenset({
 })
 PUBLIC_MISSING = needs("public-missing-sentinel")
 HTTPX2_VERSION_FACTS: Final = {
+    "codings": ("httpx2-reads-first-coding-member",),
     "native-wire": ("httpx2-returns-unusable-redirect",),
     "sockets": ("httpx2-wraps-reader-failure",),
 }
