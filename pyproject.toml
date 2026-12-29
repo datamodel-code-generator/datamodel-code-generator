@@ -139,7 +139,7 @@ test = [
   "pytest-timeout>=2.4",
   "pytest-xdist>=3.3.1",
   "python-ulid>=3.2.1",
-  "ryjin==0.5.10",
+  "ryjin==0.5.11",
   "time-machine>=3.1",
   "trustme>=1.2.1",
   "watchfiles>=1.1",
