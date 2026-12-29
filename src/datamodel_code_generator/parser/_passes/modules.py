@@ -1090,7 +1090,7 @@ def write_listed_schema_tags(parser: DiscriminatorHost, _run: object) -> None:
     """
     builder, plan = parser._graph_builder, parser._tag_plan
     plan.merged_variants = written = {**(plan.merged_variants or {})}
-    for field, variant, joined in plan.listed_schema_tags():
+    for field, variant, joined in plan.listed_schema_tags(parser.results):
         key = (id(variant.model), variant.property_name)
         tags = joined[:1] if field.is_class_var else joined
         if field.is_class_var and (struct_tag := variant.model.discriminator_tag) is not None:

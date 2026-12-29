@@ -77,6 +77,15 @@ GALLERY = (
     {"work": {"kind": {"material": "stone"}}},
     {"work": {"kind": ["glass", "stone"]}},
 )
+VENUE = (
+    *({"seat": {"serial": serial}} for serial in (7, 2**64, "Seat")),
+    *({"lamps": [{"serial": serial}]} for serial in (7, 2**64, "Lamp")),
+)
+MENU = (
+    {},
+    *({"meals": [{"course": course}]} for course in (1, "Soup")),
+    {"breakfast": {"kind": 1}},
+)
 AVIARY = ({"finch": {}}, *_types(owl=("owl",), finch=("finch",)))
 DRAWING = (
     *({"figure": {"kind": "circle", "shape": shape}} for shape in ("round", "Circle")),
@@ -135,13 +144,14 @@ carries, so the union refuses the documents that its mapping selects the class b
 - An internal path gives way to the mapping keys that name the listed schema, or else to the name of that schema, or
   else to the class name. All unions that list the class count.
 - A key that another variant of one of these unions has too is not taken, nor one that a `Literal` cannot hold, such as
-  `1.5` of a `number` or `true` in a msgspec Struct.
+  `1.5` of a `number`, or in a msgspec Struct `true` and an integer beyond 64 bits.
 - A default that `--use-one-literal-as-default` writes is the first tag, so an object built without a tag is written
   with the key. A default of the schema stays if it is a tag.
 - A msgspec Struct takes the first tag. Where that is a key, the class name is refused: `{"kind": "Cat"}`, where the
   mapping says `cat`. A property with `default: {"kind": "Cat"}` is not read by it either: a document that leaves the
   property out is refused, or the property holds the plain `dict`. A warning names each such Struct with the tags it
-  does not read.
+  does not read. Where another Struct tagged by the same property keeps a text tag, the Struct takes no integer key, as
+  msgspec refuses a union that mixes the two.
 
 A class tagged by an internal path refused every document that carries a tag. In a union without a discriminator, such
 as `anyOf` of a model and any object, a document can therefore be read as the model where it was read as a `dict` or as
@@ -199,6 +209,7 @@ The option is on in the presets dated 20261229. Without it the output is unchang
         pytest.param("camera.json", (*COLLAPSED, "--use-one-literal-as-default"), CAMERA, id="defaults"),
         pytest.param("archive.json", COLLAPSED, ARCHIVE, id="keys-no-literal-holds"),
         pytest.param("archive.json", STRUCTS[:3], ARCHIVE, id="keys-no-struct-literal-holds"),
+        pytest.param("venue.json", STRUCTS[:3], VENUE, id="key-beyond-the-integers-of-a-struct"),
         pytest.param("gallery.json", COLLAPSED, GALLERY, id="constants-that-are-no-tags"),
     ],
 )
@@ -324,6 +335,8 @@ def test_dotted_names(output_dir: Path, option_set: str) -> None:
         pytest.param("camera.json", CAMERA, id="defaults"),
         pytest.param("room.json", ({}, *_types(ceiling=("bulb",))), id="default-of-the-class"),
         pytest.param("drawing.json", DRAWING, id="two-tag-fields"),
+        pytest.param("venue.json", VENUE, id="key-beyond-the-integers-of-a-struct"),
+        pytest.param("menu.json", MENU, id="integer-key-beside-a-text-tag"),
     ],
 )
 def test_struct_takes_the_first_tag(tmp_path: Path, file_name: str, documents: tuple[dict[str, object], ...]) -> None:
@@ -333,6 +346,8 @@ def test_struct_takes_the_first_tag(tmp_path: Path, file_name: str, documents: t
     last two carry the class name: ``kit``, typed by a union, then holds the plain ``dict``, and a document without
     ``ceiling``, typed by the class, is refused. A class name that is a key stays (``payout.json``). ``Circle`` of
     ``drawing.json`` is tagged by ``kind``, so its field ``shape`` holds both tags, and ``Line`` has only ``line``: the
-    warning names the union that maps ``rule`` to it.
+    warning names the union that maps ``rule`` to it. msgspec takes no integer beyond 64 bits as a tag, so the next key
+    of ``venue.json`` is the first. The inline variant of ``meals`` in ``menu.json`` has no key, so ``Soup`` keeps
+    its text tag too, while ``Tea``, tagged by another property, takes its integer key.
     """
     _generate_and_read(tmp_path, file_name, STRUCTS, documents)

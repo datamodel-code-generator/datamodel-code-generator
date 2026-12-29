@@ -21,6 +21,12 @@ default-of-the-class	main/jsonschema/tag_variants_by_listed_schema/struct_takes_
 defaults	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[defaults].readings.txt
 defaults	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[defaults].released.py
 defaults	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[defaults].tagged.py
+integer-key-beside-a-text-tag	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[integer-key-beside-a-text-tag].readings.txt
+integer-key-beside-a-text-tag	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[integer-key-beside-a-text-tag].released.py
+integer-key-beside-a-text-tag	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[integer-key-beside-a-text-tag].tagged.py
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[key-beyond-the-integers-of-a-struct].readings.txt
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[key-beyond-the-integers-of-a-struct].released.py
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[key-beyond-the-integers-of-a-struct].tagged.py
 nullable-variant	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[nullable-variant].readings.txt
 nullable-variant	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[nullable-variant].released.py
 nullable-variant	main/jsonschema/tag_variants_by_listed_schema/struct_takes_the_first_tag[nullable-variant].tagged.py
@@ -46,6 +52,9 @@ inline-variant	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_lis
 integer-keys	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[integer-keys].readings.txt
 integer-keys	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[integer-keys].released.py
 integer-keys	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[integer-keys].tagged.py
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-beyond-the-integers-of-a-struct].readings.txt
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-beyond-the-integers-of-a-struct].released.py
+key-beyond-the-integers-of-a-struct	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-beyond-the-integers-of-a-struct].tagged.py
 key-listed-for-a-sibling	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-listed-for-a-sibling].readings.txt
 key-listed-for-a-sibling	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-listed-for-a-sibling].released.py
 key-listed-for-a-sibling	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[key-listed-for-a-sibling].tagged.py

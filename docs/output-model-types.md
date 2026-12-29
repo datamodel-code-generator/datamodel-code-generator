@@ -472,7 +472,9 @@ A Struct has one tag. With
 `20261229` presets set, a variant can have several, such as the mapping keys `cat` and `tom` and its class name `Cat`.
 The other output types accept each of them, while the Struct takes only the first, `tag="cat"`. It refuses
 `{"kind": "Cat"}`, also in the documents it wrote while its tag was `Cat`, and a schema `default` that carries `Cat` is
-not read as the Struct. A warning names each such Struct and the tags it does not read.
+not read as the Struct. msgspec refuses a union whose Structs mix integer and text tags, so where another Struct
+tagged by the same property keeps a text tag, the Struct takes no integer key. A warning names each such Struct and the
+tags it does not read.
 
 A union that declares no discriminator is tagged when every branch requires one property holding one string or
 integer value written on the branch or in the schema its `$ref` names. With

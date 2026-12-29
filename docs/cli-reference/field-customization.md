@@ -5575,13 +5575,14 @@ carries, so the union refuses the documents that its mapping selects the class b
 - An internal path gives way to the mapping keys that name the listed schema, or else to the name of that schema, or
   else to the class name. All unions that list the class count.
 - A key that another variant of one of these unions has too is not taken, nor one that a `Literal` cannot hold, such as
-  `1.5` of a `number` or `true` in a msgspec Struct.
+  `1.5` of a `number`, or in a msgspec Struct `true` and an integer beyond 64 bits.
 - A default that `--use-one-literal-as-default` writes is the first tag, so an object built without a tag is written
   with the key. A default of the schema stays if it is a tag.
 - A msgspec Struct takes the first tag. Where that is a key, the class name is refused: `{"kind": "Cat"}`, where the
   mapping says `cat`. A property with `default: {"kind": "Cat"}` is not read by it either: a document that leaves the
   property out is refused, or the property holds the plain `dict`. A warning names each such Struct with the tags it
-  does not read.
+  does not read. Where another Struct tagged by the same property keeps a text tag, the Struct takes no integer key, as
+  msgspec refuses a union that mixes the two.
 
 A class tagged by an internal path refused every document that carries a tag. In a union without a discriminator, such
 as `anyOf` of a model and any object, a document can therefore be read as the model where it was read as a `dict` or as

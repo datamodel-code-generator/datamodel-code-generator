@@ -83,6 +83,7 @@ from datamodel_code_generator.model._decisions.tag_value import (
     same_tags,
     schema_path_keys,
     struct_tag_conflicts,
+    struct_tag_refused,
     tag_key,
     variant_tags,
 )
@@ -1166,13 +1167,15 @@ class _VariantTagFacts:
         ]
 
     def admitted_mapped_tags(self) -> tuple[DiscriminatorValue, ...]:
-        """Return the ``mapped_tags`` a ``Literal`` of the output holds and a tag field with fixed values admits."""
+        """Return the ``mapped_tags`` a tag field with fixed values admits and the output takes as tags."""
         admitted = () if (declared := self._declared_tag_type()) is None else declared.values
         bool_literals = type(self.model).SUPPORTS_BOOLEAN_LITERAL
         return tuple(
             tag
             for tag in self.mapped_tags()
-            if is_tag_value(tag, bool_literals=bool_literals) and (not admitted or tag in admitted)
+            if is_tag_value(tag, bool_literals=bool_literals)
+            and not (self.takes_one_tag() and struct_tag_refused(tag))
+            and (not admitted or tag in admitted)
         )
 
     def _declared_tag_type(self) -> DeclaredTagType | None:
@@ -2228,7 +2231,7 @@ class TagPlan:
         return decided
 
     def listed_schema_tags(
-        self,
+        self, models: Iterable[DataModel]
     ) -> Iterator[tuple[DataModelFieldBase, ListedSchemaTags, tuple[DiscriminatorValue, ...]]]:
         """Yield the tag fields that take the tags of the listed schemas, each with its variant and its new tags.
 
@@ -2238,6 +2241,10 @@ class TagPlan:
         union lists it through such a schema and names it by a key, and none of them has the name as a key or a tag. A
         tag that another variant of one of these unions has or is listed with is not taken. The unions were decided on
         the tags replaced here, so each keeps its form.
+
+        A struct takes the first tag alone, and msgspec refuses a union whose structs mix integer and text tags. So
+        where one of the ``models`` keeps a text tag, a text tag of each struct with its tag field comes first, else the
+        tag it has.
         """
         by_field: dict[int, tuple[DataModelFieldBase, list[tuple[ListedSchemaTags, DataModelFieldBase | None]]]] = {}
         for union in self.listed_unions:
@@ -2247,9 +2254,23 @@ class TagPlan:
             ]
             for field_ in {id(field_): field_ for _, field_ in variants if field_ is not None}.values():
                 by_field.setdefault(id(field_), (field_, []))[1].extend(variants)
-        for field_, variants in by_field.values():
-            if (decided := _tags_by_listed_schemas(field_, variants)) is not None:
-                yield field_, *decided
+        decided = [
+            (field_, *tags)
+            for field_, variants in by_field.values()
+            if (tags := _tags_by_listed_schemas(field_, variants)) is not None
+        ]
+        first = {id(variant.model): tags[0] for field_, variant, tags in decided if field_.is_class_var}
+        text_tagged = {
+            struct_tag[0]
+            for model in (models if first else ())
+            if (struct_tag := model.discriminator_tag) and isinstance(first.get(id(model), struct_tag[1]), str)
+        }
+        for field_, variant, tags in decided:
+            if field_.is_class_var and (struct_tag := variant.model.discriminator_tag) and struct_tag[0] in text_tagged:
+                text = (tag for tag in (*tags, *field_.data_type.literals) if isinstance(tag, str))
+                yield field_, variant, _every_tag((tuple(islice(text, 1)), tags))
+            else:
+                yield field_, variant, tags
 
     def merged_variant_tags(
         self,

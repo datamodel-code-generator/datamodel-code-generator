@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Venue",
+  "type": "object",
+  "properties": {
+    "seat": {
+      "$ref": "#/$defs/AnySeat"
+    },
+    "lamps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/OptionalLamp"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "serial",
+          "mapping": {
+            "18446744073709551616": "#/$defs/OptionalLamp",
+            "7": "#/$defs/OptionalLamp"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "AnySeat": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/OptionalSeat"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "serial",
+        "mapping": {
+          "18446744073709551616": "#/$defs/OptionalSeat",
+          "7": "#/$defs/OptionalSeat"
+        }
+      }
+    },
+    "OptionalSeat": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Seat"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Seat": {
+      "type": "object",
+      "required": [
+        "serial"
+      ],
+      "properties": {
+        "serial": {
+          "type": "integer"
+        },
+        "row": {
+          "type": "string"
+        }
+      }
+    },
+    "OptionalLamp": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Lamp": {
+      "type": "object",
+      "required": [
+        "serial"
+      ],
+      "properties": {
+        "serial": {
+          "type": "integer"
+        },
+        "watts": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}
