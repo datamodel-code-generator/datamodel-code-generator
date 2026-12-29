@@ -1690,7 +1690,8 @@ class _FieldTagFacts:
         among them is no tag, so the field gives None.
         """
         if self.has_const():
-            return (self.const(),)
+            const = self.const()
+            return None if isinstance(const, dict | list) else (const,)
         found: dict[object, object] = {}
         for leaf, _, _ in _iter_discriminator_data_types((self.field.data_type,)):
             source = None if leaf.reference is None else leaf.reference.source

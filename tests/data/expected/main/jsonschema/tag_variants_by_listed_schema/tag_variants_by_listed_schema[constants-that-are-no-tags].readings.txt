@@ -1,0 +1,19 @@
+released warns: a Literal of the output model cannot hold the value {'material': 'stone'}, so it is written as its type, which admits other values; Sculpture.kind is generated without this constraint.
+released warns: a Literal of the output model cannot hold the value ['glass', 'stone'], so it is written as its type, which admits other values; Mosaic.kind is generated without this constraint.
+tagged warns: a Literal of the output model cannot hold the value {'material': 'stone'}, so it is written as its type, which admits other values; Sculpture.kind is generated without this constraint.
+tagged warns: a Literal of the output model cannot hold the value ['glass', 'stone'], so it is written as its type, which admits other values; Mosaic.kind is generated without this constraint.
+{"painting": {"kind": "portrait"}} (valid)
+  released: refused
+  tagged: Gallery(painting=Portrait(kind='portrait', sitter=None), work=None)
+{"painting": {"kind": "Portrait"}} (valid)
+  released: Gallery(painting=Portrait(kind='Portrait', sitter=None), work=None)
+  tagged: Gallery(painting=Portrait(kind='Portrait', sitter=None), work=None)
+{"work": {"kind": "portrait"}} (valid)
+  released: refused
+  tagged: Gallery(painting=None, work=Portrait(kind='portrait', sitter=None))
+{"work": {"kind": {"material": "stone"}}} (valid)
+  released: Gallery(painting=None, work=Sculpture(kind={'material': 'stone'}, height=None))
+  tagged: Gallery(painting=None, work=Sculpture(kind={'material': 'stone'}, height=None))
+{"work": {"kind": ["glass", "stone"]}} (valid)
+  released: Gallery(painting=None, work=Mosaic(kind=['glass', 'stone'], tiles=None))
+  tagged: Gallery(painting=None, work=Mosaic(kind=['glass', 'stone'], tiles=None))

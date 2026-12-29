@@ -71,6 +71,12 @@ ARCHIVE = (
     {"switches": [{"kind": True}]},
     *_kinds("switches", "Switch"),
 )
+GALLERY = (
+    *({"painting": {"kind": kind}} for kind in ("portrait", "Portrait")),
+    {"work": {"kind": "portrait"}},
+    {"work": {"kind": {"material": "stone"}}},
+    {"work": {"kind": ["glass", "stone"]}},
+)
 AVIARY = ({"finch": {}}, *_types(owl=("owl",), finch=("finch",)))
 DRAWING = (
     *({"figure": {"kind": "circle", "shape": shape}} for shape in ("round", "Circle")),
@@ -192,6 +198,7 @@ The option is on in the presets dated 20261229. Without it the output is unchang
         pytest.param("camera.json", (*COLLAPSED, "--use-one-literal-as-default"), CAMERA, id="defaults"),
         pytest.param("archive.json", COLLAPSED, ARCHIVE, id="keys-no-literal-holds"),
         pytest.param("archive.json", STRUCTS[:3], ARCHIVE, id="keys-no-struct-literal-holds"),
+        pytest.param("gallery.json", COLLAPSED, GALLERY, id="constants-that-are-no-tags"),
     ],
 )
 def test_tag_variants_by_listed_schema(
@@ -216,7 +223,8 @@ def test_tag_variants_by_listed_schema(
     the default ``Prime`` of the schema stays, and the one the generator wrote for ``Strobe`` is the key.
 
     A ``Literal`` holds no number with a fraction, and none of a msgspec Struct a boolean, so such keys of
-    ``archive.json`` are no tags, and ``Print`` takes ``2`` only.
+    ``archive.json`` are no tags, and ``Print`` takes ``2`` only. Nor is a tag the object or the array that is the
+    constant of a sibling in ``gallery.json``.
     """
     _generate_and_read(tmp_path, file_name, args, documents)
 

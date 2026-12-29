@@ -34,6 +34,9 @@ class-name-as-key	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_
 collapsed-reused-variants	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[collapsed-reused-variants].readings.txt
 collapsed-reused-variants	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[collapsed-reused-variants].released.py
 collapsed-reused-variants	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[collapsed-reused-variants].tagged.py	= main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[collapsed-reused-variants].released.py
+constants-that-are-no-tags	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[constants-that-are-no-tags].readings.txt
+constants-that-are-no-tags	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[constants-that-are-no-tags].released.py
+constants-that-are-no-tags	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[constants-that-are-no-tags].tagged.py
 defaults	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[defaults].readings.txt
 defaults	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[defaults].released.py
 defaults	main/jsonschema/tag_variants_by_listed_schema/tag_variants_by_listed_schema[defaults].tagged.py
