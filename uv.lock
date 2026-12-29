@@ -1120,7 +1120,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.3.1" },
     { name = "python-multipart", specifier = ">=0.0.32,<0.1" },
     { name = "python-ulid", specifier = ">=3.2.1" },
-    { name = "ryjin", specifier = "==0.5.10" },
+    { name = "ryjin", specifier = "==0.5.11" },
     { name = "t-linter", specifier = ">=0.8" },
     { name = "tdom", marker = "python_full_version >= '3.14'", specifier = ">=0.1.16" },
     { name = "time-machine", specifier = ">=3.1" },
@@ -1178,7 +1178,7 @@ test = [
     { name = "pytest-timeout", specifier = ">=2.4" },
     { name = "pytest-xdist", specifier = ">=3.3.1" },
     { name = "python-ulid", specifier = ">=3.2.1" },
-    { name = "ryjin", specifier = "==0.5.10" },
+    { name = "ryjin", specifier = "==0.5.11" },
     { name = "time-machine", specifier = ">=3.1" },
     { name = "trustme", specifier = ">=1.2.1" },
     { name = "watchfiles", specifier = ">=1.1" },
@@ -1208,7 +1208,7 @@ type = [
     { name = "pytest-xdist", specifier = ">=3.3.1" },
     { name = "python-multipart", specifier = ">=0.0.32,<0.1" },
     { name = "python-ulid", specifier = ">=3.2.1" },
-    { name = "ryjin", specifier = "==0.5.10" },
+    { name = "ryjin", specifier = "==0.5.11" },
     { name = "time-machine", specifier = ">=3.1" },
     { name = "trustme", specifier = ">=1.2.1" },
     { name = "ty", specifier = "==1" },
@@ -3592,16 +3592,16 @@ wheels = [
 
 [[package]]
 name = "ryjin"
-version = "0.5.10"
+version = "0.5.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8d/33/b6b10a5492d9f6583401cd8115c48be6dcb732da8ff5d65cc6334ab3a2ce/ryjin-0.5.10.tar.gz", hash = "sha256:33be84d10b0cd8932d94af21b9f2ad98563f00a114de369cbb25ae569045b873", size = 947035, upload-time = "2026-12-29T14:27:36.759Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/9b/e5bfdb2d46000ce561dc1e60c23a8c3a95e044cf6540633ed39faf4c0b22/ryjin-0.5.11.tar.gz", hash = "sha256:fe71b837779ad3db60439e901eeb3f4e1d3824fb1da8097802ffa546c4e6046e", size = 960582, upload-time = "2026-12-29T17:41:38.904Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cc/a0/4b37d2cadc38f6a3cbd0bb765c91d66db69eba7f09103faf926309728050/ryjin-0.5.10-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:4995781af6dd0c7f0415219eea4ecc066d362b427f99d1672b9a701d07839678", size = 4672472, upload-time = "2026-12-29T14:27:27.851Z" },
-    { url = "https://files.pythonhosted.org/packages/f7/8b/0cf353bf43433b3be11573385a11c414a973c235b9df0300a6a1e47c3a70/ryjin-0.5.10-py3-none-macosx_11_0_arm64.whl", hash = "sha256:c32a02b6ab1a45c22c204d6293bcbed6ad70aca47197341aa2d31ff783e053ad", size = 4351063, upload-time = "2026-12-29T14:27:29.754Z" },
-    { url = "https://files.pythonhosted.org/packages/44/0e/e0c5d3a37894a59f36e36bf52815b61edbdf53822161b64aaf9dcf286a18/ryjin-0.5.10-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:5bb8640df74896bdb7e9de0fe98ae1568d89b09d917ddee88e7d3be1fd3ff72f", size = 4495208, upload-time = "2026-12-29T14:27:31.274Z" },
-    { url = "https://files.pythonhosted.org/packages/05/4b/80b2eae584b166b9a1c246a17f792efc07668f54f89e59567a60ec99beb2/ryjin-0.5.10-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:6a9af98e7fe68db0d33f9f109c6831d82b33d79b8451d98b306f98aa106e1c22", size = 4882453, upload-time = "2026-12-29T14:27:32.608Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/f3/d727f774421579236189c88b39b31ce4279e29bd7946085c1f8122f841ba/ryjin-0.5.10-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:f05262c9835dbaa0ea4d8de285d2220210803d0d9558b0a43670a303382c9c42", size = 4968462, upload-time = "2026-12-29T14:27:34.032Z" },
-    { url = "https://files.pythonhosted.org/packages/52/4d/d16c1c65888447b867d29ac7e5418b27ee0314f97ab57604c86dfd15fb7e/ryjin-0.5.10-py3-none-win_amd64.whl", hash = "sha256:988e156fa37f31a822fe8488ec8859a99dfd11ac63cef4a99dcaf0615417484f", size = 5010683, upload-time = "2026-12-29T14:27:35.285Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/8b/32da8af38791f6fde724f974e6792adf5c01b58ceddad0615cf2d50e6f5a/ryjin-0.5.11-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:cc8202387d55d2f8d26f8868ec8e7cfab8d2f17b8a2d5e01e2ce778e5217eeb8", size = 4711942, upload-time = "2026-12-29T17:41:29.785Z" },
+    { url = "https://files.pythonhosted.org/packages/89/ba/14ab474d55a33455f95911a3ad67c8076078bd95d0c21d9cb8e986c5ef2a/ryjin-0.5.11-py3-none-macosx_11_0_arm64.whl", hash = "sha256:5080f2a8eeee8fe4bffd1880494383ee283376d78ee0e82291ab2ea9a7a8cb00", size = 4397338, upload-time = "2026-12-29T17:41:31.28Z" },
+    { url = "https://files.pythonhosted.org/packages/94/05/682a27eba77b1c9ab96897dc5145327294f77b22d26dd2f82c5693ce1fab/ryjin-0.5.11-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:aa04a376eddd57f4d47d3fe8f250a431c77954534500461d4eceb51a5f3a03c6", size = 4537694, upload-time = "2026-12-29T17:41:32.812Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/4e/bc76ea44c165bcbd005b4e5ca72ecef898b32713a605c935ec2b283424ae/ryjin-0.5.11-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:431d2ff67583464c68a8255616bcc70fc9f22af6831ea85637fa7a38bb82bacc", size = 4921984, upload-time = "2026-12-29T17:41:34.495Z" },
+    { url = "https://files.pythonhosted.org/packages/25/55/bea0598e13a03421a8032e60c5494a17424bb4c488e66d9234435204648f/ryjin-0.5.11-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:45d1379c591bbdef408c41c77f9097418f83e2247b6cb506813d66f31a15fc3f", size = 5004053, upload-time = "2026-12-29T17:41:35.959Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/1d/8058881f0eb4a7b23f79c0171d20281c1e6b14df4f960556bcde0831daef/ryjin-0.5.11-py3-none-win_amd64.whl", hash = "sha256:2005b6eed878ffd8663f56f4810015982d0cc38eac48e6ecb083575560e4ea6c", size = 5052120, upload-time = "2026-12-29T17:41:37.521Z" },
 ]
 
 [[package]]
