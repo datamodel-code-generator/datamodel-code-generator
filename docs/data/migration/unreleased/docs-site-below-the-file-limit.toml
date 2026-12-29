@@ -1,6 +1,6 @@
 [[change]]
 id = "docs-site-below-the-file-limit"
-category = "internal"
+category = "docs-text"
 title = "The site search leaves the preset history page out"
 summary = "The search index of the documentation site stays below the file size its host accepts, and llms-full.txt has no front matter; the package writes the same output."
 refs = ["#8581"]
