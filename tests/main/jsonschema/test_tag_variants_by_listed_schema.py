@@ -68,7 +68,8 @@ ARCHIVE = (
     *_kinds("releases", 1.5, "Draft"),
     *_kinds("editions", 1.5, 2, "Print"),
     *_kinds("notes", 0.5),
-    *_kinds("switches", True, "Switch"),
+    {"switches": [{"kind": True}]},
+    *_kinds("switches", "Switch"),
 )
 AVIARY = ({"finch": {}}, *_types(owl=("owl",), finch=("finch",)))
 DRAWING = (

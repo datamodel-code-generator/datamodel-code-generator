@@ -1167,7 +1167,7 @@ class _VariantTagFacts:
         ]
 
     def admitted_mapped_tags(self) -> tuple[DiscriminatorValue, ...]:
-        """Return the ``mapped_tags`` a ``Literal`` of the output holds and the tag field admits, where it fixes values."""
+        """Return the ``mapped_tags`` that a ``Literal`` of the output holds and a tag field with fixed values admits."""
         admitted = () if (declared := self._declared_tag_type()) is None else declared.values
         bool_literals = type(self.model).SUPPORTS_BOOLEAN_LITERAL
         return tuple(
