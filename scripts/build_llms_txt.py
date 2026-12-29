@@ -39,6 +39,7 @@ EMOJI_RE = re.compile(
 )
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)]\([^)]+\)")
 MARKDOWN_ATTR_RE = re.compile(r"\s*\{#[^}]+}\s*$")
+FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n\s*", re.DOTALL)
 
 
 class SiteConfig(TypedDict):
@@ -120,7 +121,7 @@ def extract_page_info(md_path: Path, url: str, depth: int = 0) -> PageInfo | Non
     if not md_path.exists():
         return print(f"Warning: {md_path} not found, skipping", file=sys.stderr)
     try:
-        content = md_path.read_text(encoding="utf-8")
+        content = FRONT_MATTER_RE.sub("", md_path.read_text(encoding="utf-8"))
     except OSError as e:
         return print(f"Warning: Cannot read {md_path}: {e}", file=sys.stderr)
 
