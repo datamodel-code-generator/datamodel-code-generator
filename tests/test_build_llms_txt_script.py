@@ -105,6 +105,7 @@ def test_generate_llms_full_txt_strips_trailing_whitespace() -> None:
 
 
 def test_extract_page_info_leaves_the_front_matter_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A page is copied without its front matter, and its title is written once."""
     monkeypatch.setattr(build_llms_txt, "DOCS_DIR", tmp_path)
     page = tmp_path / "page.md"
     page.write_text("---\nsearch:\n  exclude: true\n---\n\n# Page\n\nText.\n\n---\n\nMore.\n", encoding="utf-8")
