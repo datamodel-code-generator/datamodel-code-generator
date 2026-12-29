@@ -18,9 +18,7 @@
   coding identity = Pet(id=3, name='fox', tag=None)
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
-  coding members ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='invalid_syntax') [operation_id='getPet', body_bytes=b'{"id"', truncated=False, cause=1 validation error for Pet
-  Invalid JSON: EOF while parsing an object at line 1 column 5 [type=json_invalid, input_value=b'{"id"', input_type=bytes]
-    For further information visit https://errors.pydantic.dev/<version>/v/json_invalid] invalid_syntax
+  coding members = Pet(id=3, name='fox', tag=None)
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   coding layers ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Error -3 while decompressing data: incorrect header check')] malformed_coding
@@ -29,16 +27,16 @@
   coding unknown ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Error -3 while decompressing data: incorrect header check')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
-  coding truncated = Pet(id=3, name='fox', tag=None)
+  coding truncated ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Gzip data is incomplete')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   coding corrupt ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Error -3 while decompressing data: incorrect data check')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
-  coding deflate trailing = Pet(id=3, name='fox', tag=None)
+  coding deflate trailing ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Trailing data after end of deflate stream.')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
-  coding gzip trailing = Pet(id=3, name='fox', tag=None)
+  coding gzip trailing ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Error -3 while decompressing data: incorrect header check')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   coding expanding to 2 MiB, decoded uncapped = 2097152
@@ -61,7 +59,7 @@
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, x-trace: t] b''
   > GET https://api.example.com/v1/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, x-trace: t] b''
-  coding error truncated ! InternalServerError: Error code: 500 - {"code": 7, "message": "boom"} [operation_id='listPets', status_code=500, body=Error(code=7, message='boom'), body_bytes=b'{"code": 7, "message": "boom"}', truncated=False]
+  coding error truncated ! InternalServerError: Error code: 500 - {"code": 7, "message": "boom"}... [operation_id='listPets', status_code=500, body=b'{"code": 7, "message": "boom"}', body_bytes=b'{"code": 7, "message": "boom"}', truncated=True, cause=DecodeError()]
   > GET https://api.example.com/v1/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, x-trace: t] b''
   coding redirect ! APIStatusError: Error code: 302 - moved [operation_id='listPets', status_code=302, body=b'moved', body_bytes=b'moved', truncated=False] unexpected_status
@@ -76,7 +74,7 @@
   async coding identity = Pet(id=3, name='fox', tag=None)
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
-  async coding truncated = Pet(id=3, name='fox', tag=None)
+  async coding truncated ! DecodeError: DecodeError(status_code=200, operation_id='getPet', reason='malformed_coding') [operation_id='getPet', body_bytes=b'', truncated=False, cause=DecodingError('Gzip data is incomplete')] malformed_coding
   > GET https://api.example.com/v1/pets/3
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
   async coding pre-read = Pet(id=3, name='fox', tag=None)

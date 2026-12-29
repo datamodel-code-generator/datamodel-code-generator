@@ -11,17 +11,17 @@ repos:
       args: [ "--verbose" ]
     - id: check-dependabot
 - repo: https://github.com/tox-dev/tox-ini-fmt
-  rev: b55566d3b40aecd7b99e1d3099723d1a64e498ff  # frozen: 1.11.0
+  rev: 1a86e7b750000c7e29a432ad28b4c169a610953e  # frozen: 1.11.1
   hooks:
     - id: tox-ini-fmt
       args: ["-p", "fix"]
 - repo: https://github.com/tox-dev/pyproject-fmt
-  rev: 6047d757bd7d8cf96bb6abdad75b15edd93f489b  # frozen: v2.31.4
+  rev: 33b740b07329c1bfffaa2831e225b894eb61dccd  # frozen: v2.31.6
   hooks:
     - id: pyproject-fmt
       args: ["--max-supported-python=3.15"]
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
+  rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
   hooks:
   - id: ruff-format
     exclude: "^tests/data|^src/datamodel_code_generator/_types/|^src/datamodel_code_generator/(model|_fastapi|_client)/_compiled_templates/"
