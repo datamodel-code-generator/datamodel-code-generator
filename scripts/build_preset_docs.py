@@ -28,6 +28,9 @@ DOCS_FASTAPI_SERVER_PATH = ROOT / "docs" / "fastapi-server.md"
 README_PATH = ROOT / "README.md"
 SRC_PATH = ROOT / "src"
 PRESET_NAMES_PATH = SRC_PATH / "datamodel_code_generator" / "preset_names.py"
+# The history page repeats the options of every older preset: a third of the site's search.json, which the host of the
+# site refuses above 25 MiB. The search leaves the page out; what each option does is on the CLI reference pages.
+PRESET_HISTORY_FRONT_MATTER = "---\nsearch:\n  exclude: true\n---\n\n"
 QUICK_START_SCHEMA_PATH = ROOT / "tests" / "data" / "jsonschema" / "preset_quick_start_pet.json"
 QUICK_START_SCHEMA_NAME = "schema.json"
 QUICK_START_OUTPUT_NAME = "model.py"
@@ -135,7 +138,7 @@ def build_pages(docs_dir: Path) -> int:
 def _preset_pages() -> tuple[GeneratedDoc, GeneratedDoc]:
     return (
         GeneratedDoc(DOCS_PATH, render_presets("markdown")),
-        GeneratedDoc(DOCS_PRESET_HISTORY_PATH, render_preset_history()),
+        GeneratedDoc(DOCS_PRESET_HISTORY_PATH, PRESET_HISTORY_FRONT_MATTER + render_preset_history()),
     )
 
 
