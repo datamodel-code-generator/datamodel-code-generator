@@ -65,7 +65,10 @@ def test_build_preset_docs_check_is_up_to_date() -> None:
 def test_build_preset_docs_pages_writes_the_preset_pages(tmp_path: Path) -> None:
     subprocess.run([sys.executable, str(SCRIPT), "--pages", str(tmp_path / "docs")], check=True)
     written = {path.name: path.read_text(encoding="utf-8") for path in sorted((tmp_path / "docs").iterdir())}
-    rendered = {"preset-history.md": render_preset_history(), "presets.md": render_presets("markdown")}
+    rendered = {
+        "preset-history.md": f"---\nsearch:\n  exclude: true\n---\n\n{render_preset_history()}",
+        "presets.md": render_presets("markdown"),
+    }
     assert_output(f"written {sorted(written)}, as rendered: {written == rendered}\n")
 
 
