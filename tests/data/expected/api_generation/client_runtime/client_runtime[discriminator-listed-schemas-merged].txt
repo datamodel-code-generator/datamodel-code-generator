@@ -1,0 +1,49 @@
+# discriminator-listed-schemas-merged dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 23] b'{"pet":{"kind":"lion"}}'
+  pet lion = Row(pet=Cat(kind='lion', lives=None), guest=None, patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet":{"kind":"cat"}}'
+  pet cat = Row(pet=Cat(kind='cat', lives=None), guest=None, patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet":{"kind":"dog"}}'
+  pet dog = Row(pet=Dog(kind='dog', good=None), guest=None, patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 24] b'{"pet":{"kind":"puppy"}}'
+  pet puppy = Row(pet=Dog(kind='puppy', good=None), guest=None, patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet cow ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"cow"}}', truncated=False, cause=KeyError('cow')] invalid_value
+  build pet cow ! KeyError: 'cow' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 25] b'{"guest":{"kind":"lion"}}'
+  guest lion = Row(pet=None, guest=Cat(kind='lion', lives=None), patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 24] b'{"guest":{"kind":"cat"}}'
+  guest cat = Row(pet=None, guest=Cat(kind='cat', lives=None), patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 24] b'{"guest":{"kind":"dog"}}'
+  guest dog = Row(pet=None, guest=Dog(kind='dog', good=None), patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"guest":{"kind":"puppy"}}'
+  guest puppy = Row(pet=None, guest=Dog(kind='puppy', good=None), patient=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  guest cow ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"guest":{"kind":"cow"}}', truncated=False, cause=KeyError('cow')] invalid_value
+  build guest cow ! KeyError: 'cow' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 27] b'{"patient":{"kind":"lion"}}'
+  patient lion = Row(pet=None, guest=None, patient=Cat(kind='lion', lives=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"patient":{"kind":"cat"}}'
+  patient cat = Row(pet=None, guest=None, patient=Cat(kind='cat', lives=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"patient":{"kind":"dog"}}'
+  patient dog = Row(pet=None, guest=None, patient=Dog(kind='dog', good=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"patient":{"kind":"puppy"}}'
+  patient puppy = Row(pet=None, guest=None, patient=Dog(kind='puppy', good=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  patient cow ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"patient":{"kind":"cow"}}', truncated=False, cause=KeyError('cow')] invalid_value
+  build patient cow ! KeyError: 'cow' []

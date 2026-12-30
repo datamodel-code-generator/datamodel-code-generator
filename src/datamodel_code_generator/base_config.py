@@ -394,6 +394,7 @@ class ConfigFields(BaseModel):
     use_one_literal_as_default: bool = False
     use_enum_values_in_discriminator: bool = False
     merge_shared_variant_tags: bool = False
+    tag_variants_by_listed_schema: bool = False
     use_unmapped_variant_tag_values: bool = False
     read_mapping_keys_by_schema_tag_type: bool = False
     use_mapped_variants_beside_subtypes: bool = False

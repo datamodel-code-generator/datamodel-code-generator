@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Menu",
+  "type": "object",
+  "properties": {
+    "starter": {
+      "$ref": "#/$defs/Starter"
+    },
+    "meals": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Soup"
+          },
+          {
+            "type": "object",
+            "required": [
+              "course"
+            ],
+            "properties": {
+              "course": {
+                "type": "integer"
+              },
+              "leaves": {
+                "type": "integer"
+              }
+            }
+          }
+        ],
+        "discriminator": {
+          "propertyName": "course",
+          "mapping": {
+            "1": "#/$defs/Soup"
+          }
+        }
+      }
+    },
+    "breakfast": {
+      "$ref": "#/$defs/Breakfast"
+    }
+  },
+  "$defs": {
+    "Soup": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "course"
+          ],
+          "properties": {
+            "course": {
+              "type": "integer"
+            },
+            "hot": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Tea": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "integer"
+            },
+            "cups": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Starter": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Soup"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "course",
+        "mapping": {
+          "1": "#/$defs/Soup"
+        }
+      }
+    },
+    "Breakfast": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Tea"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "1": "#/$defs/Tea"
+        }
+      }
+    }
+  }
+}

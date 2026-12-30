@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camera",
+  "type": "object",
+  "properties": {
+    "lens": {
+      "$ref": "#/$defs/Lens"
+    },
+    "flash": {
+      "$ref": "#/$defs/Flash"
+    },
+    "kit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Flash"
+        }
+      ],
+      "default": {
+        "type": "Strobe"
+      }
+    }
+  },
+  "$defs": {
+    "Lens": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybePrime"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "prime": "#/$defs/MaybePrime"
+        }
+      }
+    },
+    "MaybePrime": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Prime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Prime": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "default": "Prime"
+        },
+        "aperture": {
+          "type": "integer"
+        }
+      }
+    },
+    "Flash": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeStrobe"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "strobe": "#/$defs/MaybeStrobe"
+        }
+      }
+    },
+    "MaybeStrobe": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Strobe"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Strobe": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "power": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

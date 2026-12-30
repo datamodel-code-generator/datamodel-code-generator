@@ -1,0 +1,3 @@
+{"b": {"kind": "cat"}} (valid)
+  released: Root(b=AnyPet1(kind='cat', lives=None))
+  tagged: Root(b=AnyPet1(kind='cat', lives=None))

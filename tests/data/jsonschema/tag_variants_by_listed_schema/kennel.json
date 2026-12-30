@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kennel",
+  "type": "object",
+  "properties": {
+    "all": {
+      "$ref": "#/$defs/All"
+    },
+    "pack": {
+      "$ref": "#/$defs/Pack"
+    },
+    "lone": {
+      "$ref": "#/$defs/Lone"
+    }
+  },
+  "$defs": {
+    "Animal": {
+      "type": "object",
+      "required": [
+        "animal-type"
+      ],
+      "properties": {
+        "animal-type": {
+          "type": "string"
+        }
+      }
+    },
+    "Fox": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Animal"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tail": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Dog": {
+      "type": "object",
+      "required": [
+        "animal-type"
+      ],
+      "properties": {
+        "animal-type": {
+          "type": "string"
+        },
+        "barks": {
+          "type": "integer"
+        }
+      }
+    },
+    "Bird": {
+      "type": "object",
+      "required": [
+        "animal-type"
+      ],
+      "properties": {
+        "animal-type": {
+          "type": "string"
+        },
+        "wings": {
+          "type": "integer"
+        }
+      }
+    },
+    "All": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        },
+        {
+          "$ref": "#/$defs/Bird"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "animal-type"
+      }
+    },
+    "Pack": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Fox"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "animal-type",
+        "mapping": {
+          "fox": "#/$defs/Fox",
+          "wolf": "#/$defs/Dog"
+        }
+      }
+    },
+    "Lone": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Fox"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "animal-type",
+        "mapping": {
+          "vixen": "#/$defs/Fox",
+          "wolf": "#/$defs/Fox"
+        }
+      }
+    }
+  }
+}

@@ -741,6 +741,20 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         Use --deserialize-default-values enum instead.
   --strict-types {str,bytes,int,float,bool,datetime,date,time} [{str,bytes,int,float,bool,datetime,date,time} ...]
                         Use strict types
+  --tag-variants-by-listed-schema, --no-tag-variants-by-listed-schema
+                        Tag a variant of a discriminated union also by the
+                        mapping keys that name the schema the union lists,
+                        where its class is generated for another schema: the
+                        object of a nullable schema or an alias, an inline
+                        variant, or a duplicate that --reuse-model replaced. A
+                        name the class is tagged by stays beside the keys, but
+                        a msgspec Struct, which has one tag, takes the first
+                        key in its place: documents and defaults that carry
+                        the name or another key are not read as that Struct,
+                        and a warning names them. Without the option such a
+                        class carries its own name or an internal path of the
+                        generator, and the union refuses the documents that
+                        carry the key, as in 0.118.0.
   --type-mappings TYPE_MAPPINGS [TYPE_MAPPINGS ...]
                         Override default type mappings. Format:
                         "type+format=target" (e.g., "string+binary=string" to

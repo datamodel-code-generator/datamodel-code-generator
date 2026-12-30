@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "b": {
+      "$ref": "#/$defs/Beast"
+    }
+  },
+  "$defs": {
+    "Pet": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Bird": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Cat": {
+      "properties": {
+        "barks": {}
+      }
+    },
+    "Parrot": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Pet"
+            },
+            {
+              "properties": {
+                "wings": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "AnyPet": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Pet"
+            },
+            {
+              "properties": {
+                "lives": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Bird"
+            },
+            {
+              "properties": {
+                "wings": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Beast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Pet"
+        },
+        {
+          "properties": {
+            "lives": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Animal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Beast"
+        },
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {}
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  }
+}

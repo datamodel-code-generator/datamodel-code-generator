@@ -1,0 +1,37 @@
+released warns: Discriminator 'shape' of Outline cannot be represented as msgspec tags: Circle cannot take exactly one tag for it; its variants are left untagged.
+released warns: Discriminator 'type' of Corner cannot be represented as msgspec tags: Line cannot take exactly one tag for it; its variants are left untagged.
+released warns: Discriminator 'shape' of Drawing cannot be represented as msgspec tags: Circle cannot take exactly one tag for it; its variants are left untagged.
+released warns: Discriminator 'type' of Drawing cannot be represented as msgspec tags: Line cannot take exactly one tag for it; its variants are left untagged.
+released warns: Line is a variant of discriminated unions that map 'type' to different tags: it keeps 'line' from Border, so these unions cannot decode it: Frame ('Line'), Corner ('rule'), Drawing.frame ('Line'), Drawing.corner ('rule').
+tagged warns: Discriminator 'shape' of Outline cannot be represented as msgspec tags: Circle cannot take exactly one tag for it; its variants are left untagged.
+tagged warns: Discriminator 'type' of Corner cannot be represented as msgspec tags: Line cannot take exactly one tag for it; its variants are left untagged.
+tagged warns: Discriminator 'shape' of Drawing cannot be represented as msgspec tags: Circle cannot take exactly one tag for it; its variants are left untagged.
+tagged warns: Discriminator 'type' of Drawing cannot be represented as msgspec tags: Line cannot take exactly one tag for it; its variants are left untagged.
+tagged warns: Line is a variant of discriminated unions that map 'type' to different tags: it keeps 'line' from Border, so these unions cannot decode it: Frame ('Line'), Corner ('rule'), Drawing.frame ('Line'), Drawing.corner ('rule').
+{"figure": {"kind": "circle", "shape": "round"}} (invalid)
+  released: refused
+  tagged: Drawing(figure=Circle(shape='round', radius=UNSET), outline=UNSET, border=UNSET, frame=UNSET, corner=UNSET)
+{"figure": {"kind": "circle", "shape": "Circle"}} (invalid)
+  released: Drawing(figure=Circle(shape='Circle', radius=UNSET), outline=UNSET, border=UNSET, frame=UNSET, corner=UNSET)
+  tagged: Drawing(figure=Circle(shape='Circle', radius=UNSET), outline=UNSET, border=UNSET, frame=UNSET, corner=UNSET)
+{"outline": {"kind": "circle", "shape": "round"}} (valid)
+  released: refused
+  tagged: Drawing(figure=UNSET, outline=Circle(shape='round', radius=UNSET), border=UNSET, frame=UNSET, corner=UNSET)
+{"outline": {"kind": "circle", "shape": "Circle"}} (valid)
+  released: Drawing(figure=UNSET, outline=Circle(shape='Circle', radius=UNSET), border=UNSET, frame=UNSET, corner=UNSET)
+  tagged: Drawing(figure=UNSET, outline=Circle(shape='Circle', radius=UNSET), border=UNSET, frame=UNSET, corner=UNSET)
+{"border": {"type": "line"}} (invalid)
+  released: Drawing(figure=UNSET, outline=UNSET, border=Line(length=UNSET), frame=UNSET, corner=UNSET)
+  tagged: Drawing(figure=UNSET, outline=UNSET, border=Line(length=UNSET), frame=UNSET, corner=UNSET)
+{"frame": {"type": "line"}} (valid)
+  released: Drawing(figure=UNSET, outline=UNSET, border=UNSET, frame=Line(length=UNSET), corner=UNSET)
+  tagged: Drawing(figure=UNSET, outline=UNSET, border=UNSET, frame=Line(length=UNSET), corner=UNSET)
+{"frame": {"type": "rule"}} (valid)
+  released: refused
+  tagged: refused
+{"corner": {"type": "line"}} (invalid)
+  released: Drawing(figure=UNSET, outline=UNSET, border=UNSET, frame=UNSET, corner=Line(length=UNSET))
+  tagged: Drawing(figure=UNSET, outline=UNSET, border=UNSET, frame=UNSET, corner=Line(length=UNSET))
+{"corner": {"type": "rule"}} (invalid)
+  released: refused
+  tagged: refused

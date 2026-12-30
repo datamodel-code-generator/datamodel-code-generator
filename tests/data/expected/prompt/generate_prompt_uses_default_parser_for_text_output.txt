@@ -205,6 +205,7 @@
 - `--no-rename-fields-hiding-types-from-type-checkers`
 - `--no-rename-redeclared-fields-hiding-types`
 - `--no-snake-case-field`
+- `--no-tag-variants-by-listed-schema`
 - `--no-use-bounds-for-float-const`
 - `--no-use-field-description`
 - `--no-use-field-description-example`
@@ -229,6 +230,7 @@
 - `--set-default-enum-member`: Use the legacy flag for deserializing enum defaults.
 - `--snake-case-field`: Convert field names to snake_case format.
 - `--special-field-name-prefix`: Prefix to add to special field names (like reserved keywords).
+- `--tag-variants-by-listed-schema`: Tag a variant of a discriminated union also by the schema the union lists f...
 - `--use-attribute-docstrings`: Generate field descriptions as attribute docstrings instead of Field descriptions.
 - `--use-bounds-for-float-const`: Type a finite float `const` as a float whose minimum and maximum both equal it.
 - `--use-enum-values-in-discriminator`: Use enum values in discriminator mappings for union types.

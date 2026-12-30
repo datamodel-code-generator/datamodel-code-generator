@@ -1,0 +1,6 @@
+{"visitor": {"type": "cat"}} (invalid)
+  released: Porch(visitor=Cat(type='cat', lives=None))
+  tagged: Porch(visitor=Cat(type='cat', lives=None))
+{"visitor": {"type": "fox"}} (invalid)
+  released: Porch(visitor=Cat(type='fox', lives=None))
+  tagged: Porch(visitor=Cat(type='fox', lives=None))

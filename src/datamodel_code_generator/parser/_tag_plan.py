@@ -83,6 +83,7 @@ from datamodel_code_generator.model._decisions.tag_value import (
     same_tags,
     schema_path_keys,
     struct_tag_conflicts,
+    struct_tag_refused,
     tag_key,
     variant_tags,
 )
@@ -692,6 +693,84 @@ class TagReading:
 
 @final
 @record(eq=False)
+class ListedSchemaTags:
+    """A variant of a union with the tags of the schema the union lists for it (``record_listed_schemas``)."""
+
+    model: DataModel
+    property_name: str
+    tags: tuple[DiscriminatorValue, ...]
+    """The mapping keys that name the listed schema, else the name of that schema."""
+    keys_name_wrapper: bool
+    """Whether mapping keys give the tags and the listed schema is a nullable schema or an alias of the variant."""
+
+
+def listed_schemas_of_member(
+    site: UnionSite, member: DataType, reading: TagReading, collapsed_users: CollapsedReuseUsers
+) -> Iterator[ListedSchemaTags]:
+    """Yield the variants a member of a union names, each with the tags of the schemas the member names it by.
+
+    Those schemas are the variant itself, the duplicate that reuse replaced by it, and the nullable schemas and aliases
+    the member goes through to it; where it reaches several variants, they name none of them. A mapping key counts where
+    the tag field admits it, and the name of a schema where it is no key.
+    """
+    mapping: dict[str, str] = site.discriminator.get("mapping") or {}
+    wrappers: list[DataModel] = []
+    reached = [
+        (model, collapsed_duplicate(collapsed_users, leaf))
+        for leaf, _, _ in _iter_discriminator_data_types((member,), wrappers=wrappers)
+        if leaf.reference and isinstance(model := leaf.reference.source, DataModel)
+    ]
+    wrappers = wrappers if len(reached) == 1 else []
+    for model, removed in reached:
+        others = [*wrappers, *([] if removed is None else [removed])]
+        reuse_base = [] if model.reused_reference is None else _find_base_classes(model)[:1]
+        path = _get_schema_path(model)
+        keys: dict[str, str] = {
+            key: MappingPath(path, path)
+            for schema in (*others, model, *reuse_base)
+            for key in _get_mapping_discriminator_values(schema, mapping)
+        }
+        facts = _VariantTagFacts(
+            model, site.property_name, keys, "source-name", site.property_name, "variant-field", reading, {}
+        )
+        mapped = facts.admitted_mapped_tags()
+        names = (name for name in map(_schema_path_segment, others) if not _is_special_path(name))
+        tags = mapped or tuple(name for name in islice(names, 1) if name not in mapping)
+        yield ListedSchemaTags(model, site.property_name, tags, bool(mapped and wrappers))
+
+
+def _tags_by_listed_schemas(
+    field_: DataModelFieldBase, variants: Sequence[tuple[ListedSchemaTags, DataModelFieldBase | None]]
+) -> tuple[ListedSchemaTags, tuple[DiscriminatorValue, ...]] | None:
+    """Return the variant that declares ``field_`` with its tags by the listed schemas, or None where it keeps its tag.
+
+    ``variants`` holds the variants of the unions that list one with that field, each with its tag field. The rules are
+    those of ``TagPlan.listed_schema_tags``.
+    """
+    written = field_.data_type.literals
+    internal = [tag for tag in written if isinstance(tag, str) and _is_special_path(tag)]
+    listed = [variant for variant, _ in variants if variant.model is field_.parent]
+    tags = [tag for variant in listed if internal or variant.keys_name_wrapper for tag in variant.tags]
+    if not (listed and written):
+        return None
+    model = listed[0].model
+    held = {
+        value
+        for variant, sibling in variants
+        if sibling is not field_
+        for value in (*variant.tags, *((sibling and _FieldTagFacts(sibling).values()) or ()))
+    }
+    free = [tag for tag in (*tags, model.class_name) if tag not in held]
+    if not (taken := tuple(tag for tag in free if tag in tags) or (tuple(free) if internal else ())):
+        return None
+    name = _schema_path_segment(model)
+    by_name = written == [name] and name not in held.union(tags) and all(v.keys_name_wrapper for v in listed)
+    kept = tuple(tag for tag in written if tag not in internal)
+    return listed[0], _every_tag((taken, kept) if by_name else (kept, taken))
+
+
+@final
+@record(eq=False)
 class _MergeSite:
     """A union site as ``TagPlan.merged_variant_tags`` reads it, with the tags it gives the variants it lists."""
 
@@ -1086,6 +1165,18 @@ class _VariantTagFacts:
             )
             for key, member in zip(keys, members, strict=True)
         ]
+
+    def admitted_mapped_tags(self) -> tuple[DiscriminatorValue, ...]:
+        """Return the ``mapped_tags`` a tag field with fixed values admits and the output takes as tags."""
+        admitted = () if (declared := self._declared_tag_type()) is None else declared.values
+        bool_literals = type(self.model).SUPPORTS_BOOLEAN_LITERAL
+        return tuple(
+            tag
+            for tag in self.mapped_tags()
+            if is_tag_value(tag, bool_literals=bool_literals)
+            and not (self.takes_one_tag() and struct_tag_refused(tag))
+            and (not admitted or tag in admitted)
+        )
 
     def _declared_tag_type(self) -> DeclaredTagType | None:
         """Return the type of the tag field the variant's tags are read against (``_declared_type``), or None."""
@@ -1912,19 +2003,27 @@ class VariantTags:
     kept: list[DiscriminatorValue]
     owner: str
     others: dict[str, list[DiscriminatorValue]]
+    struct_tags: list[DiscriminatorValue] = field(default_factory=list)
+    """The tags ``TagPlan.listed_schema_tags`` gives a struct, which takes the first alone and refuses the others."""
 
     def holds(self, tags: Sequence[DiscriminatorValue]) -> bool:
         """Return whether the variant keeps every one of the tags, so a union that maps it to them decodes it."""
         return same_tags([*self.kept, *tags], self.kept, "legacy-python-equality")
 
     def warning_messages(self) -> Iterator[str]:
+        name = self.variant.class_name
         if others := {union: tags for union, tags in self.others.items() if not self.holds(tags)}:
-            name = self.variant.class_name
             unions = ", ".join(f"{union} ({_format_tags(tags)})" for union, tags in others.items())
             yield (
                 f"{name} is a variant of discriminated unions that map {stable_repr(self.property_name)} to different "
                 f"tags: it keeps {_format_tags(self.kept)} from {self.owner}, so these unions cannot decode it: "
                 f"{unions}."
+            )
+        if refused := [tag for tag in self.struct_tags[1:] if not any(tag in tags for tags in others.values())]:
+            yield (
+                f"With --tag-variants-by-listed-schema {name} has only the tag {_format_tags(self.struct_tags[:1])}, "
+                f"as a msgspec Struct takes one tag: documents and defaults that carry {_format_tags(refused)} as "
+                f"{stable_repr(self.property_name)} are not read as {name}."
             )
 
 
@@ -2042,7 +2141,8 @@ class TagPlan:
     inline_variants: InlineVariantTags | None = None
     """The tag fields of the inline variants that may take the tag they inherit, once the first union asks."""
     merged_variants: MergedVariantTags | None = None
-    """The merged tags of the variants that unions tag differently, once the first union asks."""
+    """The merged tags of the variants that unions tag differently, once the first union asks, then also the tags that
+    :meth:`listed_schema_tags` gave, which only the client and server targets read."""
     unions: dict[int, UnionTagDecision] = field(default_factory=dict)
     """What L5 decided at each union site, by field id."""
     first_tags: dict[tuple[int, str], VariantTags] = field(default_factory=dict)
@@ -2056,6 +2156,8 @@ class TagPlan:
     """The msgspec unions whose tags wait until every module is processed."""
     defers_related: bool = False
     """Whether modules remain whose unions may tag a struct, so the unions such a struct blocks wait."""
+    listed_unions: list[list[ListedSchemaTags]] = field(default_factory=list)
+    """The variants of each union with the tags of the schemas it lists, read before collapse replaces those schemas."""
     struct_tags: list[StructTagDecision] = field(default_factory=list)
     """What L6 decided for the msgspec structs below tagged bases, in the order it wrote them."""
 
@@ -2068,6 +2170,7 @@ class TagPlan:
         self.reused_tag_fields.clear()
         self.deferred_msgspec.clear()
         self.defers_related = False
+        self.listed_unions.clear()
         self.struct_tags.clear()
 
     @property
@@ -2126,6 +2229,48 @@ class TagPlan:
                 clashing.update(variants)
         self.inline_variants = decided = {key: tag_fields for key, tag_fields in inline.items() if key not in clashing}
         return decided
+
+    def listed_schema_tags(
+        self, models: Iterable[DataModel]
+    ) -> Iterator[tuple[DataModelFieldBase, ListedSchemaTags, tuple[DiscriminatorValue, ...]]]:
+        """Yield the tag fields that take the tags of the listed schemas, each with its variant and its new tags.
+
+        Read once every union is settled. The internal path of an inline variant, which no document carries, gives way
+        to the tags of every union that lists the variant, else to its class name. The keys that name a nullable schema
+        or an alias of a variant join its tag. They come before the name of its schema where that is its tag, every
+        union lists it through such a schema and names it by a key, and none of them has the name as a key or a tag. A
+        tag that another variant of one of these unions has or is listed with is not taken. The unions were decided on
+        the tags replaced here, so each keeps its form.
+
+        A struct takes the first tag alone, and msgspec refuses a union whose structs mix integer and text tags. So
+        where one of the ``models`` keeps a text tag, a text tag of each struct with its tag field comes first, else the
+        tag it has.
+        """
+        by_field: dict[int, tuple[DataModelFieldBase, list[tuple[ListedSchemaTags, DataModelFieldBase | None]]]] = {}
+        for union in self.listed_unions:
+            variants = [
+                (variant, next(_tag_fields_of(variant.model, variant.property_name, "source-name"), None))
+                for variant in union
+            ]
+            for field_ in {id(field_): field_ for _, field_ in variants if field_ is not None}.values():
+                by_field.setdefault(id(field_), (field_, []))[1].extend(variants)
+        decided = [
+            (field_, *tags)
+            for field_, variants in by_field.values()
+            if (tags := _tags_by_listed_schemas(field_, variants)) is not None
+        ]
+        first = {id(variant.model): tags[0] for field_, variant, tags in decided if field_.is_class_var}
+        text_tagged = {
+            struct_tag[0]
+            for model in (models if first else ())
+            if (struct_tag := model.discriminator_tag) and isinstance(first.get(id(model), struct_tag[1]), str)
+        }
+        for field_, variant, tags in decided:
+            if field_.is_class_var and (struct_tag := variant.model.discriminator_tag) and struct_tag[0] in text_tagged:
+                text = (tag for tag in (*tags, *field_.data_type.literals) if isinstance(tag, str))
+                yield field_, variant, _every_tag((tuple(islice(text, 1)), tags))
+            else:
+                yield field_, variant, tags
 
     def merged_variant_tags(
         self,

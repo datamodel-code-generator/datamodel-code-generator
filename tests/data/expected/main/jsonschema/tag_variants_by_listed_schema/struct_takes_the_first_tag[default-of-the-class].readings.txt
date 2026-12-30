@@ -1,0 +1,7 @@
+tagged warns: With --tag-variants-by-listed-schema Bulb has only the tag 'bulb', as a msgspec Struct takes one tag: documents and defaults that carry 'Bulb' as 'type' are not read as Bulb.
+{} (valid)
+  released: Room(ceiling=Bulb(watts=UNSET), desk=UNSET)
+  tagged: refused
+{"ceiling": {"type": "bulb"}} (valid)
+  released: refused
+  tagged: Room(ceiling=Bulb(watts=UNSET), desk=UNSET)

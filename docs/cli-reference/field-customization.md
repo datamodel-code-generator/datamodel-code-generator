@@ -37,6 +37,7 @@
 | [`--set-default-enum-member`](#set-default-enum-member) | Use the legacy flag for deserializing enum defaults. |
 | [`--snake-case-field`](#snake-case-field) | Convert field names to snake_case format. |
 | [`--special-field-name-prefix`](#special-field-name-prefix) | Prefix to add to special field names (like reserved keywords... |
+| [`--tag-variants-by-listed-schema`](#tag-variants-by-listed-schema) | Tag a variant of a discriminated union also by the schema th... |
 | [`--use-attribute-docstrings`](#use-attribute-docstrings) | Generate field descriptions as attribute docstrings instead ... |
 | [`--use-bounds-for-float-const`](#use-bounds-for-float-const) | Type a finite float `const` as a float whose minimum and max... |
 | [`--use-enum-values-in-discriminator`](#use-enum-values-in-discriminator) | Use enum values in discriminator mappings for union types. |
@@ -5553,6 +5554,176 @@ The `--special-field-name-prefix` flag configures the code generation behavior.
     ```
 
     <!-- fmt: on -->
+
+---
+
+## `--tag-variants-by-listed-schema` {#tag-variants-by-listed-schema}
+
+Tag a variant of a discriminated union also by the schema the union lists for it.
+
+With the option no class loses a name it is tagged by, except a msgspec Struct, which has one tag. All other models
+still read every document they read without it.
+
+A discriminated union can list a schema that is not the one its class is generated for: a nullable schema or an alias
+of it, an inline variant, or a duplicate that `--reuse-model` replaced. The mapping keys then name the listed schema,
+and the class does not get them. It is tagged by its own name, or by an internal path of the generator that no document
+carries, so the union refuses the documents that its mapping selects the class by. With this option:
+
+- The keys that name a nullable schema or an alias join the tags of the class. They come first and the class name last,
+  as in `Literal['cat', 'tom', 'Cat']`, if every union lists the class through such a schema and names it by a key, and
+  the class name is no key or tag in these unions. Otherwise the tags the class has come first.
+- An internal path gives way to the mapping keys that name the listed schema, or else to the name of that schema, or
+  else to the class name. All unions that list the class count.
+- A key that another variant of one of these unions has too is not taken, nor one that a `Literal` cannot hold, such as
+  `1.5` of a `number`, or in a msgspec Struct `true` and an integer beyond 64 bits.
+- A default that `--use-one-literal-as-default` writes is the first tag, so an object built without a tag is written
+  with the key. A default of the schema stays if it is a tag.
+- A msgspec Struct takes the first tag. Where that is a key, the class name is refused: `{"kind": "Cat"}`, where the
+  mapping says `cat`. A property with `default: {"kind": "Cat"}` is not read by it either: a document that leaves the
+  property out is refused, or the property holds the plain `dict`. A warning names each such Struct with the tags it
+  does not read. Where another Struct tagged by the same property keeps a text tag, the Struct takes no integer key, as
+  msgspec refuses a union that mixes the two.
+
+A class tagged by an internal path refused every document that carries a tag. In a union without a discriminator, such
+as `anyOf` of a model and any object, a document can therefore be read as the model where it was read as a `dict` or as
+another model.
+
+The option is on in the presets dated 20261229. Without it the output is unchanged, as in 0.118.0.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input zoo.json --output-model-type pydantic_v2.BaseModel --collapse-root-models --tag-variants-by-listed-schema # (1)!
+    ```
+
+    1. :material-arrow-left: `--tag-variants-by-listed-schema` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Zoo",
+      "type": "object",
+      "properties": {
+        "animals": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Cat"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "cat": "#/$defs/Cat"
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "Pet": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            }
+          }
+        },
+        "Cat": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Pet"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "lives": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  zoo.json
+
+        from __future__ import annotations
+
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field
+
+
+        class Pet(BaseModel):
+            kind: str
+
+
+        class Cat1(Pet):
+            lives: int | None = None
+            kind: Literal['cat']
+
+
+        class Zoo(BaseModel):
+            animals: list[Annotated[Cat1, Field(discriminator='kind')] | None] | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  zoo.json
+
+        from __future__ import annotations
+
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field
+
+
+        class Pet(BaseModel):
+            kind: str
+
+
+        class Cat1(Pet):
+            lives: int | None = None
+            kind: Literal['0#-datamodel-code-generator-#-allOf-#-special-#']
+
+
+        class Zoo(BaseModel):
+            animals: list[Annotated[Cat1, Field(discriminator='kind')] | None] | None = None
+        ```
+
+        <!-- fmt: on -->
 
 ---
 

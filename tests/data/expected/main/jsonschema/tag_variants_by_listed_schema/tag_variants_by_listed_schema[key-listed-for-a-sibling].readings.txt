@@ -1,0 +1,14 @@
+released warns: Dog is a variant of discriminated unions that map 'animal-type' to different tags: it keeps 'Dog' from All, so these unions cannot decode it: Kennel.pack ('wolf').
+tagged warns: Dog is a variant of discriminated unions that map 'animal-type' to different tags: it keeps 'Dog' from All, so these unions cannot decode it: Kennel.pack ('wolf').
+{"pack": {"animal-type": "fox"}} (invalid)
+  released: refused
+  tagged: Kennel(all=None, pack=Fox1(animal_type='fox', tail=None), lone=None)
+{"pack": {"animal-type": "wolf"}} (invalid)
+  released: refused
+  tagged: refused
+{"lone": {"animal-type": "vixen"}} (valid)
+  released: refused
+  tagged: Kennel(all=None, pack=None, lone=Fox1(animal_type='vixen', tail=None))
+{"lone": {"animal-type": "wolf"}} (valid)
+  released: refused
+  tagged: refused

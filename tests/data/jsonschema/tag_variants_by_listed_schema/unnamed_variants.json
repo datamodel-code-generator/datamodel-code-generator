@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "a": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Canine"
+        },
+        {
+          "properties": {
+            "wings": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Canine": {},
+    "AnyPet": {
+      "oneOf": [
+        {
+          "properties": {
+            "wings": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "properties": {
+            "barks": {}
+          }
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  }
+}

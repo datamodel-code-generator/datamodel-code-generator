@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: Unions that list one model by its name and by an alias
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "200":
+          description: The stored row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Row"
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        lives:
+          type: integer
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        good:
+          type: boolean
+    Feline:
+      $ref: "#/components/schemas/Cat"
+    Row:
+      type: object
+      properties:
+        pet:
+          oneOf:
+            - $ref: "#/components/schemas/Cat"
+            - $ref: "#/components/schemas/Dog"
+          discriminator:
+            propertyName: kind
+            mapping:
+              lion: "#/components/schemas/Cat"
+              dog: "#/components/schemas/Dog"
+        guest:
+          oneOf:
+            - $ref: "#/components/schemas/Feline"
+            - $ref: "#/components/schemas/Dog"
+          discriminator:
+            propertyName: kind
+            mapping:
+              cat: "#/components/schemas/Feline"
+              lion: "#/components/schemas/Feline"
+              dog: "#/components/schemas/Dog"
+        patient:
+          oneOf:
+            - $ref: "#/components/schemas/Cat"
+            - $ref: "#/components/schemas/Dog"
+          discriminator:
+            propertyName: kind
+            mapping:
+              lion: "#/components/schemas/Cat"
+              puppy: "#/components/schemas/Dog"

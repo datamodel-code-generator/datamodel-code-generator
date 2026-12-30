@@ -276,6 +276,21 @@ def nullable_unions(package: ModuleType, lines: list[str]) -> None:
     _rows(package, lines, _NULLABLE_UNIONS)
 
 
+def _kind_rows(unions: tuple[str, ...], kinds: tuple[str, ...]) -> tuple[tuple[str, dict[str, object], bool], ...]:
+    """Return a row for each kind in each union, of which only a cow is invalid."""
+    return tuple((f"{union} {kind}", {union: {"kind": kind}}, kind != "cow") for union in unions for kind in kinds)
+
+
+def listed_schemas(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a model that one union lists by its name and another by an alias, with the keys of both."""
+    _rows(package, lines, _kind_rows(("pet", "guest"), ("lion", "cat", "dog", "cow")))
+
+
+def merged_listed_schemas(package: ModuleType, lines: list[str]) -> None:
+    """Read and send the models of ``listed_schemas`` with every key that ``--merge-shared-variant-tags`` gives them."""
+    _rows(package, lines, _kind_rows(("pet", "guest", "patient"), ("lion", "cat", "dog", "puppy", "cow")))
+
+
 def allof_shapes(package: ModuleType, lines: list[str]) -> None:
     """Read and send discriminated unions an allOf names, nullable or not, beside a property or with a mapping.
 

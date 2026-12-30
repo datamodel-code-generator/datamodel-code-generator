@@ -1719,6 +1719,25 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         (Section.TYPING, _C.FIELD),
+        "--tag-variants-by-listed-schema",
+        help="Tag a variant of a discriminated union also by the mapping keys that name the schema the union lists, "
+        "where its class is generated for another schema: the object of a nullable schema or an alias, an inline "
+        "variant, or a duplicate that --reuse-model replaced. A name the class is tagged by stays beside the keys, but "
+        "a msgspec Struct, which has one tag, takes the first key in its place: documents and defaults that carry the "
+        "name or another key are not read as that Struct, and a warning names them. Without the option such a class "
+        "carries its own name or an internal path of the generator, and the union refuses the documents that carry the "
+        "key, as in 0.118.0.",
+        preset=PresetJoin(
+            "20261229",
+            {"tag_variants_by_listed_schema": True},
+            title="Union variants tagged by the listed schema",
+            description="A variant that a discriminated union lists as a nullable, aliased or inline schema also takes "
+            "the mapping keys of that schema as tags. A msgspec Struct, which has one tag, takes the first of them and "
+            "refuses the documents that carry its class name; a warning names each such Struct.",
+        ),
+    ),
+    toggle(
+        (Section.TYPING, _C.FIELD),
         "--use-unmapped-variant-tag-values",
         help="Give a variant of a discriminated union that a mapping names, and whose tag property admits several "
         "values (an enum or a Literal), also the values no mapping key and no other variant claim, beside its mapping "

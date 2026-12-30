@@ -142,6 +142,8 @@ from tests.api_generation.scenarios.client_unions import (
     allof_things,
     copied_unions,
     enum_tag_bodies,
+    listed_schemas,
+    merged_listed_schemas,
     nullable_pets,
     nullable_unions,
     split_unions,
@@ -1132,6 +1134,16 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
         "discriminator-values",
         ("typing.TypedDict", "dataclasses.dataclass", "pydantic_v2.BaseModel"),
         unions,
+    ),
+    "discriminator-listed-schemas": (
+        "discriminator-listed-schemas",
+        ("dataclasses.dataclass",),
+        listed_schemas,
+    ),
+    "discriminator-listed-schemas-merged": (
+        "discriminator-listed-schemas-merged",
+        ("dataclasses.dataclass",),
+        merged_listed_schemas,
     ),
     "discriminator-values-unmapped": (
         "discriminator-values-unmapped",

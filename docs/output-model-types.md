@@ -467,6 +467,15 @@ its own accepts a payload without `petType`. When a variant cannot take exactly 
 or derived struct of a variant keeps the property as a field, the union tags none of its variants, the ones with
 a `const` included, and a warning names the reason. A variant that another union tags keeps that tag.
 
+A Struct has one tag. With
+[`--tag-variants-by-listed-schema`](cli-reference/field-customization.md#tag-variants-by-listed-schema), which the
+`20261229` presets set, a variant can have several, such as the mapping keys `cat` and `tom` and its class name `Cat`.
+The other output types accept each of them, while the Struct takes only the first, `tag="cat"`. It refuses
+`{"kind": "Cat"}`, also in the documents it wrote while its tag was `Cat`, and a schema `default` that carries `Cat` is
+not read as the Struct. msgspec refuses a union whose Structs mix integer and text tags, so where another Struct
+tagged by the same property keeps a text tag, the Struct takes no integer key. A warning names each such Struct and the
+tags it does not read.
+
 A union that declares no discriminator is tagged when every branch requires one property holding one string or
 integer value written on the branch or in the schema its `$ref` names. With
 [`--infer-union-discriminators`](cli-reference/field-customization.md#infer-union-discriminators) the tag is also read

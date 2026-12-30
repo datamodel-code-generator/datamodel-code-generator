@@ -1,0 +1,7 @@
+tagged warns: With --tag-variants-by-listed-schema Bank has only the tag 'bank', as a msgspec Struct takes one tag: documents and defaults that carry 'transfer' as 'type' are not read as Bank.
+{"account": {"type": "bank"}} (valid)
+  released: Payout(account=Bank(iban=UNSET))
+  tagged: Payout(account=Bank(iban=UNSET))
+{"account": {"type": "transfer"}} (valid)
+  released: refused
+  tagged: refused

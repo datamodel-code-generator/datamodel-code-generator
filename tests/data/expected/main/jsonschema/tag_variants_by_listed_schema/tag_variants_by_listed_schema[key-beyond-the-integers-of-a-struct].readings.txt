@@ -1,0 +1,19 @@
+tagged warns: With --tag-variants-by-listed-schema Seat has only the tag 7, as a msgspec Struct takes one tag: documents and defaults that carry 'Seat' as 'serial' are not read as Seat.
+{"seat": {"serial": 7}} (valid)
+  released: refused
+  tagged: Venue(seat=Seat(row=UNSET), lamps=UNSET)
+{"seat": {"serial": 18446744073709551616}} (valid)
+  released: refused
+  tagged: refused
+{"seat": {"serial": "Seat"}} (invalid)
+  released: Venue(seat=Seat(row=UNSET), lamps=UNSET)
+  tagged: refused
+{"lamps": [{"serial": 7}]} (valid)
+  released: refused
+  tagged: Venue(seat=UNSET, lamps=[Lamp(serial=7, watts=UNSET)])
+{"lamps": [{"serial": 18446744073709551616}]} (valid)
+  released: refused
+  tagged: refused
+{"lamps": [{"serial": "Lamp"}]} (invalid)
+  released: Venue(seat=UNSET, lamps=[Lamp(serial='Lamp', watts=UNSET)])
+  tagged: Venue(seat=UNSET, lamps=[Lamp(serial='Lamp', watts=UNSET)])

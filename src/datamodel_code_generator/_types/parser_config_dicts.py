@@ -106,6 +106,7 @@ class ConfigFieldsDict(TypedDict):
     use_one_literal_as_default: NotRequired[bool]
     use_enum_values_in_discriminator: NotRequired[bool]
     merge_shared_variant_tags: NotRequired[bool]
+    tag_variants_by_listed_schema: NotRequired[bool]
     use_unmapped_variant_tag_values: NotRequired[bool]
     read_mapping_keys_by_schema_tag_type: NotRequired[bool]
     use_mapped_variants_beside_subtypes: NotRequired[bool]

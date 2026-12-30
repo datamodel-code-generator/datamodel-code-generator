@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "b": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    }
+  },
+  "$defs": {
+    "Canine": {
+      "properties": {
+        "kind": {}
+      }
+    },
+    "Dog": {
+      "properties": {
+        "lives": {}
+      }
+    },
+    "AnyPet": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Canine"
+            },
+            {
+              "properties": {
+                "lives": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "dog": "#/$defs/Dog"
+        }
+      }
+    },
+    "Beast": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Canine"
+            },
+            {
+              "properties": {
+                "lives": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "dog": "#/$defs/Canine"
+        }
+      }
+    }
+  }
+}

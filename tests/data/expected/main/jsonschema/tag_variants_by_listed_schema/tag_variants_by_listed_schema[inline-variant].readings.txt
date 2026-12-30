@@ -1,0 +1,12 @@
+{"animals": [{"kind": "cat"}]} (valid)
+  released: refused
+  tagged: Zoo(animals=[Cat1(kind='cat', lives=None)])
+{"animals": [{"kind": "Cat"}]} (valid)
+  released: refused
+  tagged: refused
+{"animals": [{"kind": "dog"}]} (valid)
+  released: refused
+  tagged: refused
+{"animals": [null]} (valid)
+  released: Zoo(animals=[None])
+  tagged: Zoo(animals=[None])

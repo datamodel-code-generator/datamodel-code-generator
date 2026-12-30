@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fleet",
+  "type": "object",
+  "properties": {
+    "rented": {
+      "$ref": "#/$defs/rental.Offer"
+    },
+    "repaired": {
+      "$ref": "#/$defs/workshop.Job"
+    }
+  },
+  "$defs": {
+    "base.Car": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "doors": {
+          "type": "integer"
+        }
+      }
+    },
+    "base.MaybeCar": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/base.Car"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "base.Van": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "load": {
+          "type": "integer"
+        }
+      }
+    },
+    "rental.Offer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/base.MaybeCar"
+        },
+        {
+          "$ref": "#/$defs/base.Van"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "car": "#/$defs/base.MaybeCar",
+          "van": "#/$defs/base.Van"
+        }
+      }
+    },
+    "workshop.Job": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/base.Car"
+        },
+        {
+          "$ref": "#/$defs/base.Van"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "sedan": "#/$defs/base.Car",
+          "van": "#/$defs/base.Van"
+        }
+      }
+    }
+  }
+}

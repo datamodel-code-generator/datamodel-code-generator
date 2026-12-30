@@ -1,0 +1,13 @@
+tagged warns: With --tag-variants-by-listed-schema Soup1 has only the tag '0#-datamodel-code-generator-#-object-#-special-#', as a msgspec Struct takes one tag: documents and defaults that carry 1 as 'course' are not read as Soup1.
+{} (valid)
+  released: Menu(starter=UNSET, meals=UNSET, breakfast=UNSET)
+  tagged: Menu(starter=UNSET, meals=UNSET, breakfast=UNSET)
+{"meals": [{"course": 1}]} (invalid)
+  released: refused
+  tagged: refused
+{"meals": [{"course": "Soup"}]} (invalid)
+  released: refused
+  tagged: refused
+{"breakfast": {"kind": 1}} (valid)
+  released: refused
+  tagged: Menu(starter=UNSET, meals=UNSET, breakfast=Tea1(cups=UNSET))

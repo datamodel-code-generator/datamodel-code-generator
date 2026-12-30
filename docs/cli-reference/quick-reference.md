@@ -160,6 +160,7 @@ datamodel-codegen [OPTIONS]
 | [`--set-default-enum-member`](field-customization.md#set-default-enum-member) | Use the legacy flag for deserializing enum defaults. |
 | [`--snake-case-field`](field-customization.md#snake-case-field) | Convert field names to snake_case format. |
 | [`--special-field-name-prefix`](field-customization.md#special-field-name-prefix) | Prefix to add to special field names (like reserved keywords). |
+| [`--tag-variants-by-listed-schema`](field-customization.md#tag-variants-by-listed-schema) | Tag a variant of a discriminated union also by the schema the union lists for it... |
 | [`--use-attribute-docstrings`](field-customization.md#use-attribute-docstrings) | Generate field descriptions as attribute docstrings instead of Field description... |
 | [`--use-bounds-for-float-const`](field-customization.md#use-bounds-for-float-const) | Type a finite float `const` as a float whose minimum and maximum both equal it. |
 | [`--use-enum-values-in-discriminator`](field-customization.md#use-enum-values-in-discriminator) | Use enum values in discriminator mappings for union types. |
@@ -690,6 +691,7 @@ All options sorted alphabetically:
 - [`--strict-types`](typing-customization.md#strict-types) - Enable strict type validation for str, bytes, int, float, bo...
 - [`--strip-default-none`](model-customization.md#strip-default-none) - Remove fields with None as default value from generated mode...
 - [`--tag-msgspec-by-payload-name`](model-customization.md#tag-msgspec-by-payload-name) - Tag the structs of a msgspec discriminated union with the pr...
+- [`--tag-variants-by-listed-schema`](field-customization.md#tag-variants-by-listed-schema) - Tag a variant of a discriminated union also by the schema th...
 - [`--target-pydantic-version`](model-customization.md#target-pydantic-version) - Target Pydantic version for generated code compatibility.
 - [`--target-python-version`](model-customization.md#target-python-version) - Target Python version for generated code syntax and imports.
 - [`--treat-dot-as-module`](template-customization.md#treat-dot-as-module) - Treat dots in schema names as module separators.

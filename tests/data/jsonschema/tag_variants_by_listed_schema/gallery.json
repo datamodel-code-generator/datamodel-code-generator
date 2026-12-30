@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gallery",
+  "type": "object",
+  "properties": {
+    "painting": {
+      "$ref": "#/$defs/Painting"
+    },
+    "work": {
+      "$ref": "#/$defs/Work"
+    }
+  },
+  "$defs": {
+    "Portrait": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "sitter": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "AnyPortrait": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Portrait"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Sculpture": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": {
+            "material": "stone"
+          }
+        },
+        "height": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Mosaic": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": [
+            "glass",
+            "stone"
+          ]
+        },
+        "tiles": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Painting": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AnyPortrait"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "portrait": "#/$defs/AnyPortrait"
+        }
+      }
+    },
+    "Work": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AnyPortrait"
+        },
+        {
+          "$ref": "#/$defs/Sculpture"
+        },
+        {
+          "$ref": "#/$defs/Mosaic"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "portrait": "#/$defs/AnyPortrait"
+        }
+      }
+    }
+  }
+}

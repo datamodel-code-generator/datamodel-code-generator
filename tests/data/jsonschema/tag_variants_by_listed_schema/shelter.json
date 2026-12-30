@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shelter",
+  "type": "object",
+  "properties": {
+    "resident": {
+      "$ref": "#/$defs/Resident"
+    },
+    "pet": {
+      "$ref": "#/$defs/Pet"
+    },
+    "patient": {
+      "$ref": "#/$defs/Patient"
+    },
+    "guest": {
+      "$ref": "#/$defs/Guest"
+    },
+    "newcomer": {
+      "$ref": "#/$defs/Newcomer"
+    }
+  },
+  "$defs": {
+    "Animal": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "Cat": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Animal"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "lives": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Dog": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "barks": {
+          "type": "integer"
+        }
+      }
+    },
+    "Bird": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "wings": {
+          "type": "integer"
+        }
+      }
+    },
+    "Rabbit": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Animal"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ears": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Patient": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "cat": "#/$defs/Cat"
+        }
+      }
+    },
+    "Pet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "cat": "#/$defs/Cat",
+          "dog": "#/$defs/Dog"
+        }
+      }
+    },
+    "Resident": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Pet"
+        },
+        {
+          "$ref": "#/$defs/Bird"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "cat": "#/$defs/Cat",
+          "dog": "#/$defs/Dog",
+          "bird": "#/$defs/Bird"
+        }
+      }
+    },
+    "Guest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Rabbit"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "bunny": "#/$defs/Rabbit"
+        }
+      }
+    },
+    "Newcomer": {
+      "oneOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rabbit"
+            },
+            {
+              "$ref": "#/$defs/Dog"
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Bird"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "rabbit": "#/$defs/Rabbit",
+          "dog": "#/$defs/Dog",
+          "bird": "#/$defs/Bird"
+        }
+      }
+    }
+  }
+}

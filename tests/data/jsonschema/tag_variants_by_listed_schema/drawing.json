@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drawing",
+  "type": "object",
+  "properties": {
+    "figure": {
+      "$ref": "#/$defs/Figure"
+    },
+    "outline": {
+      "$ref": "#/$defs/Outline"
+    },
+    "border": {
+      "$ref": "#/$defs/Border"
+    },
+    "frame": {
+      "$ref": "#/$defs/Frame"
+    },
+    "corner": {
+      "$ref": "#/$defs/Corner"
+    }
+  },
+  "$defs": {
+    "Circle": {
+      "type": "object",
+      "required": [
+        "kind",
+        "shape"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "integer"
+        }
+      }
+    },
+    "Square": {
+      "type": "object",
+      "required": [
+        "kind",
+        "shape"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "side": {
+          "type": "integer"
+        }
+      }
+    },
+    "MaybeCircle": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Figure": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Square"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "circle": "#/$defs/Circle",
+          "square": "#/$defs/Square"
+        }
+      }
+    },
+    "Outline": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeCircle"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "shape",
+        "mapping": {
+          "round": "#/$defs/MaybeCircle"
+        }
+      }
+    },
+    "Line": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "length": {
+          "type": "integer"
+        }
+      }
+    },
+    "Dash": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "gap": {
+          "type": "integer"
+        }
+      }
+    },
+    "MaybeLine": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Border": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Dash"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "line": "#/$defs/Line",
+          "dash": "#/$defs/Dash"
+        }
+      }
+    },
+    "Frame": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MaybeLine"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "line": "#/$defs/MaybeLine",
+          "rule": "#/$defs/MaybeLine"
+        }
+      }
+    },
+    "Corner": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Dash"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "rule": "#/$defs/Line",
+          "dash": "#/$defs/Dash"
+        }
+      }
+    }
+  }
+}

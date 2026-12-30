@@ -76,6 +76,18 @@ _YAML_1_1_NUMBERS_EXCLUSION_REASON = (
     "1824, a pattern and component names that generation refuses; test_main_yaml_1_1_numbers validates its payloads"
 )
 EXCLUDED_FILES: dict[str, str] = {
+    **dict.fromkeys(
+        (
+            f"jsonschema/tag_variants_by_listed_schema/{name}.json"
+            for name in (
+                *("archive", "aviary", "camera", "depot", "drawing", "fleet", "gallery", "kennel", "menu", "order"),
+                *("payout", "porch", "room", "shared_variants", "shelter", "stream", "venue"),
+            )
+        ),
+        "option-only e2e fixture of --tag-variants-by-listed-schema; payload validation intentionally uses default "
+        "generation, whose discriminated unions refuse documents the schema accepts; "
+        "test_tag_variants_by_listed_schema.py validates its payloads",
+    ),
     "jsonschema/allof_class_hierarchy.json": "intentionally invalid JSON fixture",
     "jsonschema/allof_inheritance_errors/mro_conflict.json": "generation rejects the inconsistent allOf inheritance",
     "jsonschema/collapse_root_models_decimal_defaults.json": SERIALIZED_DECIMAL_DEFAULT_PAYLOAD_EXCLUSION_REASON,
@@ -1032,6 +1044,10 @@ ROUND_TRIP_EXCLUDED_CASES: dict[str, str] = {
     ),
 }
 REJECTION_EXCLUDED_CASES: dict[str, str] = {
+    "jsonschema/tag_variants_by_listed_schema/shop.json": (
+        "its inline variants extend one schema through allOf, which leaves the rejection oracle no mutation "
+        "(Unsatisfiable)"
+    ),
     **dict.fromkeys(
         (
             "openapi/discriminator_inlined_list_items/tag_named_like_enum.yaml::components.schemas.Shelter",

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shop",
+  "type": "object",
+  "properties": {
+    "featured": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Cat"
+            },
+            {
+              "type": "object",
+              "required": [
+                "age"
+              ],
+              "properties": {
+                "age": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Dog"
+            },
+            {
+              "type": "object",
+              "required": [
+                "age"
+              ],
+              "properties": {
+                "age": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "cat": "#/$defs/Cat",
+          "dog": "#/$defs/Dog"
+        }
+      }
+    },
+    "pets": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Cat"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "age"
+                ],
+                "properties": {
+                  "age": {
+                    "type": "integer"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Dog"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "age"
+                ],
+                "properties": {
+                  "age": {
+                    "type": "integer"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "cat": "#/$defs/Cat",
+            "dog": "#/$defs/Dog"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      }
+    },
+    "Dog": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

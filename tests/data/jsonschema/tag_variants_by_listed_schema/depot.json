@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Depot",
+  "type": "object",
+  "properties": {
+    "parked": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Vehicle"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "doors": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Truck"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      }
+    },
+    "rented": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Vehicle"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "doors": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Truck"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      }
+    },
+    "sold": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "gears": {
+              "type": "integer"
+            }
+          }
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      }
+    },
+    "bought": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Bicycle"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "bike": "#/$defs/Bicycle"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Vehicle": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "Truck": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "load": {
+          "type": "integer"
+        }
+      }
+    },
+    "Bicycle": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "gears": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

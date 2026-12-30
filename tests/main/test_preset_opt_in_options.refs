@@ -72,6 +72,8 @@ read-yaml-1-1-numbers-as-text-command-line	main/preset_opt_in_options/preset_opt
 read-yaml-1-1-numbers-as-text-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-yaml-1-1-numbers-as-text-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-yaml-1-1-numbers-as-text-command-line].model.py
 rename-fields-hiding-types-from-type-checkers-command-line	main/preset_opt_in_options/preset_option_turned_off[rename-fields-hiding-types-from-type-checkers-command-line].model.py
 rename-fields-hiding-types-from-type-checkers-pyproject	main/preset_opt_in_options/preset_option_turned_off[rename-fields-hiding-types-from-type-checkers-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[rename-fields-hiding-types-from-type-checkers-command-line].model.py
+tag-variants-by-listed-schema-command-line	main/preset_opt_in_options/preset_option_turned_off[tag-variants-by-listed-schema-command-line].model.py
+tag-variants-by-listed-schema-pyproject	main/preset_opt_in_options/preset_option_turned_off[tag-variants-by-listed-schema-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[tag-variants-by-listed-schema-command-line].model.py
 use-bounds-for-float-const-command-line	main/preset_opt_in_options/preset_option_turned_off[use-bounds-for-float-const-command-line].model.py
 use-bounds-for-float-const-pyproject	main/preset_opt_in_options/preset_option_turned_off[use-bounds-for-float-const-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[use-bounds-for-float-const-command-line].model.py
 use-mapped-variants-beside-subtypes-command-line	main/preset_opt_in_options/preset_option_turned_off[use-mapped-variants-beside-subtypes-command-line].model.py
@@ -265,6 +267,8 @@ skip-path-extension-keys-practical	main/preset_opt_in_options/preset_sets_opt_in
 skip-path-extension-keys-standard	main/preset_opt_in_options/preset_sets_opt_in_option[skip-path-extension-keys-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[skip-path-extension-keys-practical].model.py
 tag-msgspec-by-payload-name-practical	main/preset_opt_in_options/preset_sets_opt_in_option[tag-msgspec-by-payload-name-practical].model.py	= main/jsonschema/main_jsonschema/main_msgspec_discriminator_wire_name[default].py
 tag-msgspec-by-payload-name-standard	main/preset_opt_in_options/preset_sets_opt_in_option[tag-msgspec-by-payload-name-standard].model.py	= main/jsonschema/main_jsonschema/main_msgspec_discriminator_wire_name[default].py
+tag-variants-by-listed-schema-practical	main/preset_opt_in_options/preset_sets_opt_in_option[tag-variants-by-listed-schema-practical].model.py
+tag-variants-by-listed-schema-standard	main/preset_opt_in_options/preset_sets_opt_in_option[tag-variants-by-listed-schema-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[tag-variants-by-listed-schema-practical].model.py
 type-overrides-replace-whole-type-practical	main/preset_opt_in_options/preset_sets_opt_in_option[type-overrides-replace-whole-type-practical].model.py
 type-overrides-replace-whole-type-standard	main/preset_opt_in_options/preset_sets_opt_in_option[type-overrides-replace-whole-type-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[type-overrides-replace-whole-type-practical].model.py
 use-bounds-for-float-const-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-bounds-for-float-const-practical].model.py

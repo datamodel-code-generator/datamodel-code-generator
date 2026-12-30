@@ -6225,6 +6225,43 @@
     },
     "config": {}
   },
+  "discriminator-listed-schemas": {
+    "input": "discriminator-listed-schemas.yaml",
+    "backends": [
+      "dataclasses.dataclass"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ]
+    ],
+    "model": {
+      "output_datetime_class": "datetime",
+      "tag_variants_by_listed_schema": true
+    },
+    "config": {}
+  },
+  "discriminator-listed-schemas-merged": {
+    "input": "discriminator-listed-schemas.yaml",
+    "backends": [
+      "dataclasses.dataclass"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ]
+    ],
+    "model": {
+      "output_datetime_class": "datetime",
+      "merge_shared_variant_tags": true,
+      "tag_variants_by_listed_schema": true
+    },
+    "config": {}
+  },
   "discriminator-values-unmapped": {
     "input": "discriminator-values.yaml",
     "backends": [

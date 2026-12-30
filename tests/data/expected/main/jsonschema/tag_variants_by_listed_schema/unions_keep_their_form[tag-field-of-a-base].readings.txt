@@ -1,0 +1,9 @@
+{"finch": {}} (invalid)
+  released: refused
+  tagged: refused
+{"owl": {"type": "owl"}} (valid)
+  released: Aviary(owl=Owl(type='owl', wings=None), finch=None)
+  tagged: Aviary(owl=Owl(type='owl', wings=None), finch=None)
+{"finch": {"type": "finch"}} (valid)
+  released: Aviary(owl=None, finch=Finch(type='finch', sings=None))
+  tagged: Aviary(owl=None, finch=Finch(type='finch', sings=None))

@@ -1,0 +1,5 @@
+released warns: Dog is a variant of discriminated unions that map 'kind' to different tags: it keeps 'dog' from AnyPet, so these unions cannot decode it: Root.b ('Dog').
+tagged warns: Dog is a variant of discriminated unions that map 'kind' to different tags: it keeps 'dog' from AnyPet, so these unions cannot decode it: Root.b ('Dog').
+{"b": {"kind": "dog"}} (valid)
+  released: Root(b=Dog(lives=None, kind='dog'))
+  tagged: Root(b=Dog(lives=None, kind='dog'))

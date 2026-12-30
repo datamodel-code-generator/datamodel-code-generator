@@ -10,7 +10,7 @@ This documentation is auto-generated from test cases.
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 27 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 74 | Type annotation and import behavior |
-| 🏷️ [Field Customization](field-customization.md) | 49 | Field naming and docstring behavior |
+| 🏷️ [Field Customization](field-customization.md) | 50 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 86 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 31 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
@@ -447,6 +447,7 @@ These links are generated from CLI option metadata and summarize options that im
 ### T {#t}
 
 - [`--tag-msgspec-by-payload-name`](model-customization.md#tag-msgspec-by-payload-name)
+- [`--tag-variants-by-listed-schema`](field-customization.md#tag-variants-by-listed-schema)
 - [`--target-pydantic-version`](model-customization.md#target-pydantic-version)
 - [`--target-python-version`](model-customization.md#target-python-version)
 - [`--treat-dot-as-module`](template-customization.md#treat-dot-as-module)

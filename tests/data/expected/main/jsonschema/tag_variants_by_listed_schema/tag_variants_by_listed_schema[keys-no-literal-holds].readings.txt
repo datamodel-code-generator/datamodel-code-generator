@@ -1,0 +1,27 @@
+{"releases": [null]} (valid)
+  released: Archive(releases=[None], editions=None, notes=None, switches=None)
+  tagged: Archive(releases=[None], editions=None, notes=None, switches=None)
+{"releases": [{"kind": 1.5}]} (valid)
+  released: refused
+  tagged: refused
+{"releases": [{"kind": "Draft"}]} (invalid)
+  released: Archive(releases=[Draft(kind='Draft', text=None)], editions=None, notes=None, switches=None)
+  tagged: Archive(releases=[Draft(kind='Draft', text=None)], editions=None, notes=None, switches=None)
+{"editions": [{"kind": 1.5}]} (valid)
+  released: refused
+  tagged: refused
+{"editions": [{"kind": 2}]} (valid)
+  released: refused
+  tagged: Archive(releases=None, editions=[Print(kind=2, shelf=None)], notes=None, switches=None)
+{"editions": [{"kind": "Print"}]} (invalid)
+  released: Archive(releases=None, editions=[Print(kind='Print', shelf=None)], notes=None, switches=None)
+  tagged: Archive(releases=None, editions=[Print(kind='Print', shelf=None)], notes=None, switches=None)
+{"notes": [{"kind": 0.5}]} (valid)
+  released: refused
+  tagged: refused
+{"switches": [{"kind": true}]} (valid)
+  released: refused
+  tagged: Archive(releases=None, editions=None, notes=None, switches=[Switch(kind=True, label=None)])
+{"switches": [{"kind": "Switch"}]} (invalid)
+  released: Archive(releases=None, editions=None, notes=None, switches=[Switch(kind='Switch', label=None)])
+  tagged: Archive(releases=None, editions=None, notes=None, switches=[Switch(kind='Switch', label=None)])
